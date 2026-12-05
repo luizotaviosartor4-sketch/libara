@@ -1,0 +1,59 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+/** Áreas que exigem login. A autorização fina (perfil/permissão) é feita nos layouts e no RLS. */
+const PROTECTED_PREFIXES = ["/admin", "/conta"];
+/** Páginas de autenticação: quem já está logado é enviado para a sua área. */
+const AUTH_PAGES = ["/entrar", "/cadastro"];
+
+export async function updateSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return response; // a página /configuracao-pendente explica o que falta
+
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+
+  // Não colocar lógica entre createServerClient e getUser(): getUser valida o token no servidor do Supabase.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const path = request.nextUrl.pathname;
+
+  if (!user && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/entrar";
+    loginUrl.search = "";
+    loginUrl.searchParams.set("next", path + request.nextUrl.search);
+    return redirectWithCookies(loginUrl, response);
+  }
+
+  if (user && AUTH_PAGES.includes(path)) {
+    const target = request.nextUrl.clone();
+    target.pathname = user.app_metadata?.staff_role ? "/admin" : "/conta";
+    target.search = "";
+    return redirectWithCookies(target, response);
+  }
+
+  return response;
+}
+
+/** Redireciona preservando cookies de sessão renovados. */
+function redirectWithCookies(url: URL, from: NextResponse) {
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+  return redirect;
+}

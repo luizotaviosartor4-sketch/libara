@@ -1,0 +1,87 @@
+import "server-only";
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import type { Permission, StaffRole } from "./permissions";
+
+export type CustomerStatus = "pending" | "approved" | "blocked" | "rejected";
+
+export type Session = {
+  userId: string;
+  email: string;
+  profile: {
+    id: string;
+    kind: "staff" | "customer";
+    staff_role: StaffRole | null;
+    full_name: string;
+    is_active: boolean;
+  };
+  permissions: Permission[];
+  customer: {
+    id: string;
+    legal_name: string;
+    trade_name: string | null;
+    status: CustomerStatus;
+    status_reason: string | null;
+    tier: { code: string; name: string } | null;
+  } | null;
+};
+
+/**
+ * Sessão do usuário atual (memoizada por requisição).
+ * getUser() valida o token no Supabase — nunca confiar apenas no cookie.
+ */
+export const getSession = cache(async (): Promise<Session | null> => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("id, kind, staff_role, full_name, is_active")
+    .eq("id", user.id)
+    .single();
+  if (!profile) return null;
+
+  let permissions: Permission[] = [];
+  let customer: Session["customer"] = null;
+
+  if (profile.kind === "staff") {
+    const { data } = await supabase.rpc("my_permissions");
+    permissions = (data ?? []) as Permission[];
+  } else {
+    const { data } = await supabase
+      .from("customers")
+      .select("id, legal_name, trade_name, status, status_reason, tier:customer_tiers(code, name)")
+      .maybeSingle();
+    customer = (data as Session["customer"]) ?? null;
+  }
+
+  return { userId: user.id, email: user.email ?? "", profile, permissions, customer };
+});
+
+/** Exige funcionário ativo; opcionalmente uma permissão específica. */
+export async function requireStaff(permission?: Permission): Promise<Session> {
+  const session = await getSession();
+  if (!session) redirect("/entrar?next=/admin");
+  if (session.profile.kind !== "staff") redirect("/conta");
+  if (!session.profile.is_active) redirect("/acesso-suspenso");
+  if (permission && !session.permissions.includes(permission)) redirect("/admin/sem-permissao");
+  return session;
+}
+
+/** Exige cliente logado. Com approved=true, exige cadastro aprovado. */
+export async function requireCustomer(opts: { approved?: boolean } = {}): Promise<Session> {
+  const session = await getSession();
+  if (!session) redirect("/entrar?next=/conta");
+  if (session.profile.kind === "staff") redirect("/admin");
+  if (!session.customer) redirect("/entrar");
+  if (opts.approved && session.customer.status !== "approved") redirect("/conta");
+  return session;
+}
+
+export function can(session: Session | null, permission: Permission): boolean {
+  return Boolean(session?.permissions.includes(permission));
+}
