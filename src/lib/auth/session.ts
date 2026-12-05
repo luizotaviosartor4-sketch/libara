@@ -56,7 +56,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
       .from("customers")
       .select("id, legal_name, trade_name, status, status_reason, tier:customer_tiers(code, name)")
       .maybeSingle();
-    customer = (data as Session["customer"]) ?? null;
+    customer = (data as unknown as Session["customer"]) ?? null;
   }
 
   return { userId: user.id, email: user.email ?? "", profile, permissions, customer };

@@ -12,7 +12,7 @@ export default async function AccountPage() {
   const supabase = await createClient();
 
   // RLS garante que só a empresa do usuário é retornada.
-  const [{ data: c }, { data: addresses }, { data: minOrder }] = await Promise.all([
+  const [{ data: cRaw }, { data: addresses }, { data: minOrder }] = await Promise.all([
     supabase
       .from("customers")
       .select("*, tier:customer_tiers(name, discount_percent, payment_terms_days, min_order_amount)")
@@ -21,6 +21,7 @@ export default async function AccountPage() {
     supabase.rpc("my_min_order_amount"),
   ]);
 
+  const c = cRaw as unknown as CustomerFull | null;
   if (!c) return <Alert tone="error">Não foi possível carregar os dados da sua empresa.</Alert>;
   const status = c.status as keyof typeof CUSTOMER_STATUS_LABEL;
 
@@ -103,6 +104,13 @@ export default async function AccountPage() {
     </div>
   );
 }
+
+type CustomerFull = {
+  legal_name: string; trade_name: string | null; document: string; person_type: "PF" | "PJ";
+  customer_type: string; state_registration: string | null; contact_name: string; phone: string;
+  email: string; created_at: string; status: string; status_reason: string | null;
+  tier: { name: string; discount_percent: number; payment_terms_days: number; min_order_amount: number | null } | null;
+};
 
 type Address = {
   id: string; label: string; street: string; number: string; complement: string | null;

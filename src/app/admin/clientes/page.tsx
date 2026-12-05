@@ -98,7 +98,7 @@ export default async function CustomersPage({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(customers as CustomerRow[]).map((c) => (
+                {(customers as unknown as CustomerRow[]).map((c) => (
                   <tr key={c.id} className="align-top hover:bg-slate-50/60">
                     <td className="px-4 py-3">
                       <p className="font-medium text-slate-900">{c.trade_name || c.legal_name}</p>
