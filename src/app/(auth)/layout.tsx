@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
             background:
-              "radial-gradient(60% 50% at 80% 10%, rgba(26,127,255,.35), transparent 60%), radial-gradient(50% 40% at 0% 100%, rgba(52,85,154,.5), transparent 70%)",
+              "radial-gradient(60% 50% at 80% 10%, rgba(103,224,145,.22), transparent 60%), radial-gradient(50% 40% at 0% 100%, rgba(103,224,145,.08), transparent 70%)",
           }}
         />
         <Link href="/" className="relative">

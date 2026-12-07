@@ -147,8 +147,8 @@ export function SignupForm() {
       </Section>
 
       <div className="space-y-4">
-        <label className="flex items-start gap-3 text-sm text-slate-700">
-          <input type="checkbox" name="accept_terms" className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-accent-600" />
+        <label className="flex items-start gap-3 text-sm text-neutral-700">
+          <input type="checkbox" name="accept_terms" className="mt-0.5 h-4 w-4 rounded border-neutral-300 accent-accent-600" />
           <span>
             Declaro que as informações são verdadeiras e concordo com o tratamento dos dados para análise
             cadastral e relacionamento comercial, conforme a LGPD.
@@ -166,7 +166,7 @@ export function SignupForm() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-4">
-      <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</legend>
+      <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-neutral-500">{title}</legend>
       {children}
     </fieldset>
   );

@@ -2,29 +2,33 @@
 
 /* =============================================================================
    LIBARA — tokens de design
-   Azul-marinho (marca), branco, cinzas neutros e azul de destaque para ações.
+   Identidade da logo: preto, branco e o verde do quadrado como destaque.
    ============================================================================= */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-poppins), var(--font-inter), ui-sans-serif, sans-serif;
 
-  --color-navy-50: #eef3fb;
-  --color-navy-100: #d6e1f3;
-  --color-navy-200: #adc2e6;
-  --color-navy-300: #7c9bd3;
-  --color-navy-400: #4f73b8;
-  --color-navy-500: #34559a;
-  --color-navy-600: #26427d;
-  --color-navy-700: #1d3363;
-  --color-navy-800: #15264b;
-  --color-navy-900: #0e1a35;
-  --color-navy-950: #081022;
+  /* "navy" = escala de pretos/grafites da marca (nome mantido para não quebrar classes) */
+  --color-navy-50: #f5f5f4;
+  --color-navy-100: #e7e7e5;
+  --color-navy-200: #cfcfcc;
+  --color-navy-300: #a3a3a0;
+  --color-navy-400: #737371;
+  --color-navy-500: #525250;
+  --color-navy-600: #3a3a39;
+  --color-navy-700: #2a2a29;
+  --color-navy-800: #1c1c1b;
+  --color-navy-900: #121212;
+  --color-navy-950: #0a0a0a;
 
-  --color-accent-50: #eaf4ff;
-  --color-accent-100: #cfe6ff;
-  --color-accent-400: #3d9bff;
-  --color-accent-500: #1a7fff;
-  --color-accent-600: #0b66e4;
-  --color-accent-700: #0a52b8;
+  /* "accent" = verde da logo LIBARA (#67E091) */
+  --color-accent-50: #edfcf3;
+  --color-accent-100: #d3f7e1;
+  --color-accent-200: #a8eec3;
+  --color-accent-400: #86e8aa;
+  --color-accent-500: #67e091;
+  --color-accent-600: #34c26e;
+  --color-accent-700: #1b8a4a;
 
   --radius-card: 0.875rem;
 
@@ -41,7 +45,11 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-neutral-50 text-neutral-900;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-brand);
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent-500;

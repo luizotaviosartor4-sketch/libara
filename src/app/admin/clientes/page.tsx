@@ -60,7 +60,7 @@ export default async function CustomersPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Clientes</h1>
-          <p className="mt-1 text-sm text-slate-500">Aprovação, bloqueio e consulta de cadastros empresariais.</p>
+          <p className="mt-1 text-sm text-neutral-500">Aprovação, bloqueio e consulta de cadastros empresariais.</p>
         </div>
         <form className="w-full sm:w-72">
           <input type="hidden" name="status" value={status} />
@@ -68,11 +68,11 @@ export default async function CustomersPage({
         </form>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto border-b border-slate-200">
+      <nav className="flex gap-1 overflow-x-auto border-b border-neutral-200">
         {TABS.map((t) => (
           <Link key={t.key} href={`/admin/clientes?status=${t.key}`}
             className={cn("shrink-0 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
-              status === t.key ? "border-accent-600 text-accent-700" : "border-transparent text-slate-500 hover:text-slate-800")}>
+              status === t.key ? "border-accent-600 text-accent-700" : "border-transparent text-neutral-500 hover:text-neutral-800")}>
             {t.label}
           </Link>
         ))}
@@ -81,14 +81,14 @@ export default async function CustomersPage({
       {error ? (
         <Card className="p-6 text-sm text-red-700">Erro ao carregar clientes: {error.message}</Card>
       ) : !customers?.length ? (
-        <Card className="p-10 text-center text-sm text-slate-500">
+        <Card className="p-10 text-center text-sm text-neutral-500">
           {q ? "Nenhum cliente encontrado para a busca." : "Nenhum cliente nesta situação."}
         </Card>
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                 <tr>
                   <th className="px-4 py-3 font-medium">Empresa</th>
                   <th className="px-4 py-3 font-medium">Contato</th>
@@ -97,19 +97,19 @@ export default async function CustomersPage({
                   {canApprove && <th className="px-4 py-3 text-right font-medium">Ações</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {(customers as unknown as CustomerRow[]).map((c) => (
-                  <tr key={c.id} className="align-top hover:bg-slate-50/60">
+                  <tr key={c.id} className="align-top hover:bg-neutral-50/60">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{c.trade_name || c.legal_name}</p>
-                      {c.trade_name && <p className="text-xs text-slate-500">{c.legal_name}</p>}
-                      <p className="text-xs tabular-nums text-slate-500">{formatDocument(c.document)}</p>
+                      <p className="font-medium text-neutral-900">{c.trade_name || c.legal_name}</p>
+                      {c.trade_name && <p className="text-xs text-neutral-500">{c.legal_name}</p>}
+                      <p className="text-xs tabular-nums text-neutral-500">{formatDocument(c.document)}</p>
                       {c.status_reason && <p className="mt-1 text-xs text-red-600">Motivo: {c.status_reason}</p>}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td className="px-4 py-3 text-neutral-700">
                       <p>{c.contact_name}</p>
-                      <p className="text-xs text-slate-500">{c.email}</p>
-                      <p className="text-xs text-slate-500">{formatPhone(c.phone)}</p>
+                      <p className="text-xs text-neutral-500">{c.email}</p>
+                      <p className="text-xs text-neutral-500">{formatPhone(c.phone)}</p>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
@@ -117,7 +117,7 @@ export default async function CustomersPage({
                         {c.tier?.name && <Badge tone="blue">{c.tier.name}</Badge>}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(c.created_at)}</td>
+                    <td className="px-4 py-3 text-xs text-neutral-500">{formatDateTime(c.created_at)}</td>
                     {canApprove && (
                       <td className="px-4 py-3">
                         <StatusActions customerId={c.id} status={c.status} />
@@ -128,13 +128,13 @@ export default async function CustomersPage({
               </tbody>
             </table>
           </div>
-          <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+          <div className="flex items-center justify-between border-t border-neutral-100 px-4 py-3 text-xs text-neutral-500">
             <span>{count} {count === 1 ? "cliente" : "clientes"} · {CUSTOMER_STATUS_LABEL[status as keyof typeof CUSTOMER_STATUS_LABEL]}</span>
             {totalPages > 1 && (
               <span className="flex gap-3">
-                {page > 1 && <Link className="text-accent-600" href={`?status=${status}&q=${encodeURIComponent(q)}&page=${page - 1}`}>Anterior</Link>}
+                {page > 1 && <Link className="text-accent-700" href={`?status=${status}&q=${encodeURIComponent(q)}&page=${page - 1}`}>Anterior</Link>}
                 <span>Página {page} de {totalPages}</span>
-                {page < totalPages && <Link className="text-accent-600" href={`?status=${status}&q=${encodeURIComponent(q)}&page=${page + 1}`}>Próxima</Link>}
+                {page < totalPages && <Link className="text-accent-700" href={`?status=${status}&q=${encodeURIComponent(q)}&page=${page + 1}`}>Próxima</Link>}
               </span>
             )}
           </div>

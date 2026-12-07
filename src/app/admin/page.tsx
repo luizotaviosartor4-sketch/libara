@@ -31,7 +31,7 @@ export default async function AdminHome() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Visão geral</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-neutral-500">
           O dashboard completo de vendas, faturamento e estoque chega na Etapa 4.
         </p>
       </div>
@@ -47,16 +47,16 @@ export default async function AdminHome() {
       {integrations.length > 0 && (
         <Card className="p-6">
           <h2 className="font-semibold text-navy-950">Integrações</h2>
-          <p className="mt-1 text-sm text-slate-500">Nada é simulado: cada integração funciona só após configurar as credenciais.</p>
-          <ul className="mt-4 divide-y divide-slate-100">
+          <p className="mt-1 text-sm text-neutral-500">Nada é simulado: cada integração funciona só após configurar as credenciais.</p>
+          <ul className="mt-4 divide-y divide-neutral-100">
             {integrations.map((i) => (
               <li key={i.key} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-                <span className="font-medium text-slate-800">{i.label}</span>
+                <span className="font-medium text-neutral-800">{i.label}</span>
                 {i.configured ? (
                   <Badge tone="green">Configurada</Badge>
                 ) : (
                   <span className="flex items-center gap-2">
-                    <code className="text-xs text-slate-500">{i.missing.join(", ")}</code>
+                    <code className="text-xs text-neutral-500">{i.missing.join(", ")}</code>
                     <Badge tone="amber">Não configurada · Etapa {i.stage}</Badge>
                   </span>
                 )}
@@ -72,10 +72,10 @@ export default async function AdminHome() {
 function Stat({ label, value, href, highlight }: { label: string; value: number; href?: string; highlight?: boolean }) {
   const body = (
     <Card className={`p-5 transition-shadow ${href ? "hover:shadow-md" : ""} ${highlight ? "border-accent-200 bg-accent-50/40" : ""}`}>
-      <p className="text-sm text-slate-500">{label}</p>
+      <p className="text-sm text-neutral-500">{label}</p>
       <div className="mt-2 flex items-end justify-between">
         <span className="text-3xl font-semibold tabular-nums text-navy-950">{value.toLocaleString("pt-BR")}</span>
-        {href && <ArrowRight className="h-4 w-4 text-slate-400" />}
+        {href && <ArrowRight className="h-4 w-4 text-neutral-400" />}
       </div>
     </Card>
   );

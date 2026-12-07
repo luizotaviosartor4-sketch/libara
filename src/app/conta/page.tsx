@@ -28,7 +28,7 @@ export default async function AccountPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-sm text-slate-500">Olá, {session.profile.full_name.split(" ")[0]}</p>
+        <p className="text-sm text-neutral-500">Olá, {session.profile.full_name.split(" ")[0]}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-navy-950">{c.trade_name || c.legal_name}</h1>
       </div>
 
@@ -79,7 +79,7 @@ export default async function AccountPage() {
               <Item label="Prazo de pagamento" value={c.tier.payment_terms_days ? `${c.tier.payment_terms_days} dias` : "À vista"} />
             </dl>
           ) : (
-            <p className="mt-4 text-sm text-slate-500">Disponíveis após a aprovação do cadastro.</p>
+            <p className="mt-4 text-sm text-neutral-500">Disponíveis após a aprovação do cadastro.</p>
           )}
         </Card>
       </div>
@@ -88,9 +88,9 @@ export default async function AccountPage() {
         <h2 className="font-semibold text-navy-950">Endereços</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {((addresses ?? []) as Address[]).map((a) => (
-            <div key={a.id} className="rounded-lg border border-slate-200 p-4 text-sm text-slate-700">
+            <div key={a.id} className="rounded-lg border border-neutral-200 p-4 text-sm text-neutral-700">
               <div className="mb-2 flex items-center gap-2">
-                <span className="font-medium text-slate-900">{a.label}</span>
+                <span className="font-medium text-neutral-900">{a.label}</span>
                 {a.is_default_shipping && <Badge tone="blue">Entrega padrão</Badge>}
               </div>
               <p>{a.street}, {a.number}{a.complement ? ` — ${a.complement}` : ""}</p>
@@ -98,7 +98,7 @@ export default async function AccountPage() {
               <p>CEP {formatCEP(a.zip_code)}</p>
             </div>
           ))}
-          {!addresses?.length && <p className="text-sm text-slate-500">Nenhum endereço cadastrado.</p>}
+          {!addresses?.length && <p className="text-sm text-neutral-500">Nenhum endereço cadastrado.</p>}
         </div>
       </Card>
     </div>
@@ -120,8 +120,8 @@ type Address = {
 function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="mt-0.5 font-medium text-slate-900">{value}</dd>
+      <dt className="text-neutral-500">{label}</dt>
+      <dd className="mt-0.5 font-medium text-neutral-900">{value}</dd>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export default async function HomePage() {
     <>
       <section className="relative overflow-hidden bg-navy-950 text-white">
         <div aria-hidden className="pointer-events-none absolute inset-0"
-          style={{ background: "radial-gradient(55% 60% at 85% 0%, rgba(26,127,255,.28), transparent 65%), radial-gradient(40% 50% at 0% 100%, rgba(52,85,154,.45), transparent 70%)" }} />
+          style={{ background: "radial-gradient(55% 60% at 85% 0%, rgba(103,224,145,.18), transparent 65%), radial-gradient(40% 50% at 0% 100%, rgba(255,255,255,.05), transparent 70%)" }} />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">Distribuidora B2B · marca própria</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl animate-fade-up">
@@ -44,7 +44,7 @@ export default async function HomePage() {
           <h2 className="text-xl font-semibold tracking-tight text-navy-950">Categorias</h2>
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {categories.map((c: { id: string; name: string; slug: string }) => (
-              <li key={c.id} className="flex h-24 items-end rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-navy-900">
+              <li key={c.id} className="flex h-24 items-end rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm font-medium text-navy-900">
                 {c.name}
               </li>
             ))}
@@ -52,7 +52,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="border-y border-slate-200 bg-slate-50">
+      <section className="border-y border-neutral-200 bg-neutral-50">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {[
             { icon: BadgePercent, title: "Preços para lojistas", text: "Condições por nível de cliente, descontos por quantidade e promoções exclusivas." },
@@ -61,9 +61,9 @@ export default async function HomePage() {
             { icon: PackageCheck, title: "Marca própria", text: "Linha LIBARA de acessórios tecnológicos com padrão de qualidade." },
           ].map(({ icon: Icon, title, text }) => (
             <div key={title}>
-              <Icon className="h-6 w-6 text-accent-600" />
+              <Icon className="h-6 w-6 text-accent-700" />
               <h3 className="mt-3 font-semibold text-navy-950">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{text}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{text}</p>
             </div>
           ))}
         </div>

@@ -10,10 +10,10 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent-600 text-white hover:bg-accent-700 shadow-sm shadow-accent-600/20",
+  primary: "bg-accent-500 text-navy-950 font-semibold hover:bg-accent-400 shadow-sm shadow-accent-500/20",
   secondary: "bg-navy-900 text-white hover:bg-navy-800",
-  outline: "border border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50",
-  ghost: "text-slate-700 hover:bg-slate-100",
+  outline: "border border-neutral-300 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50",
+  ghost: "text-neutral-700 hover:bg-neutral-100",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 const sizes: Record<Size, string> = {
@@ -60,11 +60,11 @@ export function ButtonLink({
 }
 
 export const inputClass = cn(
-  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900",
-  "placeholder:text-slate-400 transition-colors",
+  "block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900",
+  "placeholder:text-neutral-400 transition-colors",
   "focus:border-accent-500 focus:outline-none focus:ring-4 focus:ring-accent-500/15",
   "aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/15",
-  "disabled:bg-slate-100 disabled:text-slate-500",
+  "disabled:bg-neutral-100 disabled:text-neutral-500",
 );
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
@@ -96,7 +96,7 @@ export function Field({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-neutral-700">
         {label}
       </label>
       {children}
@@ -105,7 +105,7 @@ export function Field({
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-slate-500">{hint}</p>
+        <p className="text-xs text-neutral-500">{hint}</p>
       ) : null}
     </div>
   );
@@ -113,7 +113,7 @@ export function Field({
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm", className)}>
+    <div className={cn("rounded-[var(--radius-card)] border border-neutral-200 bg-white shadow-sm", className)}>
       {children}
     </div>
   );
@@ -146,7 +146,7 @@ export function Alert({
 }
 
 const badgeTones = {
-  neutral: "bg-slate-100 text-slate-700",
+  neutral: "bg-neutral-100 text-neutral-700",
   blue: "bg-accent-50 text-accent-700",
   green: "bg-emerald-50 text-emerald-700",
   amber: "bg-amber-50 text-amber-800",
@@ -161,16 +161,28 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badg
   );
 }
 
+/**
+ * Marca LIBARA: "libara" em minúsculas, peso forte, com o quadrado verde inclinado
+ * no lugar do pingo do "i" (recriada a partir da logo oficial).
+ * inverted = sobre fundo escuro (texto branco).
+ */
 export function Logo({ className, inverted }: { className?: string; inverted?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-[0.18em]", className)}>
-      <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden>
-        <rect width="32" height="32" rx="8" className={inverted ? "fill-white" : "fill-navy-900"} />
-        <path d="M10 8v16h12" fill="none" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"
-          className={inverted ? "stroke-navy-900" : "stroke-white"} />
-        <circle cx="22" cy="10" r="2.4" className="fill-accent-500" />
-      </svg>
-      <span className={inverted ? "text-white" : "text-navy-900"}>LIBARA</span>
+    <span
+      role="img"
+      aria-label="libara"
+      className={cn(
+        "relative inline-flex select-none items-end font-brand text-[1.65rem] font-bold leading-none tracking-[-0.045em]",
+        inverted ? "text-white" : "text-navy-950",
+        className,
+      )}
+    >
+      <span aria-hidden>l</span>
+      <span aria-hidden className="relative ml-[0.1em]">
+        ı
+        <span className="absolute -left-[0.06em] -top-[0.2em] h-[0.27em] w-[0.27em] -rotate-[14deg] rounded-[0.04em] bg-accent-500" />
+      </span>
+      <span aria-hidden>bara</span>
     </span>
   );
 }

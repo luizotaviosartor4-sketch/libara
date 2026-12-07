@@ -21,7 +21,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: stri
           aria-invalid={Boolean(state.fields?.password)} />
       </Field>
       <div className="flex justify-end">
-        <Link href="/recuperar-senha" className="text-sm font-medium text-accent-600 hover:underline">
+        <Link href="/recuperar-senha" className="text-sm font-medium text-accent-700 hover:underline">
           Esqueci minha senha
         </Link>
       </div>

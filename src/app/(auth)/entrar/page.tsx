@@ -9,9 +9,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Entrar na sua conta</h1>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-neutral-600">
         Ainda não compra com a LIBARA?{" "}
-        <Link href="/cadastro" className="font-medium text-accent-600 hover:underline">
+        <Link href="/cadastro" className="font-medium text-accent-700 hover:underline">
           Cadastre sua empresa
         </Link>
       </p>

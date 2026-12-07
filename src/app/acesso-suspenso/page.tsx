@@ -7,7 +7,7 @@ export default function SuspendedPage() {
       <Card className="max-w-md p-8 text-center">
         <Logo className="justify-center" />
         <h1 className="mt-6 text-lg font-semibold text-navy-950">Acesso desativado</h1>
-        <p className="mt-2 text-sm text-slate-600">Seu usuário está desativado. Fale com o administrador da LIBARA.</p>
+        <p className="mt-2 text-sm text-neutral-600">Seu usuário está desativado. Fale com o administrador da LIBARA.</p>
         <div className="mt-6 flex justify-center"><SignOutButton /></div>
       </Card>
     </div>
