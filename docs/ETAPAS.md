@@ -59,6 +59,15 @@ valor do estoque.
 
 ## ☐ Etapa 5 — Financeiro, CRM e fornecedores
 
+**CRM de inteligência comercial — feito antes do restante da etapa** (`/admin/crm`, migração
+`20261213000100_crm_intelligence.sql`, testes em `supabase/tests/02_crm_intelligence.sql`):
+painel executivo, cadastro completo de lojistas e fornecedores com contatos, diagnóstico do lojista
+com nota de potencial, mercadorias (inclusive paradas) e procurados, motor de oportunidades que cruza
+oferta e procura e explica cada nota, pipeline de negócios, representantes e comissões automáticas,
+atividades e tarefas, sócios com indicadores, inteligência de mercado, relatórios com exportação CSV e
+cópia completa, histórico de alterações por registro, dados de demonstração isolados e assistente de
+IA (Claude). Financeiro e o módulo de fornecedores de compra continuam pendentes.
+
 ## ☐ Etapa 6 — Relatórios (PDF/Excel), equipe e permissões, notificações por e-mail e WhatsApp
 
 ## ☐ Etapa 7 — Inteligência artificial e automações

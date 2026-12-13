@@ -11,6 +11,7 @@ variáveis que faltam.
 | Transferência bancária | 3 | `BANK_TRANSFER_INFO` | Opção oculta no checkout |
 | E-mail transacional | 6 | `EMAIL_PROVIDER` + `RESEND_API_KEY` ou `SMTP_*`, `EMAIL_FROM` | As notificações ficam só no sistema; a fila marca os itens como `skipped` |
 | WhatsApp Business (Meta Cloud API) | 6 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` | Idem |
+| Claude (Anthropic) — assistente do CRM | CRM | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | A tela Assistente IA do CRM mostra "não configurado". Envia à Anthropic só um resumo comercial (sem e-mails, telefones nem documentos) |
 | OpenAI | 7 | `OPENAI_API_KEY`, `OPENAI_MODEL` | O assistente de IA mostra "não configurado" |
 | Frete | 3 | definido na Etapa 3 (tabela própria ou API como Melhor Envio) | Frete "a combinar" |
 | CEP (ViaCEP) | 1 ✔ | — (serviço público) | Endereço digitado manualmente |

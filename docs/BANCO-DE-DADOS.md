@@ -16,6 +16,7 @@ testes ficam em `supabase/tests/`.
 | Fornecedores | `suppliers`, `supplier_products`, `supplier_evaluations`, `purchase_orders`, `purchase_order_items` |
 | Financeiro | `finance_categories`, `bank_accounts`, `receivables`, `payables`, `cash_transactions` |
 | CRM | `pipeline_stages`, `leads`, `opportunities`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals` |
+| CRM de inteligência comercial | `crm_companies` (lojistas e fornecedores), `crm_contacts`, `crm_diagnostics`, `crm_offers` (mercadorias, inclusive paradas), `crm_demands` (procurados), `crm_matches` (oportunidades sugeridas, com nota e motivos), `crm_deals` (pipeline), `crm_representatives`, `crm_commissions`, `crm_team_members` (sócios e equipe), `crm_tasks`, `crm_kpis`, `crm_kpi_entries`; `crm_activities` ganhou empresa, negócio, contato e resultado |
 
 ## Relacionamentos principais
 
@@ -61,6 +62,12 @@ com 10% na categoria e uma regra geral de 3%:
 - Se o teto de desconto estiver configurado em 15%, o preço fica em **R$ 17,00**.
 
 ## Permissões
+
+O CRM de inteligência comercial acrescenta `crm.commissions` (representantes e comissões),
+`crm.export` (exportações e cópia completa) e `crm.admin` (exclusões, equipe, indicadores e dados de
+demonstração). Administrador e Gestor recebem as três; Comercial fica com `crm.read` e `crm.write`.
+A nota de cada oportunidade vem de `crm_score_pair` (produto 40, preço 25, quantidade 15,
+localização 10, condições 5, mercadoria parada 5) e é recalculada por `crm_refresh_matches`.
 
 | Código | Admin | Gestor | Comercial | Estoque | Financeiro |
 |---|:-:|:-:|:-:|:-:|:-:|
