@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
 import { SignOutButton } from "@/components/layout/user-menu";
+import { AccountNav } from "@/components/layout/account-nav";
 import { requireCustomer } from "@/lib/auth/session";
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
             <SignOutButton />
           </div>
         </div>
+        <AccountNav />
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 animate-fade-up">{children}</main>
     </div>

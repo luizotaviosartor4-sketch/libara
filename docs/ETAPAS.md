@@ -40,12 +40,69 @@ aparecer qualquer erro de build, ele é corrigido no início da Etapa 2.
 - Custos e anotações internas estavam em tabelas que o cliente pode ler e foram isolados.
 - A função `setting()` expunha configurações privadas e foi substituída por `public_setting()`.
 
-## ☐ Etapa 2 — Loja online, catálogo e cadastro de clientes
+## ✔ Etapa 2 — Loja online, catálogo e cadastro de clientes (concluída)
 
-Vitrine (destaques, mais vendidos, novidades, ofertas, recomendados), catálogo com filtros e busca
-com sugestões, página do produto, admin de produtos, categorias, marcas e imagens, admin de preços
-(níveis, tabelas, descontos e promoções), detalhe do cliente, notas, compradores adicionais e
-favoritos.
+**Entregue — loja**
+
+- Página inicial com vitrines reais: **recomendados para você**, **ofertas**, **destaques**, **mais
+  vendidos** (90 dias) e **lançamentos**. Vitrine vazia não aparece; nada é fictício.
+- Menu de categorias, busca no topo com **sugestões enquanto digita** (produtos com foto, categorias
+  e marcas; navegável pelo teclado).
+- Catálogo `/produtos` com filtros por categoria (inclui subcategorias), marca, "somente em estoque",
+  ofertas e lançamentos; ordenação (relevância, destaques, mais vendidos, lançamentos, nome) e paginação.
+- Página do produto `/produto/[slug]`: galeria, disponibilidade, descrição, especificações técnicas,
+  venda mínima e múltiplo, **tabela de desconto por quantidade** com o preço real de cada faixa,
+  **simulador de quantidade** e produtos da mesma categoria.
+- Preço conforme quem vê: cliente aprovado recebe o preço calculado pelo banco (com o de lista
+  riscado e o % de desconto); visitante vê "Entre para ver o preço" (ou o preço público, se ligado);
+  pendente vê o aviso de análise.
+- **Favoritos**: coração nos cards e na página do produto, e a página `/conta/favoritos`.
+
+**Entregue — painel**
+
+- **Produtos** (`/admin/produtos`): lista com busca por nome/SKU/EAN, filtros (categoria, marca,
+  situação, estoque baixo) e paginação; cadastro e edição completos (preço de tabela e sugerido,
+  unidade, venda mínima e múltiplo, estoque mínimo, peso e medidas, EAN e NCM, especificações em
+  linhas, destaque, lançamento, ativo); **upload de fotos** para o Supabase Storage, capa e exclusão;
+  custo médio e margem para quem tem acesso a custos; desativar/reativar.
+- **Categorias** em árvore (subcategorias, ordem, ativa) e **marcas** (marca própria, ativa).
+- **Preços e condições** (`/admin/precos`): níveis de cliente (desconto, pedido mínimo, prazo, frete
+  grátis), **tabelas de preço** personalizadas por produto e vigência, **descontos e promoções** por
+  categoria/marca/produto para todos, um nível ou um cliente, com quantidade mínima e período
+  (situação: em vigor, agendada, encerrada), **faixas por quantidade** e **simulador** que mostra cada
+  etapa do cálculo para qualquer cliente.
+- **Detalhe do cliente** (`/admin/clientes/[id]`): dados cadastrais, aprovação/bloqueio, condições
+  comerciais (nível, tabela de preço, vendedor responsável, limite de crédito), **compradores
+  adicionais** (convite por e-mail e remoção de acesso), **anotações internas**, endereços, favoritos
+  e últimos pedidos.
+
+**Banco (migration `20261218000100_stage2_catalog.sql`)**
+
+`search_catalog`, `product_on_promotion`, `catalog_best_sellers`, `recommended_for_me`, slugs
+automáticos e únicos, SKU em maiúsculas, bloqueio de ciclo entre categorias, auditoria em categorias,
+marcas, tabelas de preço e níveis, leitura de favoritos pela equipe e exclusão da própria anotação.
+
+**Testado**
+
+- **111 verificações SQL** num PostgreSQL 16 real (72 da Etapa 1 + 39 novas em
+  `supabase/tests/02_catalog.sql`): busca por prefixo, plural, SKU e curingas; filtros; ofertas por
+  público; mais vendidos; recomendados; slugs; ciclo de categorias; isolamento de favoritos.
+- 17 testes unitários (novos: conversão de valores "1.234,56", slug, especificações e as validações
+  de produto, desconto e faixa por quantidade).
+- `npm install`, `npm run typecheck` e `next build` executados com sucesso (o limite da Etapa 1 foi
+  resolvido; o build já passava sem ajustes).
+
+**Testes encontraram e já corrigiram**
+
+- Toda função nova recebia `EXECUTE` para `PUBLIC` (o `ALTER DEFAULT PRIVILEGES ... IN SCHEMA` da
+  Etapa 1 não remove esse padrão). A migration agora revoga explicitamente; a regra está em
+  `docs/BANCO-DE-DADOS.md`.
+- `npm run typecheck` falhava nos arquivos de teste (import com `.ts`): `allowImportingTsExtensions`.
+
+**Limitação desta entrega:** as telas não foram abertas num navegador contra um Supabase rodando
+(não havia Supabase/Docker neste ambiente). As consultas das telas usam as funções e políticas
+testadas acima, mas confira o fluxo completo na primeira execução com `npm run dev`. O carrinho e o
+fechamento do pedido entram na Etapa 3, por isso a página do produto ainda não tem "Comprar".
 
 ## ☐ Etapa 3 — Carrinho, pedidos e pagamentos
 

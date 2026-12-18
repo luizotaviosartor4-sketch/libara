@@ -14,6 +14,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Upload de fotos de produto passa por Server Actions (até 8 fotos de 5 MB por envio).
+  experimental: { serverActions: { bodySizeLimit: "42mb" } },
   images: {
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]

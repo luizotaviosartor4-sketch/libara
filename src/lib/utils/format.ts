@@ -37,3 +37,25 @@ export const CUSTOMER_TYPE_LABEL = {
   retailer: "Lojista",
   reseller: "Revendedor",
 } as const;
+
+/** timestamptz → valor de <input type="datetime-local"> no horário de Brasília. */
+export function toLocalInput(v: string | null | undefined): string {
+  if (!v) return "";
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(new Date(v));
+  return parts.replace(" ", "T");
+}
+
+export const formatPercent = (v: number | string | null | undefined) =>
+  v === null || v === undefined ? "—" : `${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+
+export const ORDER_STATUS_LABEL: Record<string, string> = {
+  awaiting_payment: "Aguardando pagamento",
+  payment_approved: "Pagamento aprovado",
+  picking: "Em separação",
+  preparing_shipment: "Preparando envio",
+  shipped: "Enviado",
+  delivered: "Entregue",
+  cancelled: "Cancelado",
+};

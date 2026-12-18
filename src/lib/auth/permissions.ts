@@ -52,7 +52,7 @@ export type NavItem = {
 };
 
 /** Etapa atual concluída — módulos de etapas futuras não aparecem no menu. */
-export const CURRENT_STAGE = 1;
+export const CURRENT_STAGE = 2;
 
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Visão geral", icon: "LayoutDashboard", permission: "dashboard.view", stage: 1 },
