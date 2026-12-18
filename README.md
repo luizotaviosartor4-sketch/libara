@@ -3,7 +3,7 @@
 Loja virtual B2B + gestão empresarial (estoque, financeiro, CRM, fornecedores, relatórios e IA)
 para a LIBARA, distribuidora de informática, eletrônicos e acessórios com marca própria.
 
-**Status:** Etapa 1 de 8 concluída (arquitetura, banco de dados e autenticação). Veja [`docs/ETAPAS.md`](docs/ETAPAS.md).
+**Status:** Etapas 1 e 2 de 8 concluídas (arquitetura, banco, autenticação, loja, catálogo, preços e detalhe do cliente). Veja [`docs/ETAPAS.md`](docs/ETAPAS.md).
 
 ## Stack
 

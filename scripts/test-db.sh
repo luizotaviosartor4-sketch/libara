@@ -12,6 +12,10 @@ psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/tests/00_supabase_stub.sql
 for f in supabase/migrations/*.sql; do
   psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
 done
-psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/tests/01_security_and_rules.sql 2>&1 \
-  | grep -E "ok - |FALHOU|ERROR" | sed 's/^.*NOTICE:  //'
+# Os testes rodam em sequência na mesma base (cada arquivo parte do estado do anterior).
+for f in supabase/tests/0[1-9]_*.sql; do
+  echo "── $(basename "$f")"
+  psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -q -f "$f" 2>&1 | grep -E "ok - |FALHOU|ERROR" | sed 's/^.*NOTICE:  //'
+  test "${PIPESTATUS[0]}" -eq 0
+done
 echo "✔ Testes do banco concluídos"

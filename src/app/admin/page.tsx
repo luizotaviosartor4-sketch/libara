@@ -32,7 +32,7 @@ export default async function AdminHome() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Visão geral</h1>
         <p className="mt-1 text-sm text-neutral-500">
-          O dashboard completo de vendas, faturamento e estoque chega na Etapa 4.
+          Resumo do que precisa de atenção. O dashboard de vendas, faturamento e estoque chega na Etapa 4.
         </p>
       </div>
 
@@ -41,7 +41,7 @@ export default async function AdminHome() {
           <Stat label="Cadastros aguardando aprovação" value={pending} href="/admin/clientes?status=pending" highlight={pending > 0} />
         )}
         {approved !== null && <Stat label="Clientes aprovados" value={approved} href="/admin/clientes?status=approved" />}
-        {products !== null && <Stat label="Produtos ativos" value={products} />}
+        {products !== null && <Stat label="Produtos ativos" value={products} href="/admin/produtos" />}
       </div>
 
       {integrations.length > 0 && (

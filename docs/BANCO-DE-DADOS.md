@@ -49,6 +49,13 @@ leads ─ opportunities (pipeline_stages) ─ crm_activities · proposals
 | Pedido só segue transições válidas; histórico automático; datas de pagamento, envio e entrega | trigger `orders_status_guard` |
 | Movimentações, histórico de status e auditoria são imutáveis | trigger `forbid_mutation` |
 | Número do pedido `LBAAMM-000001` | default em `orders.number` |
+| Slug gerado do nome, normalizado e único (sufixo `-2`, `-3`…) em produtos, categorias e marcas | trigger `ensure_unique_slug` |
+| SKU sempre em maiúsculas | trigger `products_normalize` |
+| Categoria não pode ficar dentro de si mesma nem de uma subcategoria sua | trigger `categories_guard_cycle` |
+| Busca do catálogo: prefixo por palavra, sem acento, plural, SKU exato primeiro, filtros (categoria com subcategorias, marca, estoque, ofertas, lançamentos, destaques), ordenação e paginação | `search_catalog`, `catalog_tsquery` |
+| Selo "Oferta" só para promoções que valem para quem está vendo (visitante: só as gerais) | `product_on_promotion` |
+| Mais vendidos dos últimos 90 dias (só totais agregados, sem cliente ou valor) | `catalog_best_sellers` |
+| Recomendados: mesma família (categoria raiz) do que o cliente compra ou favorita, com estoque e não comprado há 60 dias | `recommended_for_me`, `category_root` |
 
 ### Exemplo do motor de preço (coberto pelos testes)
 
@@ -59,6 +66,13 @@ com 10% na categoria e uma regra geral de 3%:
   somam a ela.
 - Com 50 unidades ou mais, entra também a faixa de quantidade de 4%: 17,10 × 0,96 = **R$ 16,42**.
 - Se o teto de desconto estiver configurado em 15%, o preço fica em **R$ 17,00**.
+
+## Execução de funções
+
+O Postgres concede `EXECUTE` a `PUBLIC` em toda função nova, e `ALTER DEFAULT PRIVILEGES ... IN SCHEMA`
+não remove esse padrão global. Por isso **toda migration que cria função deve revogar `EXECUTE` de
+`public, anon, authenticated` explicitamente** e só então conceder a quem precisa (veja o fim de
+`20261218000100_stage2_catalog.sql`). Há teste para isso (`visitante não chama recomendados`).
 
 ## Permissões
 

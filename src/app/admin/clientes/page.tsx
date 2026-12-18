@@ -101,7 +101,7 @@ export default async function CustomersPage({
                 {(customers as unknown as CustomerRow[]).map((c) => (
                   <tr key={c.id} className="align-top hover:bg-neutral-50/60">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-neutral-900">{c.trade_name || c.legal_name}</p>
+                      <Link href={`/admin/clientes/${c.id}`} className="font-medium text-neutral-900 hover:text-accent-700">{c.trade_name || c.legal_name}</Link>
                       {c.trade_name && <p className="text-xs text-neutral-500">{c.legal_name}</p>}
                       <p className="text-xs tabular-nums text-neutral-500">{formatDocument(c.document)}</p>
                       {c.status_reason && <p className="mt-1 text-xs text-red-600">Motivo: {c.status_reason}</p>}

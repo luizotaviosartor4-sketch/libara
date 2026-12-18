@@ -17,3 +17,8 @@ test("menu mostra só módulos permitidos e já entregues", () => {
   assert.ok(later.some((n) => n.href === "/admin/financeiro"));
   assert.ok(!later.some((n) => n.href === "/admin/crm"));
 });
+
+test("etapa 2 libera produtos e preços para quem tem permissão", () => {
+  const nav = visibleNav(["products.read", "pricing.write", "orders.read"], 2);
+  assert.deepEqual(nav.map((n) => n.href), ["/admin/produtos", "/admin/precos"]);
+});
