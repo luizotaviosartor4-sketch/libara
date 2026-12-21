@@ -11,7 +11,11 @@ export async function updateSession(request: NextRequest) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return response; // a página /configuracao-pendente explica o que falta
+  if (!url || !key) {
+    // Sem Supabase nada funciona: qualquer rota leva à página que explica o que falta.
+    if (request.nextUrl.pathname === "/configuracao-pendente") return response;
+    return NextResponse.redirect(new URL("/configuracao-pendente", request.url));
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {

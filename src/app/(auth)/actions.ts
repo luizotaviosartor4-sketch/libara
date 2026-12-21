@@ -26,7 +26,8 @@ export type FormState = {
 /* -------------------------------------------------------------------------- */
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse(formDataToObject(formData));
-  if (!parsed.success) return { fields: fieldErrors(parsed.error) };
+  const values = { email: String(formData.get("email") ?? "") };
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -36,10 +37,14 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
 
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { error: "Confirme seu e-mail pelo link que enviamos antes de entrar." };
+      return { error: "Confirme seu e-mail pelo link que enviamos antes de entrar.", values };
+    }
+    if (error.code !== "invalid_credentials") {
+      console.error("[auth] login", error.code ?? error.name, error.message);
+      return { error: "Não foi possível entrar agora. Aguarde um instante e tente novamente.", values };
     }
     // Mensagem genérica: não revela se o e-mail existe.
-    return { error: "E-mail ou senha incorretos." };
+    return { error: "E-mail ou senha incorretos.", values };
   }
 
   const isStaff = Boolean(data.user.app_metadata?.staff_role);

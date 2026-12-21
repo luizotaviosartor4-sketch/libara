@@ -3,14 +3,14 @@ import "server-only";
 /**
  * Estado das integrações externas. Nenhuma integração é simulada: se não estiver
  * configurada, a funcionalidade aparece como "não configurada" com a instrução do que falta.
- * Cada integração terá seu adaptador em src/lib/integrations/<area>/ (etapas 3, 6 e 7).
+ * Cada integração terá seu adaptador em src/lib/integrations/<area>/ (fases 4 e 5).
  */
 export type IntegrationStatus = {
   key: "payments" | "email" | "whatsapp" | "openai";
   label: string;
   configured: boolean;
   missing: string[];
-  stage: number;
+  phase: number;
 };
 
 function missing(vars: string[]): string[] {
@@ -30,9 +30,9 @@ export function getIntegrationStatus(): IntegrationStatus[] {
   const openaiMissing = missing(["OPENAI_API_KEY"]);
 
   return [
-    { key: "payments", label: "Pagamentos (PIX, cartão, boleto)", configured: !paymentMissing.length, missing: paymentMissing, stage: 3 },
-    { key: "email", label: "E-mail transacional", configured: !emailMissing.length, missing: emailMissing, stage: 6 },
-    { key: "whatsapp", label: "WhatsApp Business", configured: !whatsappMissing.length, missing: whatsappMissing, stage: 6 },
-    { key: "openai", label: "Inteligência artificial (OpenAI)", configured: !openaiMissing.length, missing: openaiMissing, stage: 7 },
+    { key: "payments", label: "Pagamentos (PIX, cartão, boleto)", configured: !paymentMissing.length, missing: paymentMissing, phase: 4 },
+    { key: "email", label: "E-mail transacional", configured: !emailMissing.length, missing: emailMissing, phase: 5 },
+    { key: "whatsapp", label: "WhatsApp Business", configured: !whatsappMissing.length, missing: whatsappMissing, phase: 5 },
+    { key: "openai", label: "Inteligência artificial (OpenAI)", configured: !openaiMissing.length, missing: openaiMissing, phase: 5 },
   ];
 }

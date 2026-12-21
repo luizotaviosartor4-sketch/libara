@@ -93,10 +93,12 @@ select tests.fails($$insert into auth.users (email, raw_user_meta_data) values (
 -- -----------------------------------------------------------------------------
 -- 3. Visitante (anon)
 -- -----------------------------------------------------------------------------
+select tests.ok((select count(*) from public.categories) = 0, 'sistema nasce sem categorias fixas (multissetorial)');
+insert into public.categories (name, active) values ('Cabos', true), ('Bebidas', true), ('Inativa', false);
 set role anon;
 select tests.fails('select * from public.customers', 'anon não lê clientes', 'permission denied');
 select tests.fails('select * from public.products', 'anon não lê tabela de produtos (preço)', 'permission denied');
-select tests.ok((select count(*) from public.categories) = 6, 'anon lê categorias ativas');
+select tests.ok((select count(*) from public.categories) = 2, 'anon lê somente categorias ativas');
 select tests.ok((select count(*) from public.settings where key='max_total_discount_percent') = 0, 'anon não lê configuração privada');
 select tests.fails($$select public.setting('max_total_discount_percent')$$, 'anon não executa setting() interno', 'permission denied');
 reset role;

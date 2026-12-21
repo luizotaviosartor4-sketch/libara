@@ -1,9 +1,9 @@
-# LIBARA — Plataforma B2B
+# LIBARA OS
 
-Loja virtual B2B + gestão empresarial (estoque, financeiro, CRM, fornecedores, relatórios e IA)
-para a LIBARA, distribuidora de informática, eletrônicos e acessórios com marca própria.
+Centro de comando da LIBARA, distribuidora B2B **multissetorial** que conecta fornecedores, lojistas e
+revendedores: aquisição, CRM, fornecedores, estoque, negociações, vendas, distribuição e inteligência.
 
-**Status:** Etapa 1 de 8 concluída (arquitetura, banco de dados e autenticação). Veja [`docs/ETAPAS.md`](docs/ETAPAS.md).
+**Status:** Fase 1 de 6 concluída (arquitetura, autenticação, banco de dados e layout). Veja [`docs/FASES.md`](docs/FASES.md).
 
 ## Stack
 
@@ -37,12 +37,12 @@ npx supabase link --project-ref <ref-do-projeto>
 npm run db:push              # aplica as migrations no projeto
 
 npm run db:types             # gera src/types/database.ts a partir do banco real
-npm run staff:create -- --email voce@libara.com.br --name "Seu Nome" --role admin
+npm run staff:create -- --email voce@suaempresa.com.br --name "Seu Nome" --role ceo
 npm run dev                  # http://localhost:3000
 ```
 
-O comando `staff:create` mostra uma senha provisória. Entre em `/entrar` com ela e troque-a em
-"Esqueci minha senha".
+O comando `staff:create` cria o primeiro acesso e mostra uma senha provisória. Entre em `/entrar` com ela
+e troque-a no ícone de chave do menu. Os demais acessos são criados no sistema, em **Equipe → Novo acesso**.
 
 ### Configuração no painel do Supabase
 
@@ -55,10 +55,10 @@ O comando `staff:create` mostra uma senha provisória. Entre em `/entrar` com el
 ## Testes
 
 ```bash
-npm test                     # testes unitários (validação de CPF/CNPJ, permissões)
+npm test                     # testes unitários (documentos, permissões, menu, categorias)
 DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run db:test
-                             # testes do banco num Postgres comum: RLS, cadastro,
-                             # aprovação, preços, estoque e pedidos (72 verificações)
+                             # testes do banco num Postgres comum: RLS, perfis,
+                             # segmentos, preços, estoque, funil e tarefas (126 verificações)
 npm run typecheck
 ```
 
@@ -77,4 +77,4 @@ npm run typecheck
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md): arquitetura, pastas, segurança e decisões técnicas
 - [`docs/BANCO-DE-DADOS.md`](docs/BANCO-DE-DADOS.md): modelo de dados, regras e permissões
 - [`docs/INTEGRACOES.md`](docs/INTEGRACOES.md): pagamentos, e-mail, WhatsApp e IA (o que configurar)
-- [`docs/ETAPAS.md`](docs/ETAPAS.md): o que está pronto e o que falta
+- [`docs/FASES.md`](docs/FASES.md): o que está pronto e o que falta

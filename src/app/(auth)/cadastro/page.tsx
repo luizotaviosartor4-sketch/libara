@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = { title: "Cadastro empresarial" };
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  const supabase = await createClient();
+  // Sugestões para o campo "segmento"; sem elas, o lojista digita livremente.
+  const { data: segments } = await supabase.from("segments").select("name").eq("active", true).order("name");
   return (
     <div className="py-4">
       <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Cadastro empresarial</h1>
@@ -15,7 +19,7 @@ export default function SignupPage() {
           Entrar
         </Link>
       </p>
-      <SignupForm />
+      <SignupForm segments={(segments ?? []).map((s) => String(s.name))} />
     </div>
   );
 }

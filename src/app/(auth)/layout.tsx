@@ -18,12 +18,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
         <div className="relative max-w-md space-y-5">
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">
-            Reposição de estoque com preço de distribuidora.
+            Conectamos fornecedores, lojistas e revendedores.
           </h2>
           <ul className="space-y-3 text-navy-100">
-            <li className="flex gap-3"><Dot />Condições comerciais por nível de cliente</li>
-            <li className="flex gap-3"><Dot />Pedidos online com acompanhamento em tempo real</li>
-            <li className="flex gap-3"><Dot />Fones, carregadores, cabos, caixas de som e acessórios</li>
+            <li className="flex gap-3"><Dot />Mercadorias de diferentes segmentos em um só lugar</li>
+            <li className="flex gap-3"><Dot />Condições comerciais para quem compra para revender</li>
+            <li className="flex gap-3"><Dot />Negociação e distribuição acompanhadas de ponta a ponta</li>
           </ul>
         </div>
         <p className="relative text-xs text-navy-300">Venda exclusiva para empresas, lojistas e revendedores.</p>

@@ -14,6 +14,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: stri
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="E-mail" htmlFor="email" error={state.fields?.email}>
         <Input id="email" name="email" type="email" autoComplete="email" required autoFocus
+          defaultValue={String(state.values?.email ?? "")}
           aria-invalid={Boolean(state.fields?.email)} />
       </Field>
       <Field label="Senha" htmlFor="password" error={state.fields?.password}>

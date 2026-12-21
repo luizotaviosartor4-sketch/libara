@@ -1,0 +1,59 @@
+# LIBARA OS — andamento por fases
+
+Regra do projeto: uma fase só começa depois que a anterior for validada. Módulos ainda não entregues
+aparecem no menu identificados com a fase, sem link. Nenhuma tela usa dados fictícios.
+
+## ✔ Fase 1 — Arquitetura, autenticação, banco de dados e layout
+
+**Entregue**
+
+- Perfis **CEO, COO e CCO** com permissões próprias, além de perfis operacionais (Gestor, Comercial,
+  Estoque, Financeiro). O CEO ajusta permissões por pessoa.
+- **Equipe:** criar acesso com senha provisória, mudar perfil, desativar (efeito imediato) e exceções
+  de permissão.
+- **Configurações:** dados da empresa, segmentos, categorias e subcategorias (árvore livre) e situação
+  das integrações.
+- **Multissetorial:** nenhuma categoria ou segmento vem imposto; quantidades fracionadas (kg, m, L) por
+  produto; textos públicos sem referência a um setor específico.
+- **Layout:** menu com os 15 módulos conforme a permissão, versão para celular, notificações internas.
+- **PWA:** instalável no computador e no celular; sem internet, mostra um aviso (nunca dados antigos).
+- **CRM (base):** consulta e aprovação de cadastros de lojistas, preservada da versão anterior.
+- Estrutura no banco para as fases seguintes: funil com 7 etapas e histórico, campos de lead e
+  classificação A/B/C, segmentos e negociações de fornecedores, tarefas.
+
+**Problemas herdados que foram corrigidos**
+
+- Nenhum acesso de equipe podia ser criado: o gatilho não considerava a ordem em que o Supabase Auth
+  grava o `staff_role`.
+- O script `staff:create` não executava e a checagem de tipos falhava (o que impediria o build).
+- Quem tivesse só "gerenciar equipe" podia se promover a administrador.
+- Um login sem perfil entrava em redirecionamento infinito.
+
+**Testes:** 126 verificações SQL, 12 testes unitários e um roteiro de 52 verificações no navegador contra
+um Supabase local real (três perfis, lojista, celular e modo sem internet).
+
+## ☐ Fase 2 — Dashboard, aquisição, CRM e funil
+
+Cadastro e importação de leads, classificação A/B/C, controle de contatos, ficha do cliente com histórico
+e atividades, funil visual, conversão de lead em cliente, tarefas, indicadores e gráficos com filtros.
+
+## ☐ Fase 3 — Fornecedores, produtos, estoque e negociações
+
+Fornecedores, produtos com margem, entradas e saídas, reservas, alertas, propostas com descontos.
+
+## ☐ Fase 4 — Vendas, pedidos e distribuição
+
+Proposta aceita → pedido → venda. Decisões previstas para esta fase:
+
+- **Separar pagamento de distribuição.** Hoje `orders.status` mistura os dois e só libera a separação
+  depois do pagamento, o que não atende venda a prazo. A distribuição terá situação própria: aguardando
+  separação, em separação, pronto para envio, enviado, entregue, com ocorrência.
+- Definir com a empresa **quando um pedido conta como venda realizada** (confirmação, pagamento ou
+  entrega), porque isso muda faturamento e ticket médio.
+
+## ☐ Fase 5 — LIBARA Intelligence e automações
+
+Assistente com OpenAI limitado aos dados que a pessoa já pode ver, recomendações com a fonte dos números,
+lembretes e alertas. Toda ação externa, como enviar mensagem, exigirá autorização. Requer `OPENAI_API_KEY`.
+
+## ☐ Fase 6 — Relatórios, testes e melhorias
