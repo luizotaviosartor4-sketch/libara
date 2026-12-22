@@ -1,8 +1,8 @@
 {
   "name": "libara",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "LIBARA — plataforma B2B de e-commerce e gestão",
+  "description": "LIBARA OS — centro de comando da LIBARA, distribuidora B2B multissetorial",
   "engines": {
     "node": ">=20.9"
   },
@@ -17,7 +17,7 @@
     "db:push": "npx supabase db push",
     "db:test": "bash scripts/test-db.sh",
     "db:types": "npx supabase gen types typescript --local > src/types/database.ts",
-    "staff:create": "node --env-file=.env.local --import tsx scripts/create-staff.ts"
+    "staff:create": "node --env-file=.env.local --import tsx scripts/create-staff.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
@@ -38,5 +38,10 @@
     "tailwindcss": "^4.1.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.35"
+    }
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Catálogo de permissões — espelha a tabela public.permissions.
+ * Catálogo de permissões e módulos — espelha a tabela public.permissions.
  * A checagem definitiva acontece no banco (has_permission / RLS); aqui serve para
  * montar menus e esconder ações que o usuário não pode executar.
  */
@@ -22,6 +22,8 @@ export const PERMISSIONS = [
   "crm.manage_goals",
   "suppliers.read",
   "suppliers.write",
+  "segments.write",
+  "tasks.manage",
   "reports.view",
   "reports.finance",
   "ai.use",
@@ -32,50 +34,87 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-export type StaffRole = "admin" | "manager" | "sales" | "inventory" | "finance";
+export const STAFF_ROLES = ["ceo", "coo", "cco", "manager", "sales", "inventory", "finance", "admin"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const STAFF_ROLE_LABEL: Record<StaffRole, string> = {
-  admin: "Administrador",
+  ceo: "CEO",
+  coo: "COO",
+  cco: "CCO",
   manager: "Gestor",
   sales: "Comercial",
   inventory: "Estoque",
   finance: "Financeiro",
+  admin: "Administrador técnico",
 };
+
+export const STAFF_ROLE_DESCRIPTION: Record<StaffRole, string> = {
+  ceo: "Estratégia, gestão geral e indicadores. Acesso total.",
+  coo: "Operação, processos e eficiência.",
+  cco: "Aquisição, comercial, distribuição e crescimento.",
+  manager: "Acesso amplo, sem configurações, equipe e auditoria.",
+  sales: "Prospecção, clientes e negociações.",
+  inventory: "Produtos, estoque e separação de pedidos.",
+  finance: "Contas, recebimentos e relatórios financeiros.",
+  admin: "Manutenção do sistema. Acesso total.",
+};
+
+/** Perfis com acesso total (espelha is_full_access_role no banco). */
+export const isFullAccessRole = (role: StaffRole | null | undefined) => role === "ceo" || role === "admin";
 
 export type NavItem = {
   href: string;
   label: string;
   icon: string; // nome do ícone lucide
-  permission: Permission;
-  /** Etapa em que o módulo é entregue. Só aparece no menu quando existe de verdade. */
-  stage: number;
+  group: string;
+  /** Uma permissão, ou qualquer uma da lista. Ausente = toda a equipe. */
+  permission?: Permission | readonly Permission[];
+  /** Fase em que o módulo é entregue. Antes disso aparece no menu, sem link e identificado. */
+  phase: number;
 };
 
-/** Etapa atual concluída — módulos de etapas futuras não aparecem no menu. */
-export const CURRENT_STAGE = 1;
+/** Fase atual concluída. Ao entregar uma fase, aumente este número. */
+export const CURRENT_PHASE = 1;
+
+export const SETTINGS_PERMISSIONS = ["settings.write", "segments.write", "products.write"] as const;
 
 export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Visão geral", icon: "LayoutDashboard", permission: "dashboard.view", stage: 1 },
-  { href: "/admin/clientes", label: "Clientes", icon: "Building2", permission: "customers.read", stage: 1 },
-  { href: "/admin/produtos", label: "Produtos", icon: "Package", permission: "products.read", stage: 2 },
-  { href: "/admin/pedidos", label: "Pedidos", icon: "ShoppingCart", permission: "orders.read", stage: 3 },
-  { href: "/admin/estoque", label: "Estoque", icon: "Warehouse", permission: "inventory.read", stage: 4 },
-  { href: "/admin/precos", label: "Preços e condições", icon: "BadgePercent", permission: "pricing.write", stage: 2 },
-  { href: "/admin/financeiro", label: "Financeiro", icon: "Landmark", permission: "finance.read", stage: 5 },
-  { href: "/admin/crm", label: "CRM", icon: "Handshake", permission: "crm.read", stage: 5 },
-  { href: "/admin/fornecedores", label: "Fornecedores", icon: "Truck", permission: "suppliers.read", stage: 5 },
-  { href: "/admin/relatorios", label: "Relatórios", icon: "FileBarChart", permission: "reports.view", stage: 6 },
-  { href: "/admin/equipe", label: "Equipe e permissões", icon: "Users", permission: "staff.manage", stage: 6 },
-  { href: "/admin/ia", label: "Assistente IA", icon: "Sparkles", permission: "ai.use", stage: 7 },
-  { href: "/admin/configuracoes", label: "Configurações", icon: "Settings", permission: "settings.write", stage: 6 },
+  { href: "/admin", label: "Dashboard", icon: "LayoutDashboard", group: "", permission: "dashboard.view", phase: 1 },
+  { href: "/admin/aquisicao", label: "Aquisição de lojistas", icon: "Target", group: "Comercial", permission: "crm.read", phase: 2 },
+  { href: "/admin/clientes", label: "CRM", icon: "Building2", group: "Comercial", permission: "customers.read", phase: 1 },
+  { href: "/admin/funil", label: "Funil comercial", icon: "Filter", group: "Comercial", permission: "crm.read", phase: 2 },
+  { href: "/admin/fornecedores", label: "Fornecedores", icon: "Factory", group: "Mercadorias", permission: "suppliers.read", phase: 3 },
+  { href: "/admin/produtos", label: "Produtos e categorias", icon: "Package", group: "Mercadorias", permission: "products.read", phase: 3 },
+  { href: "/admin/estoque", label: "Estoque", icon: "Warehouse", group: "Mercadorias", permission: "inventory.read", phase: 3 },
+  { href: "/admin/negociacoes", label: "Negociações", icon: "Handshake", group: "Vendas", permission: "crm.read", phase: 3 },
+  { href: "/admin/pedidos", label: "Pedidos e vendas", icon: "ShoppingCart", group: "Vendas", permission: "orders.read", phase: 4 },
+  { href: "/admin/distribuicao", label: "Distribuição", icon: "Truck", group: "Vendas", permission: "orders.read", phase: 4 },
+  { href: "/admin/inteligencia", label: "Inteligência comercial", icon: "TrendingUp", group: "Inteligência", permission: "reports.view", phase: 5 },
+  { href: "/admin/ia", label: "Inteligência artificial", icon: "Sparkles", group: "Inteligência", permission: "ai.use", phase: 5 },
+  { href: "/admin/equipe", label: "Equipe e tarefas", icon: "Users", group: "Gestão", phase: 1 },
+  { href: "/admin/relatorios", label: "Relatórios", icon: "FileBarChart", group: "Gestão", permission: "reports.view", phase: 6 },
+  { href: "/admin/configuracoes", label: "Configurações", icon: "Settings", group: "Gestão", permission: SETTINGS_PERMISSIONS, phase: 1 },
 ];
 
-export function visibleNav(permissions: readonly string[], stage = CURRENT_STAGE): NavItem[] {
-  return ADMIN_NAV.filter((item) => item.stage <= stage && permissions.includes(item.permission));
+export function hasAny(owned: readonly string[], required?: Permission | readonly Permission[]): boolean {
+  if (!required) return true;
+  return typeof required === "string" ? owned.includes(required) : required.some((p) => owned.includes(p));
+}
+
+export type VisibleNavItem = Pick<NavItem, "href" | "label" | "icon" | "group" | "phase"> & { available: boolean };
+
+/** Módulos que a pessoa pode acessar. Os de fases futuras vêm com available=false. */
+export function visibleNav(permissions: readonly string[], phase = CURRENT_PHASE): VisibleNavItem[] {
+  return ADMIN_NAV.filter((item) => hasAny(permissions, item.permission)).map(
+    ({ href, label, icon, group, phase: itemPhase }) => ({
+      href, label, icon, group, phase: itemPhase, available: itemPhase <= phase,
+    }),
+  );
 }
 
 /** Garante que o redirecionamento pós-login seja um caminho interno (evita open redirect). */
 export function safeNextPath(next: string | null | undefined, fallback: string): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  // Navegadores ignoram tab/quebra de linha em URLs: "/\t/evil.com" viraria "//evil.com".
+  if (!next || /[\u0000-\u001f\\]/.test(next) || !next.startsWith("/") || next.startsWith("//")) return fallback;
   return next;
 }

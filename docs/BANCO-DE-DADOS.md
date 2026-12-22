@@ -1,6 +1,6 @@
-# Banco de dados — LIBARA
+# Banco de dados — LIBARA OS
 
-PostgreSQL (Supabase). São 53 tabelas, todas com RLS. O schema fica em `supabase/migrations/`, e os
+PostgreSQL (Supabase). Todas as tabelas têm RLS (há um teste para isso). O schema fica em `supabase/migrations/`, e os
 testes ficam em `supabase/tests/`.
 
 ## Módulos e tabelas
@@ -8,14 +8,16 @@ testes ficam em `supabase/tests/`.
 | Módulo | Tabelas |
 |---|---|
 | Núcleo | `profiles`, `permissions`, `role_permissions`, `user_permissions`, `settings`, `audit_logs`, `notifications`, `notification_deliveries` |
+| Segmentos | `segments` (usado por clientes, leads, fornecedores e categorias) |
 | Clientes | `customer_tiers`, `customers`, `customer_users`, `customer_addresses`, `customer_notes` |
 | Catálogo | `categories`, `brands`, `products`, `product_costs`, `product_images`, `favorites` |
 | Preços | `price_lists`, `price_list_items`, `discount_rules`, `quantity_breaks` |
 | Pedidos | `carts`, `cart_items`, `orders`, `order_items`, `order_item_costs`, `order_notes`, `order_status_transitions`, `order_status_history`, `payments`, `payment_webhook_events` |
 | Estoque | `stock_movements`, `inventory_counts`, `inventory_count_items` |
-| Fornecedores | `suppliers`, `supplier_products`, `supplier_evaluations`, `purchase_orders`, `purchase_order_items` |
+| Fornecedores | `suppliers`, `supplier_segments`, `supplier_products`, `supplier_negotiations`, `supplier_evaluations`, `purchase_orders`, `purchase_order_items` |
 | Financeiro | `finance_categories`, `bank_accounts`, `receivables`, `payables`, `cash_transactions` |
-| CRM | `pipeline_stages`, `leads`, `opportunities`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals` |
+| Equipe | `tasks` |
+| CRM | `pipeline_stages`, `leads`, `opportunities`, `opportunity_stage_history`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals` |
 
 ## Relacionamentos principais
 
@@ -60,7 +62,35 @@ com 10% na categoria e uma regra geral de 3%:
 - Com 50 unidades ou mais, entra também a faixa de quantidade de 4%: 17,10 × 0,96 = **R$ 16,42**.
 - Se o teto de desconto estiver configurado em 15%, o preço fica em **R$ 17,00**.
 
-## Permissões
+### Regras acrescentadas no LIBARA OS
+
+| Regra | Onde |
+|---|---|
+| Categoria não entra em ciclo; não é excluída com subcategorias ou produtos; slug automático | trigger `categories_guard` |
+| Fração só em produto com `allow_fraction` (kg, m, L) | trigger `check_item_quantity` |
+| Segmento informado pelo lojista é vinculado ao segmento cadastrado | trigger `customers_match_segment` |
+| Etapa do funil define ganho/perda; perda exige motivo; histórico imutável para usuários | `opportunities_stage_guard`, `opportunities_stage_log` |
+| Tarefa só para pessoa ativa; responsável é notificado | `tasks_guard`, `tasks_notify` |
+
+## Permissões dos perfis executivos
+
+O **CEO** tem todas. Os padrões abaixo podem ser ajustados por pessoa.
+
+| Área | COO | CCO |
+|---|---|---|
+| Leads, funil, propostas e metas | — | ver e editar |
+| Clientes | ver | ver, editar e aprovar |
+| Preços e condições | — | editar |
+| Produtos e categorias | ver e editar | ver |
+| Estoque | ver e lançar | ver |
+| Fornecedores | ver e editar | ver |
+| Pedidos e distribuição | ver e editar | ver e editar |
+| Segmentos | editar | editar |
+| Tarefas de todos | sim | sim |
+| Relatórios e IA | sim | sim |
+| Financeiro, configurações, equipe e auditoria | — | — |
+
+## Permissões dos perfis operacionais
 
 | Código | Admin | Gestor | Comercial | Estoque | Financeiro |
 |---|:-:|:-:|:-:|:-:|:-:|
@@ -78,6 +108,7 @@ com 10% na categoria e uma regra geral de 3%:
 | reports.view | ✔ | ✔ | ✔ | ✔ | ✔ |
 | reports.finance | ✔ | ✔ | — | — | ✔ |
 | ai.use | ✔ | ✔ | ✔ | ✔ | ✔ |
+| segments.write, tasks.manage | ✔ | ✔ | — | — | — |
 | settings.write, staff.manage, audit.read | ✔ | — | — | — | — |
 
 Os padrões ficam em `role_permissions`. As exceções por funcionário ficam em `user_permissions` e

@@ -1,0 +1,104 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { Bell, KeyRound, LogOut, Menu, X } from "lucide-react";
+import { signOutAction } from "@/app/(auth)/actions";
+import { Logo } from "@/components/ui";
+import type { VisibleNavItem } from "@/lib/auth/permissions";
+import { AdminNav, isActive } from "./admin-nav";
+
+type Props = {
+  items: VisibleNavItem[];
+  user: { name: string; role: string };
+  unread: number;
+  children: React.ReactNode;
+};
+
+export function AdminShell({ items, user, unread, children }: Props) {
+  const pathname = usePathname();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const current = items.find((i) => isActive(i.href, pathname))?.label
+    ?? (pathname.startsWith("/admin/notificacoes") ? "Notificações" : "LIBARA OS");
+
+  // Fecha o menu do celular ao trocar de tela.
+  useEffect(() => { drawer.current?.close(); }, [pathname]);
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+      <aside className="hidden bg-navy-950 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+        <Sidebar items={items} user={user} />
+      </aside>
+
+      {/* <dialog> nativo: prende o foco, fecha com Esc e bloqueia o fundo. */}
+      <dialog
+        ref={drawer}
+        aria-label="Menu"
+        onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+        className="m-0 h-dvh max-h-none w-[min(18rem,85vw)] max-w-none bg-navy-950 p-0 backdrop:bg-black/50 lg:hidden"
+      >
+        <div className="flex h-full flex-col">
+          <Sidebar items={items} user={user} onClose={() => drawer.current?.close()} />
+        </div>
+      </dialog>
+
+      <div className="min-w-0">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-neutral-200 bg-white/90 px-3 backdrop-blur sm:px-8">
+          <button type="button" onClick={() => drawer.current?.showModal()} aria-label="Abrir menu"
+            className="grid h-10 w-10 place-items-center rounded-lg text-neutral-700 hover:bg-neutral-100 lg:hidden">
+            <Menu aria-hidden className="h-5 w-5" />
+          </button>
+          <p className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-700">{current}</p>
+          <Link href="/admin/notificacoes"
+            aria-label={unread ? `Notificações: ${unread} não ${unread === 1 ? "lida" : "lidas"}` : "Notificações"}
+            className="relative grid h-10 w-10 place-items-center rounded-lg text-neutral-700 hover:bg-neutral-100">
+            <Bell aria-hidden className="h-5 w-5" />
+            {unread > 0 && (
+              <span aria-hidden className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold text-navy-950">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </Link>
+        </header>
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function Sidebar({ items, user, onClose }: Pick<Props, "items" | "user"> & { onClose?: () => void }) {
+  return (
+    <>
+      <div className="flex h-16 shrink-0 items-center justify-between pl-6 pr-3">
+        <Link href="/admin" aria-label="LIBARA OS — início" className="flex items-end gap-2">
+          <Logo inverted />
+          <span aria-hidden className="mb-px rounded border border-navy-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-navy-100">OS</span>
+        </Link>
+        {onClose && (
+          <button type="button" onClick={onClose} aria-label="Fechar menu"
+            className="grid h-10 w-10 place-items-center rounded-lg text-navy-100 hover:bg-navy-800">
+            <X aria-hidden className="h-5 w-5" />
+          </button>
+        )}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto"><AdminNav items={items} /></div>
+      <div className="flex shrink-0 items-center gap-1 border-t border-navy-800 py-3 pl-6 pr-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-white">{user.name}</p>
+          <p className="truncate text-xs text-navy-300">{user.role}</p>
+        </div>
+        <Link href="/redefinir-senha" aria-label="Alterar senha" title="Alterar senha"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-navy-200 hover:bg-navy-800 hover:text-white">
+          <KeyRound aria-hidden className="h-4 w-4" />
+        </Link>
+        <form action={signOutAction}>
+          <button type="submit" aria-label="Sair" title="Sair"
+            className="grid h-10 w-10 place-items-center rounded-lg text-navy-200 hover:bg-navy-800 hover:text-white">
+            <LogOut aria-hidden className="h-4 w-4" />
+          </button>
+        </form>
+      </div>
+    </>
+  );
+}

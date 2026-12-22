@@ -1,19 +1,34 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { safeNextPath, visibleNav } from "./permissions.ts";
+import { ADMIN_NAV, PERMISSIONS, safeNextPath, visibleNav } from "./permissions.ts";
 
 test("safeNextPath bloqueia redirecionamento externo", () => {
   assert.equal(safeNextPath("/conta/pedidos", "/"), "/conta/pedidos");
-  assert.equal(safeNextPath("https://evil.com", "/"), "/");
-  assert.equal(safeNextPath("//evil.com", "/"), "/");
-  assert.equal(safeNextPath("/\\evil.com", "/"), "/");
+  assert.equal(safeNextPath("/admin/clientes?status=pending", "/"), "/admin/clientes?status=pending");
+  for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "/\t/evil.com", "/\n/evil.com"]) {
+    assert.equal(safeNextPath(bad, "/"), "/", JSON.stringify(bad));
+  }
   assert.equal(safeNextPath(null, "/conta"), "/conta");
 });
 
-test("menu mostra só módulos permitidos e já entregues", () => {
-  const nav = visibleNav(["dashboard.view", "customers.read", "finance.read"], 1);
-  assert.deepEqual(nav.map((n) => n.href), ["/admin", "/admin/clientes"]);
-  const later = visibleNav(["dashboard.view", "customers.read", "finance.read"], 5);
-  assert.ok(later.some((n) => n.href === "/admin/financeiro"));
-  assert.ok(!later.some((n) => n.href === "/admin/crm"));
+test("menu tem os 15 módulos do LIBARA OS, na ordem definida", () => {
+  assert.deepEqual(ADMIN_NAV.map((n) => n.label), [
+    "Dashboard", "Aquisição de lojistas", "CRM", "Funil comercial", "Fornecedores", "Produtos e categorias",
+    "Estoque", "Negociações", "Pedidos e vendas", "Distribuição", "Inteligência comercial",
+    "Inteligência artificial", "Equipe e tarefas", "Relatórios", "Configurações",
+  ]);
+  assert.equal(visibleNav(PERMISSIONS).length, 15);
+});
+
+test("menu respeita permissões e identifica módulos ainda não entregues", () => {
+  const nav = visibleNav(["dashboard.view", "customers.read", "crm.read"], 1);
+  assert.deepEqual(nav.filter((n) => n.available).map((n) => n.href), ["/admin", "/admin/clientes", "/admin/equipe"]);
+  assert.equal(nav.find((n) => n.href === "/admin/funil")?.available, false);
+  assert.ok(!nav.some((n) => n.href === "/admin/estoque"));
+  assert.equal(visibleNav(["crm.read"], 2).find((n) => n.href === "/admin/funil")?.available, true);
+});
+
+test("Configurações aparece com qualquer uma das permissões aceitas", () => {
+  assert.ok(visibleNav(["segments.write"]).some((n) => n.href === "/admin/configuracoes"));
+  assert.ok(!visibleNav(["crm.write"]).some((n) => n.href === "/admin/configuracoes"));
 });

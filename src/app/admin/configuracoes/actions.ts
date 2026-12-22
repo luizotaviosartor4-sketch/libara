@@ -1,0 +1,87 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/result";
+import { requireStaff } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { categorySchema, companySchema, segmentSchema } from "@/lib/validation/admin";
+import { fieldErrors } from "@/lib/validation/schemas";
+
+const id = z.string().uuid();
+const DENIED = "Registro não encontrado ou sem permissão para alterá-lo.";
+
+/* ------------------------------- Empresa ------------------------------- */
+export async function saveCompanyAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("settings.write");
+  const values = textValues(formData);
+  const parsed = companySchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("settings").update({ value: parsed.data }).eq("key", "company").select("key");
+  if (error) return { error: dbErrorMessage(error), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Dados da empresa salvos." };
+}
+
+/* ------------------------------ Segmentos ------------------------------ */
+export async function saveSegmentAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("segments.write");
+  const values = textValues(formData);
+  const parsed = segmentSchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+
+  const supabase = await createClient();
+  const { data, error } = values.id
+    ? await supabase.from("segments").update(parsed.data).eq("id", values.id).select("id")
+    : await supabase.from("segments").insert(parsed.data).select("id");
+  if (error) return { error: dbErrorMessage(error, { "23505": "Já existe um segmento com esse nome." }), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: values.id ? "Segmento atualizado." : `Segmento “${parsed.data.name}” criado.` };
+}
+
+/* ------------------------------ Categorias ----------------------------- */
+export async function saveCategoryAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("products.write");
+  const values = textValues(formData);
+  const parsed = categorySchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+
+  const supabase = await createClient();
+  const { data, error } = values.id
+    ? await supabase.from("categories").update(parsed.data).eq("id", values.id).select("id")
+    : await supabase.from("categories").insert(parsed.data).select("id");
+  if (error) return { error: dbErrorMessage(error, { "23505": "Já existe uma categoria com esse nome neste nível." }), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: values.id ? "Categoria atualizada." : `Categoria “${parsed.data.name}” criada.` };
+}
+
+/* ---------------------- Ativar, desativar e excluir --------------------- */
+const rowActionSchema = z.object({
+  table: z.enum(["segments", "categories"]),
+  id,
+  op: z.enum(["activate", "deactivate", "delete"]),
+});
+
+export async function rowAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = rowActionSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Ação inválida." };
+  const { table, op, id: rowId } = parsed.data;
+  await requireStaff(table === "segments" ? "segments.write" : "products.write");
+
+  const supabase = await createClient();
+  const { data, error } = op === "delete"
+    ? await supabase.from(table).delete().eq("id", rowId).select("id")
+    : await supabase.from(table).update({ active: op === "activate" }).eq("id", rowId).select("id");
+  if (error) {
+    return { error: dbErrorMessage(error, { "23503": "Está em uso por outros cadastros. Desative em vez de excluir." }) };
+  }
+  if (!data.length) return { error: DENIED };
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}

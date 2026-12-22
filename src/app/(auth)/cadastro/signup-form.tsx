@@ -9,7 +9,7 @@ import { signUpAction, type FormState } from "../actions";
 
 type Values = Record<string, unknown> & { address?: Record<string, string> };
 
-export function SignupForm() {
+export function SignupForm({ segments }: { segments: string[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(signUpAction, {});
   const v = (state.values ?? {}) as Values;
   const err = state.fields ?? {};
@@ -87,8 +87,9 @@ export function SignupForm() {
           <Field label="Nome fantasia" htmlFor="trade_name" className="sm:col-span-2">
             <Input {...field("trade_name")} defaultValue={(v.trade_name as string) ?? ""} />
           </Field>
-          <Field label="Segmento da loja" htmlFor="business_segment" hint="Ex.: loja de celulares, informática, variedades" className="sm:col-span-2">
-            <Input {...field("business_segment")} defaultValue={(v.business_segment as string) ?? ""} />
+          <Field label="Segmento da loja" htmlFor="business_segment" hint="Em que ramo a sua loja atua" className="sm:col-span-2">
+            <datalist id="segments">{segments.map((s) => <option key={s} value={s} />)}</datalist>
+            <Input {...field("business_segment")} list="segments" defaultValue={(v.business_segment as string) ?? ""} />
           </Field>
         </div>
       </Section>

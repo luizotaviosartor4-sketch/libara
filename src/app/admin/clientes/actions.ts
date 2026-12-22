@@ -24,7 +24,7 @@ export async function setCustomerStatusAction(_prev: StatusActionState, formData
   const { error } = await supabase.rpc("set_customer_status", {
     p_customer: parsed.data.customer_id,
     p_status: parsed.data.status,
-    p_reason: parsed.data.reason ?? null,
+    p_reason: parsed.data.reason,
   });
   if (error) return { error: error.message };
 

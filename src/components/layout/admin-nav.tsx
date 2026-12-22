@@ -3,38 +3,63 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BadgePercent, Building2, FileBarChart, Handshake, Landmark, LayoutDashboard, Package,
-  Settings, ShoppingCart, Sparkles, Truck, Users, Warehouse, type LucideIcon,
+  Building2, Factory, FileBarChart, Filter, Handshake, LayoutDashboard, Package, Settings,
+  ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse, type LucideIcon,
 } from "lucide-react";
+import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils/format";
 
 const ICONS: Record<string, LucideIcon> = {
-  BadgePercent, Building2, FileBarChart, Handshake, Landmark, LayoutDashboard, Package,
-  Settings, ShoppingCart, Sparkles, Truck, Users, Warehouse,
+  Building2, Factory, FileBarChart, Filter, Handshake, LayoutDashboard, Package, Settings,
+  ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse,
 };
 
-export function AdminNav({ items }: { items: { href: string; label: string; icon: string }[] }) {
+export function isActive(href: string, pathname: string) {
+  return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function AdminNav({ items }: { items: VisibleNavItem[] }) {
   const pathname = usePathname();
+  const groups = [...new Set(items.map((i) => i.group))];
+
   return (
-    <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:pb-0">
-      {items.map((item) => {
-        const Icon = ICONS[item.icon] ?? LayoutDashboard;
-        const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-              active ? "bg-navy-800 text-white" : "text-navy-200 hover:bg-navy-900 hover:text-white",
-            )}
-          >
-            <Icon className={cn("h-4 w-4", active && "text-accent-400")} />
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Módulos" className="space-y-3.5 px-3 py-2">
+      {groups.map((group) => (
+        <div key={group || "inicio"}>
+          {group && <p className="mb-1 px-3 text-[11px] font-medium tracking-wide text-navy-300">{group}</p>}
+          <ul className="space-y-0.5">
+            {items.filter((i) => i.group === group).map((item) => (
+              <li key={item.href}><NavEntry item={item} active={isActive(item.href, pathname)} /></li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
+  );
+}
+
+function NavEntry({ item, active }: { item: VisibleNavItem; active: boolean }) {
+  const Icon = ICONS[item.icon] ?? LayoutDashboard;
+  const base = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm lg:py-1.5";
+
+  // Módulo de fase futura: aparece no mapa do sistema, mas não finge ser um link.
+  if (!item.available) {
+    return (
+      <span className={cn(base, "cursor-default text-navy-300/80")}>
+        <Icon aria-hidden className="h-4 w-4 shrink-0 opacity-70" />
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+        <span className="shrink-0 text-[11px] text-navy-300">Fase {item.phase}</span>
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(base, "transition-colors", active ? "bg-navy-800 font-medium text-white" : "text-navy-100 hover:bg-navy-900 hover:text-white")}
+    >
+      <Icon aria-hidden className={cn("h-4 w-4 shrink-0", active ? "text-accent-500" : "text-navy-300")} />
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+    </Link>
   );
 }

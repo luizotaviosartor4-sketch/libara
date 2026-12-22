@@ -1,4 +1,7 @@
-# Arquitetura — LIBARA
+# Arquitetura — LIBARA OS
+
+> O painel da equipe (`/admin`) é o LIBARA OS. A página pública, o cadastro e a área do lojista (`/conta`)
+> são a porta de entrada dos clientes e foram mantidos.
 
 ## Visão geral
 
@@ -10,7 +13,7 @@
   visitante)        │  (auth)/       entrar, cadastro, senha             Server Actions        │
                     │  conta/        área do lojista                     (validação Zod)       │
                     │  admin/        painel da equipe (menu por permissão)                     │
-                    │  api/          webhooks (pagamento), cron (notificações) — etapas 3 e 6  │
+                    │  api/          webhooks (pagamento), cron (notificações) — fases 4 e 5   │
                     │  lib/integrations/   adaptadores: pagamentos, e-mail, WhatsApp, OpenAI   │
                     └───────────────┬───────────────────────────────────────┬──────────────────┘
                                     │ sessão do usuário (RLS)               │ service role (servidor)
@@ -25,7 +28,7 @@
 
 O front-end esconde botões e menus, mas quem garante a segurança é o PostgreSQL.
 
-- **Row Level Security** está ligado em todas as 53 tabelas. Um lojista lê apenas as linhas da
+- **Row Level Security** está ligado em todas as tabelas. Um lojista lê apenas as linhas da
   própria empresa (`current_customer_id()`). Um funcionário acessa somente o que suas permissões
   permitem (`has_permission('modulo.acao')`).
 - **Regras críticas ficam em funções do banco:** cálculo de preço (`compute_price`), saldo de
@@ -50,7 +53,12 @@ libara/
 │   │   ├── …0600_finance_crm_suppliers.sql
 │   │   ├── …0700_security_rls.sql       grants, views públicas e todas as políticas RLS
 │   │   ├── …0800_reference_data.sql     permissões, perfis, níveis, funil, categorias, plano de contas
-│   │   └── …0900_storage.sql            buckets e políticas de arquivos
+│   │   ├── …0900_storage.sql            buckets e políticas de arquivos
+│   │   ├── …1000_hardening.sql
+│   │   ├── 20261221000100_os_roles.sql        perfis CEO, COO e CCO
+│   │   ├── 20261221000200_os_access.sql       permissões, proteção contra escalada, criação de acessos
+│   │   ├── 20261221000300_os_multisector.sql  segmentos, árvore de categorias, quantidades fracionadas
+│   │   └── 20261221000400_os_crm_team.sql     funil, leads, fornecedores e tarefas
 │   └── tests/               # testes SQL (rodam num Postgres comum)
 ├── src/
 │   ├── middleware.ts
@@ -69,7 +77,7 @@ libara/
 │   │   ├── integrations/    # status e adaptadores das integrações externas
 │   │   └── utils/
 │   └── types/database.ts    # gerado por `npm run db:types`
-├── scripts/                 # create-staff.ts, test-db.sh
+├── scripts/                 # create-staff.mts, test-db.sh
 └── docs/
 ```
 
@@ -79,14 +87,18 @@ libara/
 |---|---|---|
 | Visitante | — | Vê categorias e a view `v_catalog`, sem custo e sem preço, a menos que `show_prices_public` esteja ligado |
 | Lojista | `/cadastro` → confirma e-mail → **aprovação** pela equipe | RLS por `customer_id`. Preços e pedidos só depois de aprovado |
-| Funcionário | Criado por `staff:create` (e, na Etapa 6, pela tela de equipe) | Perfil (`staff_role`) + permissões individuais |
+| Equipe | Primeiro acesso por `staff:create`; os demais em Equipe → Novo acesso | Perfil (`staff_role`) + permissões individuais |
 
 - O cadastro pelo site cria **sempre** um cliente pendente. O papel de funcionário vem de
   `app_metadata`, que só a service role consegue gravar. Tentar se cadastrar como "admin" pelo
   formulário resulta em um cliente comum (há um teste para isso).
-- Perfis padrão: **Administrador** (tudo), **Gestor** (tudo, exceto configurações, equipe e
-  auditoria), **Comercial**, **Estoque** e **Financeiro**. O administrador pode conceder ou revogar
-  permissões por funcionário (`user_permissions`), e essas exceções prevalecem sobre o padrão do perfil.
+- Perfis: **CEO** (tudo), **COO** (operação), **CCO** (comercial e distribuição) e os operacionais
+  **Gestor**, **Comercial**, **Estoque** e **Financeiro**. **Administrador técnico** também tem acesso total.
+  Exceções por pessoa (`user_permissions`) prevalecem sobre o padrão do perfil.
+- Quem gerencia equipe sem ter acesso total não altera o próprio acesso, não cria CEO/administrador e só
+  concede perfis e permissões que também possui (`can_assign_role`, `profiles_guard`, `user_permissions_guard`).
+- O Supabase Auth insere o usuário e só depois grava o `app_metadata`. Por isso o perfil da equipe nasce no
+  gatilho de UPDATE (`handle_user_access_granted`), não no de INSERT.
 - O middleware só verifica se há sessão. O perfil e a permissão são verificados nos layouts e
   páginas (`requireStaff('customers.read')`) e, de novo, no banco.
 - Redirecionamentos pós-login aceitam apenas caminhos internos (`safeNextPath`), o que evita
@@ -102,8 +114,8 @@ libara/
 | Validação de dados | Zod nos formulários; CHECKs, enums e funções no banco (CPF/CNPJ, CEP, UF, valores ≥ 0) |
 | Cliente vê só os próprios dados | RLS testado: cliente A não enxerga cadastro, endereços ou pedidos do cliente B |
 | Registro de atividades | `audit_logs` imutável: alterações em clientes, produtos, preços, financeiro, permissões; logins da equipe; aprovações |
-| Proteção de informações | custos e notas internas em tabelas isoladas; `SUPABASE_SERVICE_ROLE_KEY` só no servidor; cabeçalhos HSTS, X-Frame-Options e nosniff |
-| Backup | Supabase Pro: backup diário + PITR. Recomendado também um `pg_dump` semanal para armazenamento externo (Etapa 8) |
+| Proteção de informações | custos e notas internas em tabelas isoladas; `SUPABASE_SERVICE_ROLE_KEY` só no servidor; cabeçalhos CSP (frame-ancestors, form-action), HSTS e nosniff |
+| Backup | Supabase Pro: backup diário + PITR. Recomendado também um `pg_dump` semanal para armazenamento externo (Fase 6) |
 | Mensagens de erro | login e recuperação de senha não revelam se o e-mail existe |
 
 ## Decisões técnicas

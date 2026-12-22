@@ -7,7 +7,7 @@ import { formatDocument, normalizeDocument } from "@/lib/validation/documents";
 import { CUSTOMER_STATUS_LABEL, CUSTOMER_TYPE_LABEL, cn, formatDateTime, formatPhone } from "@/lib/utils/format";
 import { StatusActions } from "./status-actions";
 
-export const metadata: Metadata = { title: "Clientes" };
+export const metadata: Metadata = { title: "CRM" };
 
 type CustomerRow = {
   id: string; legal_name: string; trade_name: string | null; document: string; person_type: "PF" | "PJ";
@@ -30,7 +30,7 @@ export default async function CustomersPage({
 }) {
   const session = await requireStaff("customers.read");
   const sp = await searchParams;
-  const status = TABS.some((t) => t.key === sp.status) ? sp.status! : "pending";
+  const status = TABS.find((t) => t.key === sp.status)?.key ?? "pending";
   const q = (sp.q ?? "").trim().slice(0, 80);
   const page = Math.max(1, Number(sp.page) || 1);
   const canApprove = can(session, "customers.approve");
@@ -60,7 +60,7 @@ export default async function CustomersPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Clientes</h1>
-          <p className="mt-1 text-sm text-neutral-500">Aprovação, bloqueio e consulta de cadastros empresariais.</p>
+          <p className="mt-1 text-sm text-neutral-500">Cadastros de lojistas e revendedores. Histórico, atividades e negociações por cliente entram na Fase 2.</p>
         </div>
         <form className="w-full sm:w-72">
           <input type="hidden" name="status" value={status} />
@@ -79,7 +79,7 @@ export default async function CustomersPage({
       </nav>
 
       {error ? (
-        <Card className="p-6 text-sm text-red-700">Erro ao carregar clientes: {error.message}</Card>
+        <Card className="p-6 text-sm text-red-700">Não foi possível carregar os clientes. Atualize a página.</Card>
       ) : !customers?.length ? (
         <Card className="p-10 text-center text-sm text-neutral-500">
           {q ? "Nenhum cliente encontrado para a busca." : "Nenhum cliente nesta situação."}

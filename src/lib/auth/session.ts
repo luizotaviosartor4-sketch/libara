@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Permission, StaffRole } from "./permissions";
+import { hasAny, type Permission, type StaffRole } from "./permissions";
 
 export type CustomerStatus = "pending" | "approved" | "blocked" | "rejected";
 
@@ -43,7 +43,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
     .select("id, kind, staff_role, full_name, is_active")
     .eq("id", user.id)
     .single();
-  if (!profile) return null;
+  // Login sem perfil: não mandar para /entrar (o middleware devolveria para cá, em laço).
+  if (!profile) redirect("/acesso-suspenso");
 
   let permissions: Permission[] = [];
   let customer: Session["customer"] = null;
@@ -62,13 +63,13 @@ export const getSession = cache(async (): Promise<Session | null> => {
   return { userId: user.id, email: user.email ?? "", profile, permissions, customer };
 });
 
-/** Exige funcionário ativo; opcionalmente uma permissão específica. */
-export async function requireStaff(permission?: Permission): Promise<Session> {
+/** Exige funcionário ativo; opcionalmente uma permissão (ou qualquer uma de uma lista). */
+export async function requireStaff(permission?: Permission | readonly Permission[]): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/entrar?next=/admin");
   if (session.profile.kind !== "staff") redirect("/conta");
   if (!session.profile.is_active) redirect("/acesso-suspenso");
-  if (permission && !session.permissions.includes(permission)) redirect("/admin/sem-permissao");
+  if (!hasAny(session.permissions, permission)) redirect("/admin/sem-permissao");
   return session;
 }
 
@@ -77,7 +78,7 @@ export async function requireCustomer(opts: { approved?: boolean } = {}): Promis
   const session = await getSession();
   if (!session) redirect("/entrar?next=/conta");
   if (session.profile.kind === "staff") redirect("/admin");
-  if (!session.customer) redirect("/entrar");
+  if (!session.customer) redirect("/acesso-suspenso");
   if (opts.approved && session.customer.status !== "approved") redirect("/conta");
   return session;
 }
