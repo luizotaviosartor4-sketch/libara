@@ -6,13 +6,14 @@ import { cn } from "@/lib/utils/format";
    Componentes base padronizados (botão, campos, cartão, alerta, selo).
    ----------------------------------------------------------------------------- */
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline" | "outlineInverted";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent-500 text-navy-950 font-semibold hover:bg-accent-400 shadow-sm shadow-accent-500/20",
   secondary: "bg-navy-900 text-white hover:bg-navy-800",
   outline: "border border-neutral-300 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50",
+  outlineInverted: "border border-navy-600 bg-transparent text-white hover:border-navy-500 hover:bg-navy-900",
   ghost: "text-neutral-700 hover:bg-neutral-100",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
