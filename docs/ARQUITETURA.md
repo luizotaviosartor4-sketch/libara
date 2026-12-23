@@ -109,7 +109,7 @@ libara/
 
 | Requisito | Implementação |
 |---|---|
-| Autenticação segura | Supabase Auth; `getUser()` valida o token no servidor a cada requisição |
+| Autenticação segura | Supabase Auth; `getClaims()` confere a assinatura do token a cada requisição; perfil e permissões vêm do banco |
 | Senhas com hash | bcrypt no Supabase Auth; política mínima de 8 caracteres com letras e números |
 | Permissões e proteção de rotas | middleware + `requireStaff/requireCustomer` + RLS |
 | Validação de dados | Zod nos formulários; CHECKs, enums e funções no banco (CPF/CNPJ, CEP, UF, valores ≥ 0) |
