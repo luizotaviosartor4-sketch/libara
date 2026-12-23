@@ -43,9 +43,20 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
   e cancela o próximo contato; mudar a etapa de novo retoma o lead.
 - WhatsApp e ligação apenas abrem o aplicativo; o sistema não envia nada sozinho.
 
+**Parte 2, funil visual e conversão (pronta):**
+
+- Quadro com as 7 etapas, quantidade e potencial de cada uma: etapas que abrem no toque (celular) ou
+  colunas com arrastar e soltar (computador). Busca e filtros por responsável e segmento.
+- A mudança aparece na hora, pode ser desfeita e volta ao lugar se o servidor recusar. Perda exige motivo.
+- "Transformar em cliente" cria o cadastro a partir do lead, com o histórico de contatos. Quem aprova
+  cadastros já cria aprovado; os demais, aguardando aprovação. Documento já cadastrado liga ao cliente existente.
+- Tela de Clientes refeita: situações em cartões, busca enquanto digita e atalhos de contato.
+
+**Pendência conhecida:** com o processador muito sobrecarregado, o React às vezes refaz a tela ao abrir
+(erro 418, cerca de 5% dos carregamentos no teste de carga; já ocorria antes da parte 2). Não perde dados.
+
 **Próximas partes:**
 
-2. Funil visual de 7 etapas e conversão de lead em cliente.
 3. Ficha do cliente com histórico e atividades; tarefas individuais.
 4. Dashboard com indicadores, gráficos e filtros; importação de leads por planilha.
 

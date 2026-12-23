@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { Badge, ButtonLink, Card, FloatingSquares, StoreScene } from "@/components/ui";
+import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff, type CustomerStatus } from "@/lib/auth/session";
 import { whatsappUrl } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
 import { formatDocument, normalizeDocument } from "@/lib/validation/documents";
 import { CUSTOMER_TYPE_LABEL, cn, formatDate, formatPhone } from "@/lib/utils/format";
-import { SearchBox } from "./search-box";
 import { StatusActions } from "./status-actions";
 import { StatusTabs } from "./status-tabs";
 
@@ -110,7 +110,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               </div>
             </div>
           )}
-          <div className="mt-5 max-w-xl"><SearchBox status={status} q={q} /></div>
+          <div className="mt-5 max-w-xl"><SearchBox path="/admin/clientes" params={{ status }} q={q} label="Buscar clientes" placeholder="Nome, telefone ou CNPJ" /></div>
         </div>
       </section>
 

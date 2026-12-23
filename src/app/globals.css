@@ -120,6 +120,13 @@
   @keyframes grow-x {
     from { transform: scaleX(0); }
   }
+  /* Quadrados da marca que saltam quando uma venda é fechada (posições em --x/--y/--r). */
+  --animate-burst: burst 1.5s cubic-bezier(0.15, 0.8, 0.3, 1) both;
+  @keyframes burst {
+    from { opacity: 1; transform: scale(0.2); }
+    55% { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  }
   @keyframes shine {
     from { transform: translateX(-120%) skewX(-20deg); }
     to { transform: translateX(320%) skewX(-20deg); }
@@ -203,6 +210,11 @@
     height: 100%;
     transform: translateX(calc(var(--i) * (100% + var(--gap))));
   }
+}
+/* Janela que sobe da base no celular e abre no centro no computador. */
+@utility dialog-sheet {
+  &[open] { animation: enter 0.4s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  &[open]::backdrop { animation: fade 0.25s ease-out; }
 }
 /* Menu do celular: desliza da esquerda. */
 @utility drawer {
