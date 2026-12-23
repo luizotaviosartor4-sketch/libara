@@ -12,7 +12,7 @@ psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/tests/00_supabase_stub.sql
 for f in supabase/migrations/*.sql; do
   psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
 done
-for f in supabase/tests/0[1-9]*.sql; do
+for f in supabase/tests/{0[1-9],[1-9][0-9]}*.sql; do
   psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -q -f "$f" 2>&1 \
     | grep -E "ok - |FALHOU|ERROR" | sed 's/^.*NOTICE:  //'
 done

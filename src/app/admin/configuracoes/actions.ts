@@ -6,6 +6,7 @@ import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/resu
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { categorySchema, companySchema, segmentSchema } from "@/lib/validation/admin";
+import { proposalSettingsSchema } from "@/lib/validation/proposals";
 import { fieldErrors } from "@/lib/validation/schemas";
 
 const id = z.string().uuid();
@@ -25,6 +26,20 @@ export async function saveCompanyAction(_prev: ActionState, formData: FormData):
   if (!data.length) return { error: DENIED, values };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Dados da empresa salvos." };
+}
+
+/* ------------------------------ Propostas ------------------------------ */
+export async function saveProposalSettingsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("settings.write");
+  const values = textValues(formData);
+  const parsed = proposalSettingsSchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("settings").update({ value: parsed.data }).eq("key", "proposals").select("key");
+  if (error) return { error: dbErrorMessage(error), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Regras das propostas salvas.", values };
 }
 
 /* ------------------------------ Segmentos ------------------------------ */

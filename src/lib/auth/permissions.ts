@@ -76,7 +76,7 @@ export type NavItem = {
 };
 
 /** Fase atual concluída. Ao entregar uma fase, aumente este número. */
-export const CURRENT_PHASE = 2;
+export const CURRENT_PHASE = 3;
 
 export const SETTINGS_PERMISSIONS = ["settings.write", "segments.write", "products.write"] as const;
 
@@ -85,9 +85,9 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/aquisicao", label: "Aquisição de lojistas", icon: "Target", group: "Comercial", permission: "crm.read", phase: 2 },
   { href: "/admin/clientes", label: "CRM", icon: "Building2", group: "Comercial", permission: "customers.read", phase: 1 },
   { href: "/admin/funil", label: "Funil comercial", icon: "Filter", group: "Comercial", permission: "crm.read", phase: 2 },
-  { href: "/admin/fornecedores", label: "Fornecedores", icon: "Factory", group: "Mercadorias", permission: "suppliers.read", phase: 3, ready: true },
-  { href: "/admin/produtos", label: "Produtos e categorias", icon: "Package", group: "Mercadorias", permission: "products.read", phase: 3, ready: true },
-  { href: "/admin/estoque", label: "Estoque", icon: "Warehouse", group: "Mercadorias", permission: "inventory.read", phase: 3, ready: true },
+  { href: "/admin/fornecedores", label: "Fornecedores", icon: "Factory", group: "Mercadorias", permission: "suppliers.read", phase: 3 },
+  { href: "/admin/produtos", label: "Produtos e categorias", icon: "Package", group: "Mercadorias", permission: "products.read", phase: 3 },
+  { href: "/admin/estoque", label: "Estoque", icon: "Warehouse", group: "Mercadorias", permission: "inventory.read", phase: 3 },
   { href: "/admin/negociacoes", label: "Negociações", icon: "Handshake", group: "Vendas", permission: "crm.read", phase: 3 },
   { href: "/admin/pedidos", label: "Pedidos e vendas", icon: "ShoppingCart", group: "Vendas", permission: "orders.read", phase: 4 },
   { href: "/admin/distribuicao", label: "Distribuição", icon: "Truck", group: "Vendas", permission: "orders.read", phase: 4 },

@@ -4,5 +4,6 @@ export const SETTINGS_SECTIONS: { href: string; label: string; permission: Permi
   { href: "/admin/configuracoes/empresa", label: "Empresa", permission: "settings.write" },
   { href: "/admin/configuracoes/segmentos", label: "Segmentos", permission: "segments.write" },
   { href: "/admin/configuracoes/categorias", label: "Categorias", permission: "products.write" },
+  { href: "/admin/configuracoes/propostas", label: "Propostas", permission: "settings.write" },
   { href: "/admin/configuracoes/integracoes", label: "Integrações", permission: "settings.write" },
 ];

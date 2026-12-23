@@ -73,7 +73,7 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 - Importação de .xlsx e .csv (até 500 por vez): reconhece as colunas, confere antes e aponta por linha o que
   tem erro ou é repetido (telefone, ou nome e cidade). Grava todas as lojas certas ou nenhuma.
 
-## ◐ Fase 3 — Fornecedores, produtos, estoque e negociações (em andamento)
+## ☑ Fase 3 — Fornecedores, produtos, estoque e negociações
 
 **Parte 1, fornecedores (pronta):**
 
@@ -102,7 +102,16 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
   liberada sozinha. A saída por venda será registrada pelos pedidos, na Fase 4.
 - COO, Gestor e Estoque lançam; CCO consulta e reserva.
 
-**Próxima parte:** 4. Negociações (propostas com quantidades e descontos).
+**Parte 4, negociações (pronta):**
+
+- Proposta com produtos, quantidades, desconto por item ou em tudo, frete, pagamento, entrega e validade. O preço de
+  partida é o do cliente (nível, promoções e faixas de quantidade), recalculado pelo banco ao salvar.
+- Situações: rascunho, aguardando aprovação, aguardando resposta, vencida, aceita e recusada (com motivo).
+- Envio pelo WhatsApp (o sistema só abre a conversa com o texto; quem envia é a pessoa) ou em PDF. Enviada, não muda:
+  cria-se uma nova versão, que encerra a anterior quando for enviada.
+- Limite de desconto sem aprovação em Configurações → Propostas, por produto. Começa sem limite, até a LIBARA decidir.
+- Proposta aceita não é venda nem muda a etapa do funil para "Venda fechada": isso fica para o pedido, na Fase 4.
+- Gravação só por funções do banco; margem só aparece para quem pode ver custo.
 
 ## ☐ Fase 4 — Vendas, pedidos e distribuição
 
