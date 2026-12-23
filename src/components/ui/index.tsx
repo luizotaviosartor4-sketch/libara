@@ -165,3 +165,4 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badg
 export { FloatingSquares } from "./floating-squares";
 export { Logo, LogoMark } from "./logo";
 export { RollingNumber } from "./rolling-number";
+export { StoreScene } from "./store-scene";
