@@ -29,7 +29,7 @@ export function NewStaffForm({ roles }: { roles: StaffRole[] }) {
             navigator.clipboard.writeText(password).then(() => setCopied("ok"), () => setCopied("fail"))}>
             Copiar senha
           </Button>
-          <ButtonLink href="/admin/equipe">Concluir</ButtonLink>
+          <ButtonLink href="/admin/equipe/pessoas">Concluir</ButtonLink>
           <span role="status" className="text-sm text-neutral-600">
             {copied === "ok" ? "Senha copiada." : copied === "fail" ? "Não foi possível copiar. Selecione o texto." : ""}
           </span>

@@ -56,8 +56,8 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
             <div className="col-span-2 lg:col-span-1">
               <SearchBox path="/admin/funil" params={params} q={q} label="Buscar no funil" placeholder="Loja, contato ou cidade" />
             </div>
-            <FilterSelect name="responsavel" label="Responsável" all="Todos" value={owner} options={options.team} />
-            <FilterSelect name="segmento" label="Segmento" all="Todos" value={segment} options={options.segments} />
+            <FilterSelect path="/admin/funil" name="responsavel" label="Responsável" all="Todos" value={owner} options={options.team} />
+            <FilterSelect path="/admin/funil" name="segmento" label="Segmento" all="Todos" value={segment} options={options.segments} />
           </div>
         </div>
       </section>

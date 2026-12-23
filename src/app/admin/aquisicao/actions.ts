@@ -58,11 +58,17 @@ export async function addActivityAction(_prev: ActionState, formData: FormData):
   const values = textValues(formData);
   const parsed = activitySchema.safeParse(values);
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
-  const lead_id = values.lead_id ?? "";
-  if (!UUID.test(lead_id)) return { error: DENIED, values };
+  const { lead_id, customer_id } = values;
+  if (!UUID.test(lead_id ?? customer_id ?? "")) return { error: DENIED, values };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("crm_activities").insert({ ...parsed.data, lead_id });
+  let target: { lead_id?: string; customer_id?: string } = { customer_id };
+  if (lead_id) {
+    // Lead que já virou cliente: o contato entra também na ficha do cliente.
+    const { data: lead } = await supabase.from("leads").select("converted_customer_id").eq("id", lead_id).maybeSingle();
+    target = { lead_id, ...(lead?.converted_customer_id && { customer_id: lead.converted_customer_id }) };
+  }
+  const { error } = await supabase.from("crm_activities").insert({ ...parsed.data, ...target });
   if (error) return { error: dbErrorMessage(error, { "23503": DENIED }), values };
   revalidatePath("/admin", "layout");
   return { ok: true, message: parsed.data.type === "note" ? "Anotação registrada." : "Contato registrado." };

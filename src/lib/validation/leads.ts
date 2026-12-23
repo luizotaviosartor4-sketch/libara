@@ -17,6 +17,16 @@ const futureDateTime = z.string().transform((v, ctx) => {
   return iso;
 });
 
+/** Valor em reais, opcional. */
+const money = z.string().transform((v, ctx) => {
+  const n = parseMoney(v);
+  if (n !== null && (Number.isNaN(n) || n > 999_999_999)) {
+    ctx.addIssue({ code: "custom", message: "Valor inválido. Exemplo: 5.000,00" });
+    return z.NEVER;
+  }
+  return n;
+});
+
 export const leadSchema = z.object({
   company_name: z.string().trim().min(2, "Informe o nome da loja").max(160, "Máximo de 160 caracteres"),
   contact_name: optionalText(120),
@@ -27,14 +37,7 @@ export const leadSchema = z.object({
   state: z.union([z.literal(""), z.enum(UF, "Estado inválido")]).transform(blankToNull),
   segment_id: optionalId,
   products_sold: optionalText(500),
-  purchase_potential: z.string().transform((v, ctx) => {
-    const n = parseMoney(v);
-    if (n !== null && (Number.isNaN(n) || n > 999_999_999)) {
-      ctx.addIssue({ code: "custom", message: "Valor inválido. Exemplo: 5.000,00" });
-      return z.NEVER;
-    }
-    return n;
-  }),
+  purchase_potential: money,
   rating: z.union([z.literal(""), z.enum(LEAD_RATINGS, "Classificação inválida")]).transform(blankToNull),
   source: optionalText(80),
   owner_id: optionalId,
@@ -73,3 +76,20 @@ export function documentError(values: Record<string, string>): string | null {
   const pj = values.person_type !== "PF";
   return (pj ? isValidCNPJ(doc) : isValidCPF(doc)) ? null : pj ? "CNPJ inválido" : "CPF inválido";
 }
+
+/** Dados que a equipe edita na ficha. Documento e situação não mudam por aqui. */
+export const customerSchema = convertSchema.omit({ person_type: true, document: true }).extend({
+  trade_name: optionalText(200),
+  state_registration: optionalText(30),
+  website: optionalText(200),
+  monthly_volume_estimate: money,
+  segment_id: optionalId,
+  assigned_seller_id: optionalId,
+});
+
+export const dealSchema = z.object({
+  customer_id: z.string().uuid(),
+  title: z.string().trim().min(2, "Descreva a negociação").max(160, "Máximo de 160 caracteres"),
+  estimated_value: money,
+  stage_id: z.string().uuid("Escolha a etapa"),
+});

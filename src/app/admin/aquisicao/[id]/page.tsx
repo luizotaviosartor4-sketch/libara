@@ -8,11 +8,12 @@ import { ACTIVITY_LABEL, whatsappUrl } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDate, formatDateTime, formatPhone } from "@/lib/utils/format";
 import { NextContact, RatingBadge, StageBadge } from "../badges";
+import { loadTasks } from "../../equipe/task-data";
+import { Tasks } from "../../equipe/tasks";
+import { Timeline, type TimelineEvent } from "../timeline";
 import { ActivityForm, StageForm } from "./panels";
 
 export const metadata: Metadata = { title: "Lead" };
-
-type Event = { key: string; at: string; who: string; title: string; text?: string; next?: string | null };
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireStaff("crm.read");
@@ -25,7 +26,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const writes = can(session, "crm.write");
   const converts = lead.status === "open" && writes && can(session, "customers.write");
 
-  const [activities, history, stages, team] = await Promise.all([
+  const [activities, history, stages, team, { tasks }] = await Promise.all([
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id")
       .eq("lead_id", id).order("occurred_at", { ascending: false }).limit(100),
     lead.opportunity_id
@@ -33,20 +34,21 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           .eq("opportunity_id", lead.opportunity_id).order("created_at", { ascending: false }).limit(100)
       : { data: [], error: null },
     supabase.from("pipeline_stages").select("id, code, name").order("sort_order"),
-    supabase.from("profiles").select("id, full_name").eq("kind", "staff"),
+    supabase.from("profiles").select("id, full_name, email, is_active").eq("kind", "staff").order("full_name"),
+    loadTasks({ related: { type: "lead", id } }),
   ]);
   const failed = activities.error ?? history.error ?? stages.error ?? team.error;
   if (failed) throw new Error(failed.message);
 
   const person = new Map(team.data!.map((p) => [p.id, p.full_name]));
   const stage = new Map(stages.data!.map((s) => [s.id, s.name]));
-  const events: Event[] = [
+  const events: TimelineEvent[] = [
     ...activities.data!.map((a) => ({
-      key: a.id, at: a.occurred_at, who: person.get(a.user_id ?? "") || "Sistema",
+      key: a.id, kind: a.type, at: a.occurred_at, who: person.get(a.user_id ?? "") || "Sistema",
       title: ACTIVITY_LABEL[a.type] ?? a.type, text: a.description, next: a.next_action_at,
     })),
     ...history.data!.map((h) => ({
-      key: `h${h.id}`, at: h.created_at, who: person.get(h.changed_by ?? "") || "Sistema",
+      key: `h${h.id}`, kind: "stage_change", at: h.created_at, who: person.get(h.changed_by ?? "") || "Sistema",
       title: h.from_stage_id ? `Etapa: ${stage.get(h.from_stage_id)} → ${stage.get(h.to_stage_id)}` : `Entrou no funil em “${stage.get(h.to_stage_id)}”`,
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -85,7 +87,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <StageBadge code={lead.stage_code} name={lead.stage_name} /><RatingBadge rating={lead.rating} />
       </div>
       {lead.status === "converted" && (
-        <Alert tone="success" title="Este lead já é cliente"><Link href={`/admin/aquisicao/${id}/converter`} className="font-medium underline">Ver cadastro do cliente</Link></Alert>
+        <Alert tone="success" title="Este lead já é cliente"><Link href={`/admin/clientes/${lead.converted_customer_id}`} className="font-medium underline">Abrir a ficha do cliente</Link></Alert>
       )}
       {lead.status === "discarded" && (
         <Alert tone="warning" title="Lead perdido">Motivo: {lead.discard_reason}. Para retomar, mude a etapa do funil.</Alert>
@@ -93,20 +95,10 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
-          {writes && <ActivityForm leadId={id} open={lead.status === "open"} />}
-          <Card className="p-5">
-            <h2 className="font-semibold text-navy-950">Histórico</h2>
-            <ol className="stagger-list mt-3 divide-y divide-neutral-100">
-              {events.map((e) => (
-                <li key={e.key} className="py-3 text-sm">
-                  <p className="font-medium text-neutral-900">{e.title}</p>
-                  {e.text && <p className="mt-0.5 whitespace-pre-line break-words text-neutral-700">{e.text}</p>}
-                  {e.next && <p className="mt-0.5 text-neutral-700">Próximo contato combinado: {formatDateTime(e.next)}</p>}
-                  <p className="mt-0.5 text-xs text-neutral-500">{formatDateTime(e.at)} · {e.who}</p>
-                </li>
-              ))}
-            </ol>
-          </Card>
+          {writes && <ActivityForm target={{ lead_id: id }} open={lead.status === "open"} />}
+          <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "lead", id }}
+            team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: p.full_name || String(p.email) }))} />
+          <Timeline events={events} />
         </div>
         <div className="space-y-6">
           <Card className="space-y-3 p-5 text-sm">

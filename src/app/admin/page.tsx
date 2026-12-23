@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Layers, Target, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, ListChecks, Target, Users, type LucideIcon } from "lucide-react";
 import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -26,7 +26,7 @@ export default async function DashboardPage() {
   const seesLeads = can(session, "crm.read");
   const manages = can(session, "settings.write");
 
-  const [leads, overdue, approved, pending, team, segments, categories, company] = await Promise.all([
+  const [leads, overdue, approved, pending, team, segments, categories, tasks, company] = await Promise.all([
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open")) : null,
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open").lt("next_contact_at", new Date().toISOString())) : null,
     seesCustomers ? countOf(supabase.from("customers").select("id", exact).eq("status", "approved")) : null,
@@ -34,6 +34,7 @@ export default async function DashboardPage() {
     countOf(supabase.from("profiles").select("id", exact).eq("kind", "staff").eq("is_active", true)),
     countOf(supabase.from("segments").select("id", exact).eq("active", true)),
     countOf(supabase.from("categories").select("id", exact).eq("active", true)),
+    countOf(supabase.from("tasks").select("id", exact).eq("assignee_id", session.userId).in("status", ["todo", "in_progress"])),
     manages ? supabase.from("settings").select("value").eq("key", "company").maybeSingle() : null,
   ]);
 
@@ -43,7 +44,7 @@ export default async function DashboardPage() {
         { done: companyFilled, label: "Preencher os dados da empresa", href: "/admin/configuracoes/empresa" },
         { done: segments > 0, label: "Cadastrar os segmentos em que a LIBARA atua", href: "/admin/configuracoes/segmentos" },
         { done: categories > 0, label: "Criar categorias e subcategorias de produtos", href: "/admin/configuracoes/categorias" },
-        { done: team > 1, label: "Dar acesso à equipe", href: "/admin/equipe" },
+        { done: team > 1, label: "Dar acesso à equipe", href: "/admin/equipe/pessoas" },
       ]
     : [];
   const pendingSteps = steps.filter((s) => !s.done).length;
@@ -78,8 +79,8 @@ export default async function DashboardPage() {
         {overdue !== null && <Stat icon={CalendarClock} label="Contatos atrasados" value={overdue} href="/admin/aquisicao?contato=overdue" highlight={overdue > 0} />}
         {approved !== null && <Stat icon={Building2} label="Clientes ativos" value={approved} href="/admin/clientes?status=approved" />}
         {pending !== null && <Stat icon={ClipboardCheck} label="Cadastros para aprovar" value={pending} href="/admin/clientes?status=pending" highlight={pending > 0} />}
-        <Stat icon={Users} label="Pessoas na equipe" value={team} href="/admin/equipe" />
-        <Stat icon={Layers} label="Segmentos ativos" value={segments} href={can(session, "segments.write") ? "/admin/configuracoes/segmentos" : undefined} />
+        <Stat icon={Users} label="Pessoas na equipe" value={team} href="/admin/equipe/pessoas" />
+        <Stat icon={ListChecks} label="Minhas tarefas em aberto" value={tasks} href="/admin/equipe" />
       </div>
 
       {pendingSteps > 0 && (

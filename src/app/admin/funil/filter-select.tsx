@@ -7,7 +7,7 @@ import type { Option } from "../aquisicao/options";
 import { cn } from "@/lib/utils/format";
 
 /** Filtro que aplica ao escolher, mantendo os demais. */
-export function FilterSelect({ name, label, all, value, options }: { name: string; label: string; all: string; value: string; options: Option[] }) {
+export function FilterSelect({ path, name, label, all, value, options }: { path: string; name: string; label: string; all: string; value: string; options: Option[] }) {
   const router = useRouter();
   const current = useSearchParams();
   const [pending, start] = useTransition();
@@ -16,7 +16,7 @@ export function FilterSelect({ name, label, all, value, options }: { name: strin
   function change(next: string) {
     const params = new URLSearchParams(current);
     if (next) params.set(name, next); else params.delete(name);
-    start(() => { show(next); router.replace(`/admin/funil?${params}`, { scroll: false }); });
+    start(() => { show(next); router.replace(`${path}?${params}`, { scroll: false }); });
   }
   return (
     <label className={cn("relative block rounded-2xl ring-1 ring-inset transition focus-within:ring-2 focus-within:ring-accent-500",

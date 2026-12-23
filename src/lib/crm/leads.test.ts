@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contactSituation, endOfToday, localDateTimeToISO, parseMoney, searchTerm, whatsappUrl } from "./leads.ts";
+import { contactsFromHistory, contactSituation, endOfToday, localDateTimeToISO, parseMoney, searchTerm, whatsappUrl } from "./leads.ts";
 
 test("parseMoney entende os formatos brasileiros e recusa o resto", () => {
   assert.equal(parseMoney("R$ 5.000,50"), 5000.5);
@@ -33,4 +33,16 @@ test("busca e link do WhatsApp", () => {
   assert.equal(searchTerm("100%_\\"), "100");
   assert.equal(whatsappUrl("11999990003"), "https://wa.me/5511999990003");
   assert.equal(whatsappUrl("999"), null);
+});
+
+test("próximo contato do cliente segue o histórico", () => {
+  const a = (type: string, day: number, next: number | null = null) => ({
+    type, occurred_at: `2026-01-${String(day).padStart(2, "0")}T12:00:00Z`, next_action_at: next ? `2026-01-${String(next).padStart(2, "0")}T12:00:00Z` : null,
+  });
+  assert.deepEqual(contactsFromHistory([]), { last: null, next: null });
+  assert.deepEqual(contactsFromHistory([a("call", 1, 10)]), { last: a("", 1).occurred_at, next: a("", 10).occurred_at });
+  // anotação não cumpre o agendamento; contato no dia, sim; contato bem antes, não
+  assert.equal(contactsFromHistory([a("call", 1, 10), a("note", 11)]).next, a("", 10).occurred_at);
+  assert.equal(contactsFromHistory([a("call", 1, 10), a("whatsapp", 10)]).next, null);
+  assert.equal(contactsFromHistory([a("whatsapp", 5), a("call", 1, 10)]).next, a("", 10).occurred_at);
 });
