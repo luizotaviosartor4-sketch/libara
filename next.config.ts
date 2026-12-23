@@ -15,6 +15,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Fotos de produto: já chegam reduzidas pelo aparelho, em geral com menos de 500 KB.
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
   images: {
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]

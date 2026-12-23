@@ -141,6 +141,12 @@ export type Database = {
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "cart_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       carts: {
@@ -776,6 +782,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "discount_rules_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "discount_rules_tier_id_fkey"
             columns: ["tier_id"]
             referencedRelation: "customer_tiers"
@@ -817,6 +829,12 @@ export type Database = {
             foreignKeyName: "favorites_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favorites_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
         ]
@@ -895,6 +913,12 @@ export type Database = {
             foreignKeyName: "inventory_count_items_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_count_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
         ]
@@ -1372,6 +1396,12 @@ export type Database = {
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       order_notes: {
@@ -1835,6 +1865,12 @@ export type Database = {
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "price_list_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       price_lists: {
@@ -1904,6 +1940,12 @@ export type Database = {
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_costs_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       product_images: {
@@ -1943,6 +1985,12 @@ export type Database = {
             foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
         ]
@@ -2140,6 +2188,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "proposal_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "proposal_items_proposal_id_fkey"
             columns: ["proposal_id"]
             referencedRelation: "proposals"
@@ -2273,6 +2327,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "purchase_order_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "purchase_order_items_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
             referencedRelation: "purchase_orders"
@@ -2388,6 +2448,12 @@ export type Database = {
             foreignKeyName: "quantity_breaks_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quantity_breaks_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
         ]
@@ -2668,6 +2734,12 @@ export type Database = {
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       supplier_evaluations: {
@@ -2787,7 +2859,7 @@ export type Database = {
       }
       supplier_products: {
         Row: {
-          cost_price: number
+          cost_price: number | null
           is_preferred: boolean
           lead_time_days: number | null
           min_quantity: number
@@ -2798,7 +2870,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          cost_price: number
+          cost_price?: number | null
           is_preferred?: boolean
           lead_time_days?: number | null
           min_quantity?: number
@@ -2808,7 +2880,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          cost_price?: number
+          cost_price?: number | null
           is_preferred?: boolean
           lead_time_days?: number | null
           min_quantity?: number
@@ -2828,6 +2900,12 @@ export type Database = {
             foreignKeyName: "supplier_products_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_products_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
@@ -3156,6 +3234,60 @@ export type Database = {
           },
         ]
       }
+      v_products: {
+        Row: {
+          active: boolean | null
+          allow_fraction: boolean | null
+          available_quantity: number | null
+          base_price: number | null
+          category_id: string | null
+          category_name: string | null
+          cost: number | null
+          cost_from_purchases: boolean | null
+          cover: string | null
+          created_at: string | null
+          description: string | null
+          ean: string | null
+          id: string | null
+          margin: number | null
+          min_order_qty: number | null
+          min_stock: number | null
+          name: string | null
+          ncm: string | null
+          parent_category_name: string | null
+          reserved_quantity: number | null
+          search: string | null
+          short_description: string | null
+          sku: string | null
+          stock_quantity: number | null
+          suggested_retail_price: number | null
+          supplier_id: string | null
+          supplier_name: string | null
+          unit: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_suppliers: {
         Row: {
           active: boolean | null
@@ -3338,6 +3470,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      next_product_sku: { Args: Record<PropertyKey, never>; Returns: string }
       normalize_document: { Args: { doc: string }; Returns: string }
       notify_staff: {
         Args: {
@@ -3401,6 +3534,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      save_product: {
+        Args: { p_data: Json; p_id: string; p_supplier?: string }
+        Returns: string
+      }
+      save_product_supplier: {
+        Args: { p_data: Json; p_product: string; p_supplier: string }
+        Returns: undefined
+      }
       save_supplier: {
         Args: { p_data: Json; p_id: string; p_segments: string[] }
         Returns: string
@@ -3445,6 +3586,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      set_product_cost: {
+        Args: { p_cost: number; p_product: string }
+        Returns: undefined
       }
       setting: { Args: { p_key: string }; Returns: Json }
       slugify: { Args: { txt: string }; Returns: string }
