@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/ui/page-header";
+import { requireStaff } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { formatPhone } from "@/lib/utils/format";
+import { LeadForm } from "../../lead-form";
+import { leadOptions } from "../../options";
+
+export const metadata: Metadata = { title: "Editar lead" };
+
+export default async function EditLeadPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff("crm.write");
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const supabase = await createClient();
+  const { data: lead, error } = await supabase.from("leads").select("*").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!lead) notFound();
+
+  const options = await leadOptions({ segment: lead.segment_id, owner: lead.owner_id });
+  const potential = lead.purchase_potential === null ? ""
+    : Number(lead.purchase_potential).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+  return (
+    <div className="max-w-4xl space-y-6">
+      <Link href={`/admin/aquisicao/${id}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para o lead</Link>
+      <PageHeader title={`Editar ${lead.company_name}`} />
+      <LeadForm id={id} {...options} initial={{
+        company_name: lead.company_name, contact_name: lead.contact_name ?? "", email: String(lead.email ?? ""),
+        phone: lead.phone ? formatPhone(lead.phone) : "", whatsapp: lead.whatsapp ? formatPhone(lead.whatsapp) : "",
+        city: lead.city ?? "", state: lead.state ?? "", segment_id: lead.segment_id ?? "", products_sold: lead.products_sold ?? "",
+        purchase_potential: potential, rating: lead.rating ?? "", source: lead.source ?? "", owner_id: lead.owner_id ?? "", notes: lead.notes ?? "",
+      }} />
+    </div>
+  );
+}

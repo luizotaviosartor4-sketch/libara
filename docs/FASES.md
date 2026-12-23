@@ -32,10 +32,22 @@ aparecem no menu identificados com a fase, sem link. Nenhuma tela usa dados fict
 **Testes:** 126 verificações SQL, 12 testes unitários e um roteiro de 52 verificações no navegador contra
 um Supabase local real (três perfis, lojista, celular e modo sem internet).
 
-## ☐ Fase 2 — Dashboard, aquisição, CRM e funil
+## ◐ Fase 2 — Dashboard, aquisição, CRM e funil (em andamento)
 
-Cadastro e importação de leads, classificação A/B/C, controle de contatos, ficha do cliente com histórico
-e atividades, funil visual, conversão de lead em cliente, tarefas, indicadores e gráficos com filtros.
+**Parte 1, aquisição de lojistas (pronta):**
+
+- Cadastro e edição de leads com todos os campos pedidos, classificação A/B/C e aviso de telefone repetido.
+- Controle de contatos: registro no histórico, próximo contato, atrasados, de hoje e sem agendamento.
+- Busca sem acento e filtros por etapa, classe, segmento, responsável, estado e próximo contato.
+- Todo lead entra no funil ao ser cadastrado. A etapa do funil é a situação do lead: "Perdido" exige motivo
+  e cancela o próximo contato; mudar a etapa de novo retoma o lead.
+- WhatsApp e ligação apenas abrem o aplicativo; o sistema não envia nada sozinho.
+
+**Próximas partes:**
+
+2. Funil visual de 7 etapas e conversão de lead em cliente.
+3. Ficha do cliente com histórico e atividades; tarefas individuais.
+4. Dashboard com indicadores, gráficos e filtros; importação de leads por planilha.
 
 ## ☐ Fase 3 — Fornecedores, produtos, estoque e negociações
 

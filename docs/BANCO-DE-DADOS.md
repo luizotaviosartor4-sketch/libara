@@ -17,7 +17,7 @@ testes ficam em `supabase/tests/`.
 | Fornecedores | `suppliers`, `supplier_segments`, `supplier_products`, `supplier_negotiations`, `supplier_evaluations`, `purchase_orders`, `purchase_order_items` |
 | Financeiro | `finance_categories`, `bank_accounts`, `receivables`, `payables`, `cash_transactions` |
 | Equipe | `tasks` |
-| CRM | `pipeline_stages`, `leads`, `opportunities`, `opportunity_stage_history`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals` |
+| CRM | `pipeline_stages`, `leads`, `opportunities`, `opportunity_stage_history`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals`, visão `v_leads` |
 
 ## Relacionamentos principais
 

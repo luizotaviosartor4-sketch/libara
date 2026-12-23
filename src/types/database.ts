@@ -218,11 +218,23 @@ isOneToOne: false
       referencedRelation: "leads"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "crm_activities_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "v_leads"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "crm_activities_opportunity_id_fkey"
       columns: ["opportunity_id"]
 isOneToOne: false
       referencedRelation: "opportunities"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crm_activities_opportunity_id_fkey"
+      columns: ["opportunity_id"]
+isOneToOne: false
+      referencedRelation: "v_leads"
+      referencedColumns: ["opportunity_id"]
     },{
       foreignKeyName: "crm_activities_user_id_fkey"
       columns: ["user_id"]
@@ -618,6 +630,12 @@ isOneToOne: false
       referencedRelation: "leads"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "opportunities_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "v_leads"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "opportunities_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -667,6 +685,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "opportunities"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opportunity_stage_history_opportunity_id_fkey"
+      columns: ["opportunity_id"]
+isOneToOne: false
+      referencedRelation: "v_leads"
+      referencedColumns: ["opportunity_id"]
     },{
       foreignKeyName: "opportunity_stage_history_to_stage_id_fkey"
       columns: ["to_stage_id"]
@@ -1120,11 +1144,23 @@ isOneToOne: false
       referencedRelation: "leads"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "proposals_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "v_leads"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "proposals_opportunity_id_fkey"
       columns: ["opportunity_id"]
 isOneToOne: false
       referencedRelation: "opportunities"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "proposals_opportunity_id_fkey"
+      columns: ["opportunity_id"]
+isOneToOne: false
+      referencedRelation: "v_leads"
+      referencedColumns: ["opportunity_id"]
     }
                   ]
                 },"purchase_order_items": {
@@ -1569,6 +1605,32 @@ isOneToOne: false
       columns: ["category_id"]
 isOneToOne: false
       referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"v_leads": {
+                  Row: {
+                    "city": string | null,"company_name": string,"contact_name": string | null,"converted_customer_id": string | null,"created_at": string,"discard_reason": string | null,"email": string | null,"id": string,"last_contact_at": string | null,"next_contact_at": string | null,"notes": string | null,"opportunity_id": string | null,"owner_id": string | null,"owner_name": string | null,"phone": string | null,"products_sold": string | null,"purchase_potential": number | null,"rating": Database["public"]['Enums']["lead_rating"] | null,"search": string | null,"segment_id": string | null,"segment_name": string | null,"source": string | null,"stage_changed_at": string | null,"stage_code": string | null,"stage_name": string | null,"stage_order": number | null,"state": string | null,"status": Database["public"]['Enums']["lead_status"],"updated_at": string,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "leads_converted_customer_id_fkey"
+      columns: ["converted_customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_segment_id_fkey"
+      columns: ["segment_id"]
+isOneToOne: false
+      referencedRelation: "segments"
       referencedColumns: ["id"]
     }
                   ]

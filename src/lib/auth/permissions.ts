@@ -71,6 +71,8 @@ export type NavItem = {
   permission?: Permission | readonly Permission[];
   /** Fase em que o módulo é entregue. Antes disso aparece no menu, sem link e identificado. */
   phase: number;
+  /** Módulo já entregue dentro de uma fase ainda em andamento. */
+  ready?: boolean;
 };
 
 /** Fase atual concluída. Ao entregar uma fase, aumente este número. */
@@ -80,7 +82,7 @@ export const SETTINGS_PERMISSIONS = ["settings.write", "segments.write", "produc
 
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "LayoutDashboard", group: "", permission: "dashboard.view", phase: 1 },
-  { href: "/admin/aquisicao", label: "Aquisição de lojistas", icon: "Target", group: "Comercial", permission: "crm.read", phase: 2 },
+  { href: "/admin/aquisicao", label: "Aquisição de lojistas", icon: "Target", group: "Comercial", permission: "crm.read", phase: 2, ready: true },
   { href: "/admin/clientes", label: "CRM", icon: "Building2", group: "Comercial", permission: "customers.read", phase: 1 },
   { href: "/admin/funil", label: "Funil comercial", icon: "Filter", group: "Comercial", permission: "crm.read", phase: 2 },
   { href: "/admin/fornecedores", label: "Fornecedores", icon: "Factory", group: "Mercadorias", permission: "suppliers.read", phase: 3 },
@@ -106,8 +108,8 @@ export type VisibleNavItem = Pick<NavItem, "href" | "label" | "icon" | "group" |
 /** Módulos que a pessoa pode acessar. Os de fases futuras vêm com available=false. */
 export function visibleNav(permissions: readonly string[], phase = CURRENT_PHASE): VisibleNavItem[] {
   return ADMIN_NAV.filter((item) => hasAny(permissions, item.permission)).map(
-    ({ href, label, icon, group, phase: itemPhase }) => ({
-      href, label, icon, group, phase: itemPhase, available: itemPhase <= phase,
+    ({ href, label, icon, group, phase: itemPhase, ready }) => ({
+      href, label, icon, group, phase: itemPhase, available: Boolean(ready) || itemPhase <= phase,
     }),
   );
 }
