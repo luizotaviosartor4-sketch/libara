@@ -14,6 +14,16 @@ export function Toast({ notice, onClose, children }: { notice: Notice | null; on
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- o tempo conta a partir do aviso
   }, [notice]);
+  // Um aviso por vez na tela: o mais novo fecha os de outros componentes.
+  const key = notice?.key;
+  useEffect(() => {
+    if (key === undefined) return;
+    window.dispatchEvent(new CustomEvent("libara:toast", { detail: key }));
+    const other = (e: Event) => { if ((e as CustomEvent<number>).detail !== key) onClose(); };
+    window.addEventListener("libara:toast", other);
+    return () => window.removeEventListener("libara:toast", other);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- só importa qual aviso está aberto
+  }, [key]);
   return (
     <div role="status" className="pointer-events-none fixed inset-x-4 bottom-5 z-40 flex justify-center">
       {notice && (

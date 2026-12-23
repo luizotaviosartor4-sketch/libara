@@ -261,8 +261,8 @@ select id, 'pix', 100, 10, 5, 95, '{}' from public.customers where document='112
 select tests.ok((select number ~ '^LB\d{4}-\d{6}$' from public.orders limit 1), 'número do pedido gerado');
 select tests.ok((select count(*) from public.order_status_history) = 1, 'histórico registra status inicial');
 select tests.fails($$update public.orders set status='shipped'$$, 'não pula etapas de status', 'Transição de status inválida');
-update public.orders set status = 'payment_approved';
-select tests.ok((select paid_at is not null from public.orders limit 1), 'data de pagamento preenchida automaticamente');
+update public.orders set status = 'confirmed';
+select tests.ok((select confirmed_at is not null from public.orders limit 1), 'data da venda preenchida automaticamente');
 
 select tests.login('loja2@cliente.test');
 select tests.ok((select count(*) from public.orders) = 0, 'outro cliente não vê o pedido');
@@ -270,6 +270,5 @@ select tests.logout();
 select tests.login('loja1@cliente.test');
 select tests.ok((select count(*) from public.orders) = 1 and (select count(*) from public.order_status_history) = 2,
   'cliente vê o próprio pedido e o histórico');
-update public.orders set status='cancelled';
-select tests.ok((select status from public.orders limit 1) = 'payment_approved', 'cliente não altera status diretamente (RLS ignora)');
+select tests.fails($$update public.orders set status='cancelled'$$, 'cliente não altera status diretamente', 'permission denied');
 select tests.logout();

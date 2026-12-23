@@ -18,9 +18,9 @@ type Terms = { valid_until: string; payment_terms: string; delivery_terms: strin
 const num = (n: number | null) => (n === null || Number.isNaN(n) ? 0 : n);
 const percentText = (n: number) => (n ? n.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "");
 
-export function ProposalEditor({ id, target: initialTarget, party, targets, lines: initialLines, terms: initialTerms, limit, canApprove, back }: {
+export function ProposalEditor({ id, target: initialTarget, party, targets, lines: initialLines, terms: initialTerms, limit, canApprove, back, asOrder }: {
   id?: string; target: string; /** já definido: não muda ao editar */ party?: string; targets: Targets; lines: Line[]; terms: Terms;
-  limit: number | null; canApprove: boolean; back: string;
+  limit: number | null; canApprove: boolean; back: string; /** Novo pedido: salva a proposta e já gera o pedido */ asOrder?: boolean;
 }) {
   const [state, save, pending] = useActionState<ActionState, Parameters<typeof saveProposalAction>[1]>(saveProposalAction, {});
   const [target, setTarget] = useState(initialTarget);
@@ -66,7 +66,7 @@ export function ProposalEditor({ id, target: initialTarget, party, targets, line
   }
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    startTransition(() => save({ ...(id && { id }), target, ...terms, items: lines.map((l) => ({ product_id: l.id, quantity: l.quantity, unit_price: l.custom ? l.unitPrice : null })) }));
+    startTransition(() => save({ ...(id && { id }), ...(asOrder && { order: true }), target, ...terms, items: lines.map((l) => ({ product_id: l.id, quantity: l.quantity, unit_price: l.custom ? l.unitPrice : null })) }));
   }
 
   const rows = lines.map((l) => { const quantity = num(parseQty(l.quantity)); const price = num(parseMoney(l.unitPrice)); return { quantity, price, list: l.price, cost: l.cost }; });
@@ -85,7 +85,7 @@ export function ProposalEditor({ id, target: initialTarget, party, targets, line
         {Object.keys(err).length > 0 && <Alert tone="error">{err.items ?? "Revise os campos destacados."}</Alert>}
         <Card className="p-5">
           {party ? <><p className="text-sm text-neutral-600">Proposta para</p><p className="break-words font-semibold text-navy-950">{party}</p></> : (
-            <Field label="Para quem é a proposta" htmlFor="target" error={err.target}>
+            <Field label={asOrder ? "Cliente" : "Para quem é a proposta"} htmlFor="target" error={err.target}>
               <Select id="target" value={target} onChange={(e) => { touch("target"); setTarget(e.target.value); }} aria-invalid={Boolean(err.target)}>
                 <option value="">Escolha</option>
                 {targets.map((g) => <optgroup key={g.label} label={g.label}>{g.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</optgroup>)}
@@ -147,7 +147,7 @@ export function ProposalEditor({ id, target: initialTarget, party, targets, line
         <Card className="p-5">
           <h2 className="font-semibold text-navy-950">Condições</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Field label="Vale até" htmlFor="valid_until" error={err.valid_until}><Input type="date" {...term("valid_until")} /></Field>
+            {!asOrder && <Field label="Vale até" htmlFor="valid_until" error={err.valid_until}><Input type="date" {...term("valid_until")} /></Field>}
             <Field label="Frete (R$)" htmlFor="shipping_amount" error={err.shipping_amount} hint="Em branco, sem frete cobrado."><Input inputMode="decimal" placeholder="0,00" {...term("shipping_amount")} /></Field>
             <Field label="Pagamento" htmlFor="payment_terms" error={err.payment_terms}><Input maxLength={200} placeholder="28 dias no boleto" {...term("payment_terms")} /></Field>
             <Field label="Entrega" htmlFor="delivery_terms" error={err.delivery_terms}><Input maxLength={200} placeholder="5 dias úteis" {...term("delivery_terms")} /></Field>
@@ -162,8 +162,8 @@ export function ProposalEditor({ id, target: initialTarget, party, targets, line
           {margin !== null && <Row label="Margem bruta"><span className={margin < 0 ? "text-red-700" : undefined}>{formatPercent(margin)}</span></Row>}
         </dl>
         <div aria-live="polite" className="flex items-end justify-between gap-3 pt-3"><span className="pb-0.5 text-sm text-neutral-600">Total</span><span className="text-2xl font-semibold tabular-nums tracking-tight text-navy-950">{formatBRL(items + shipping)}</span></div>
-        {above && <Alert tone="warning" className="mt-4">{canApprove ? `Passa do limite de ${formatPercent(limit)}, mas você pode aprovar.` : `Há desconto acima de ${formatPercent(limit)}. A proposta vai precisar de aprovação.`}</Alert>}
-        <Button size="lg" className="mt-4 w-full" disabled={pending}>{pending ? "Salvando…" : "Salvar proposta"}</Button>
+        {above && <Alert tone="warning" className="mt-4">{canApprove ? `Passa do limite de ${formatPercent(limit)}, mas você pode aprovar.` : `Há desconto acima de ${formatPercent(limit)}. ${asOrder ? "O pedido" : "A proposta"} vai precisar de aprovação.`}</Alert>}
+        <Button size="lg" className="mt-4 w-full" disabled={pending}>{pending ? "Salvando…" : asOrder ? "Criar pedido" : "Salvar proposta"}</Button>
         <ButtonLink href={back} variant="ghost" className="mt-2 w-full">Cancelar</ButtonLink>
       </Card>
       {adding && <Picker chosen={lines.map((l) => l.id)} onPick={add} onClose={() => setAdding(false)} />}

@@ -41,7 +41,30 @@ export async function quoteAction(target: string, items: { product_id: string; q
   return Object.fromEntries(data.map((r) => [r.product_id, r.price]));
 }
 
-export async function saveProposalAction(_prev: ActionState, input: ProposalInput & { id?: string }): Promise<ActionState> {
+/** Gera o pedido de uma proposta. Rascunho é enviado antes; com desconto acima do limite, vira pedido de aprovação. */
+async function makeOrder(db: Awaited<ReturnType<typeof createClient>>, id: string): Promise<{ order: string } | { pending: true } | { error: string }> {
+  const { data, error } = await db.from("v_proposals").select("status").eq("id", id).maybeSingle();
+  if (error || !data) return { error: error ? dbErrorMessage(error) : NOT_FOUND };
+  if (data.status === "draft") {
+    const sent = await db.rpc("send_proposal", { p_id: id });
+    if (sent.error) return { error: dbErrorMessage(sent.error) };
+    if (sent.data === "pending") return { pending: true };
+  }
+  const order = await db.rpc("create_order", { p_proposal: id });
+  return order.error ? { error: dbErrorMessage(order.error) } : { order: order.data };
+}
+export async function createOrderAction(id: string): Promise<ActionState> {
+  await requireStaff("crm.write");
+  if (!uuid.safeParse(id).success) return { error: NOT_FOUND };
+  const made = await makeOrder(await createClient(), id);
+  revalidatePath("/admin", "layout");
+  if ("error" in made) return made;
+  if ("pending" in made) return { ok: true, message: "O desconto passa do limite. Pedido de aprovação enviado." };
+  redirect(`/admin/pedidos/${made.order}`);
+}
+
+/** "order": Novo pedido. Salva a proposta e já gera o pedido dela. */
+export async function saveProposalAction(_prev: ActionState, input: ProposalInput & { id?: string; order?: boolean }): Promise<ActionState> {
   await requireStaff("crm.write");
   const parsed = proposalSchema.safeParse(input);
   if (!parsed.success) return { fields: Object.fromEntries(parsed.error.issues.map((i) => [i.path.join("."), i.message]).reverse()) };
@@ -51,8 +74,10 @@ export async function saveProposalAction(_prev: ActionState, input: ProposalInpu
   const supabase = await createClient();
   const saved = await supabase.rpc("save_proposal", { p_id: (input.id ?? null) as string, p_data: { ...data, opportunity_id: kind === "o" ? id! : null, customer_id: kind === "c" ? id! : null } });
   if (saved.error) return { error: dbErrorMessage(saved.error) };
+  const made = input.order === true ? await makeOrder(supabase, saved.data) : null;
   revalidatePath("/admin", "layout");
-  redirect(`/admin/negociacoes/${saved.data}`);
+  // Não virou pedido (falta aprovar, por exemplo): a proposta está salva e a tela dela explica o que falta.
+  redirect(made && "order" in made ? `/admin/pedidos/${made.order}` : `/admin/negociacoes/${saved.data}`);
 }
 
 /** Executa uma função do banco sobre a proposta. As regras (quem pode, em que situação) são dela. */

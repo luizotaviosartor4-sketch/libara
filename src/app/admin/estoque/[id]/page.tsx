@@ -29,7 +29,7 @@ export default async function StockProductPage({ params }: { params: Promise<{ i
   const [stock, movements, reservations, team, suppliers, main, customers] = await Promise.all([
     supabase.from("v_stock").select("*").eq("id", id).maybeSingle(),
     supabase.from("stock_movements").select("id, type, reason, quantity, unit_cost, balance_after, note, reversal_of, reference_type, supplier_id, created_at, created_by", { count: "exact" }).eq("product_id", id).order("id", { ascending: false }).limit(SHOWN),
-    supabase.from("stock_reservations").select("id, quantity, note, until, customer_id, created_at, created_by").eq("product_id", id).eq("status", "active").order("created_at"),
+    supabase.from("stock_reservations").select("id, quantity, note, until, customer_id, order_id, created_at, created_by").eq("product_id", id).eq("status", "active").order("created_at"),
     supabase.from("profiles").select("id, full_name, email").eq("kind", "staff"),
     seesSuppliers ? supplierOptions(supabase) : [],
     seesSuppliers ? supabase.from("supplier_products").select("supplier_id").eq("product_id", id).eq("is_preferred", true).maybeSingle() : null,
@@ -97,7 +97,7 @@ export default async function StockProductPage({ params }: { params: Promise<{ i
                         <p className="text-neutral-600">{formatDate(r.created_at)} · {person.get(r.created_by ?? "") ?? "Sistema"}</p>
                         {r.until && <p className="mt-1"><Badge tone={expired ? "red" : "neutral"}>{expired ? "Venceu em" : "Guardar até"} {r.until.split("-").reverse().join("/")}</Badge></p>}
                       </div>
-                      {canReserve && <ReleaseButton id={r.id} />}
+                      {r.order_id ? can(session, "orders.read") && <Link href={`/admin/pedidos/${r.order_id}`} className="shrink-0 font-medium text-accent-700 hover:underline">Ver pedido</Link> : canReserve && <ReleaseButton id={r.id} />}
                     </li>
                   );
                 })}

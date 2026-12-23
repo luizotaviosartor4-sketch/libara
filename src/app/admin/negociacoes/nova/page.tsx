@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Nova proposta" };
 export default async function NewProposalPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await requireStaff("crm.write");
   const sp = await searchParams;
+  const asOrder = sp.pedido === "1";
   const supabase = await createClient();
   const [deals, customers, settings] = await Promise.all([
     supabase.from("opportunities").select("id, title, customer_id, leads(company_name), customers(legal_name, trade_name), pipeline_stages!inner(is_won, is_lost)")
@@ -23,7 +24,8 @@ export default async function NewProposalPage({ searchParams }: { searchParams: 
   if (failed) throw new Error(failed.message);
 
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "pt-BR");
-  const open = deals.data!.map((d) => {
+  // Pedido é só para quem já é cliente.
+  const open = deals.data!.filter((d) => !asOrder || d.customer_id).map((d) => {
     const party = d.customers?.trade_name || d.customers?.legal_name || d.leads?.company_name || d.title;
     return { id: `o:${d.id}`, name: d.title === party ? party : `${party} · ${d.title}`, customer: d.customer_id };
   }).sort(byName);
@@ -36,11 +38,12 @@ export default async function NewProposalPage({ searchParams }: { searchParams: 
   const all = targets.flatMap((g) => g.options.map((o) => o.id));
   const chosen = [target ? `o:${target}` : wanted].find((t) => all.includes(t)) ?? "";
 
+  const back = asOrder ? "/admin/pedidos" : "/admin/negociacoes";
   return (
     <div className="space-y-6">
-      <Link href="/admin/negociacoes" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para as negociações</Link>
-      <PageHeader title="Nova proposta" description={targets.length ? undefined : "Cadastre um lead ou um cliente antes: toda proposta é para alguém."} />
-      <ProposalEditor target={chosen} targets={targets} lines={[]} limit={settings.max_discount} canApprove={can(session, "pricing.write")} back="/admin/negociacoes"
+      <Link href={back} className="block w-fit text-sm font-medium text-accent-700 hover:underline">{asOrder ? "Voltar para os pedidos" : "Voltar para as negociações"}</Link>
+      <PageHeader title={asOrder ? "Novo pedido" : "Nova proposta"} description={targets.length ? (asOrder ? "O estoque é reservado na hora. Vira venda quando você confirmar." : undefined) : asOrder ? "Cadastre um cliente antes: em CRM, ou transformando um lead em cliente." : "Cadastre um lead ou um cliente antes: toda proposta é para alguém."} />
+      <ProposalEditor target={chosen} targets={targets} lines={[]} limit={settings.max_discount} canApprove={can(session, "pricing.write")} back={back} asOrder={asOrder}
         terms={{ valid_until: addDays(todayBR(), settings.valid_days), payment_terms: "", delivery_terms: "", conditions: "", shipping_amount: "" }} />
     </div>
   );

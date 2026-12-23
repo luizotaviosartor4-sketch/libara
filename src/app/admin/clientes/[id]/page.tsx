@@ -11,6 +11,7 @@ import { ActivityForm } from "../../aquisicao/[id]/panels";
 import { NextContact } from "../../aquisicao/badges";
 import { Timeline, type TimelineEvent } from "../../aquisicao/timeline";
 import { ProposalsCard } from "../../negociacoes/parts";
+import { OrdersCard } from "../../pedidos/parts";
 import { loadTasks } from "../../equipe/task-data";
 import { Tasks } from "../../equipe/tasks";
 import { Avatar, ContactShortcuts } from "../parts";
@@ -113,6 +114,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             <Deals customerId={id} name={name} canWrite={writesCrm} stages={stages.data!.filter((s) => !s.is_lost)}
               deals={deals.data!.map((d) => ({ id: d.id, title: d.title, value: d.estimated_value, code: stage.get(d.stage_id)!.code, stage: stage.get(d.stage_id)!.name }))} />
           )}
+          {can(session, "orders.read") && <OrdersCard customerId={id} />}
           {seesCrm && <ProposalsCard column="customer_id" id={id} newHref={writesCrm && (c.status === "approved" || c.status === "pending") ? `/admin/negociacoes/nova?cliente=${id}` : null} />}
           <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "customer", id }}
             team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: p.full_name || String(p.email) }))} />
