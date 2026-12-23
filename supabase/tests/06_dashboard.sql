@@ -27,6 +27,11 @@ select tests.ok((select jsonb_array_length(d->'lost_reasons') = 1 and d->'lost_r
 select tests.ok((select string_agg(jsonb_array_length(d->'series')::text, ',' order by p) from r) = '12,13,30,7', 'número de colunas de cada período');
 select tests.ok((select bool_and((select sum((x->>'leads')::int) from jsonb_array_elements(d->'series') x) = (d->'leads'->>'now')::int
   and (select sum((x->>'contacts')::int) from jsonb_array_elements(d->'series') x) = (d->'contacts'->>'now')::int) from r), 'a soma do gráfico bate com o indicador em todos os períodos');
+select tests.ok((select bool_and((select sum((x->>'leads_before')::int) from jsonb_array_elements(d->'series') x) = (d->'leads'->>'before')::int
+  and (select sum((x->>'contacts_before')::int) from jsonb_array_elements(d->'series') x) = (d->'contacts'->>'before')::int
+  and (select sum((x->>'won')::int) from jsonb_array_elements(d->'series') x) = (d->'won'->>'now')::int
+  and (select sum((x->>'won_before')::int) from jsonb_array_elements(d->'series') x) = (d->'won'->>'before')::int) from r), 'a linha do período anterior e a de vendas batem com os indicadores');
+select tests.ok((select x->>'leads_before' = '1' from r, jsonb_array_elements(d->'series') with ordinality e(x, n) where p = '7d' and n = 7), 'o dia anterior equivalente cai na mesma coluna');
 select tests.ok((select sum((x->>'count')::int) from r, jsonb_array_elements(d->'stages') x where p = '30d') = 3, 'funil conta só o que está em aberto');
 select tests.ok((select public.dashboard_commercial('30d', gen_random_uuid(), null)->'leads'->>'now') = '0', 'filtro por responsável');
 drop table r;

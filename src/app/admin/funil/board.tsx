@@ -27,6 +27,7 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
   const [open, setOpen] = useState<string | null>(() => (columns.find((c) => c.count) ?? columns[0])?.stage.id ?? null);
   const [choosing, setChoosing] = useState<{ deal: Deal; losing: boolean } | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [target, setTarget] = useState<{ id: string } | null>(null);
   const [party, setParty] = useState(0);
   const [over, setOver] = useState<string | null>(null);
   const dragged = useRef<Deal | null>(null);
@@ -39,6 +40,12 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
     if (stage) reveal(stage);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir a tela
   }, []);
+  // Só rola depois que a etapa aberta antes fechou: ela muda a altura da tela.
+  useEffect(() => {
+    if (!target) return;
+    const frame = requestAnimationFrame(() => document.getElementById(`etapa-${target.id}`)?.scrollIntoView({ behavior: prefersCalm() ? "auto" : "smooth", block: "start", inline: "center" }));
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
   useEffect(() => {
     if (!party) return;
     const t = setTimeout(() => setParty(0), 1700);
@@ -72,7 +79,7 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
   function reveal(stage: Stage) {
     setOpen(stage.id);
     setNotice(null);
-    requestAnimationFrame(() => document.getElementById(`etapa-${stage.id}`)?.scrollIntoView({ behavior: prefersCalm() ? "auto" : "smooth", block: "start", inline: "center" }));
+    setTarget({ id: stage.id });
   }
 
   return (

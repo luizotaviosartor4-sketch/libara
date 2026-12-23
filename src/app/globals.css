@@ -119,9 +119,11 @@
     0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); }
     50% { opacity: 1; transform: scale(1) rotate(45deg); }
   }
-  --animate-grow-y: grow-y 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  @keyframes grow-y {
-    from { transform: scaleY(0); }
+  /* Curva do gráfico: aparece da esquerda para a direita. */
+  --animate-reveal: reveal 1.1s cubic-bezier(0.4, 0, 0.1, 1) 0.15s backwards;
+  @keyframes reveal {
+    from { clip-path: inset(-8px 100% -8px -8px); }
+    to { clip-path: inset(-8px); }
   }
   --animate-grow-x: grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s backwards;
   @keyframes grow-x {
@@ -217,6 +219,10 @@
     height: 100%;
     transform: translateX(calc(var(--i) * (100% + var(--gap))));
   }
+}
+/* A curva se transforma ao trocar de indicador (onde o navegador aceita "d" no CSS). */
+@utility chart-morph {
+  transition: d 0.6s cubic-bezier(0.3, 0.8, 0.2, 1);
 }
 /* Janela que sobe da base no celular e abre no centro no computador. */
 @utility dialog-sheet {

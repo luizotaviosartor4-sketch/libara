@@ -66,8 +66,8 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 
 **Parte 4, Dashboard e importação (pronta):**
 
-- Leads novos, contatos feitos, vendas fechadas e aproveitamento, comparados com o período anterior; colunas
-  por dia, semana ou mês; funil, segmentos, resultado por pessoa e motivos de perda. Filtros por período,
+- Curva de evolução de leads novos, contatos feitos e vendas fechadas por dia, semana ou mês, sobre o período
+  anterior; funil, segmentos, aproveitamento, motivos de perda e resultado por pessoa. Filtros por período,
   segmento e responsável. Tudo sai de uma consulta (`dashboard_commercial`), no horário de Brasília.
 - "Vendas fechadas" são negociações que chegaram a essa etapa do funil. O faturamento entra na Fase 4.
 - Importação de .xlsx e .csv (até 500 por vez): reconhece as colunas, confere antes e aponta por linha o que
