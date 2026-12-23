@@ -31,8 +31,8 @@ export function getIntegrationStatus(): IntegrationStatus[] {
 
   return [
     { key: "payments", label: "Cobrança automática (PIX, cartão, boleto)", configured: !paymentMissing.length, missing: paymentMissing, phase: 6 },
-    { key: "email", label: "E-mail transacional", configured: !emailMissing.length, missing: emailMissing, phase: 5 },
-    { key: "whatsapp", label: "WhatsApp Business", configured: !whatsappMissing.length, missing: whatsappMissing, phase: 5 },
+    { key: "email", label: "E-mail transacional", configured: !emailMissing.length, missing: emailMissing, phase: 6 },
+    { key: "whatsapp", label: "WhatsApp Business", configured: !whatsappMissing.length, missing: whatsappMissing, phase: 6 },
     { key: "ai", label: "Inteligência artificial (Claude, da Anthropic)", configured: !aiMissing.length, missing: aiMissing, phase: 5 },
   ];
 }

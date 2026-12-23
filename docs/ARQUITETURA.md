@@ -70,7 +70,8 @@ libara/
 │   │   ├── 20261224000400_os_proposals.sql    propostas: preços do cliente, descontos, aprovação e situação
 │   │   ├── 20261225000100_os_orders.sql       pedidos: venda, parcelas, distribuição, ocorrências e faturamento
 │   │   ├── 20261226000100_os_reminders.sql    lembretes automáticos: o que avisar, a quem e o horário diário
-│   │   └── 20261227000100_os_intelligence.sql inteligência comercial: clientes, produtos e metas
+│   │   ├── 20261227000100_os_intelligence.sql inteligência comercial: clientes, produtos e metas
+│   │   └── 20261228000100_os_ai.sql           perguntas à IA: conversas, limites e consumo
 │   └── tests/               # testes SQL (rodam num Postgres comum)
 ├── src/
 │   ├── middleware.ts

@@ -71,12 +71,10 @@ export type NavItem = {
   permission?: Permission | readonly Permission[];
   /** Fase em que o módulo é entregue. Antes disso aparece no menu, sem link e identificado. */
   phase: number;
-  /** Módulo já entregue dentro de uma fase ainda em andamento. */
-  ready?: boolean;
 };
 
 /** Fase atual concluída. Ao entregar uma fase, aumente este número. */
-export const CURRENT_PHASE = 4;
+export const CURRENT_PHASE = 5;
 
 export const SETTINGS_PERMISSIONS = ["settings.write", "segments.write", "products.write"] as const;
 
@@ -91,7 +89,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/negociacoes", label: "Negociações", icon: "Handshake", group: "Vendas", permission: "crm.read", phase: 3 },
   { href: "/admin/pedidos", label: "Pedidos e vendas", icon: "ShoppingCart", group: "Vendas", permission: "orders.read", phase: 4 },
   { href: "/admin/distribuicao", label: "Distribuição", icon: "Truck", group: "Vendas", permission: "orders.read", phase: 4 },
-  { href: "/admin/inteligencia", label: "Inteligência comercial", icon: "TrendingUp", group: "Inteligência", permission: "reports.view", phase: 5, ready: true },
+  { href: "/admin/inteligencia", label: "Inteligência comercial", icon: "TrendingUp", group: "Inteligência", permission: "reports.view", phase: 5 },
   { href: "/admin/ia", label: "Inteligência artificial", icon: "Sparkles", group: "Inteligência", permission: "ai.use", phase: 5 },
   { href: "/admin/equipe", label: "Equipe e tarefas", icon: "Users", group: "Gestão", phase: 1 },
   { href: "/admin/relatorios", label: "Relatórios", icon: "FileBarChart", group: "Gestão", permission: "reports.view", phase: 6 },
@@ -108,8 +106,8 @@ export type VisibleNavItem = Pick<NavItem, "href" | "label" | "icon" | "group" |
 /** Módulos que a pessoa pode acessar. Os de fases futuras vêm com available=false. */
 export function visibleNav(permissions: readonly string[], phase = CURRENT_PHASE): VisibleNavItem[] {
   return ADMIN_NAV.filter((item) => hasAny(permissions, item.permission)).map(
-    ({ href, label, icon, group, phase: itemPhase, ready }) => ({
-      href, label, icon, group, phase: itemPhase, available: Boolean(ready) || itemPhase <= phase,
+    ({ href, label, icon, group, phase: itemPhase }) => ({
+      href, label, icon, group, phase: itemPhase, available: itemPhase <= phase,
     }),
   );
 }

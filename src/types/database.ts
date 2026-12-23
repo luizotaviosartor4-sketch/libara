@@ -9,6 +9,66 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      ai_questions: {
+        Row: {
+          answer: string | null
+          asked_at: string
+          conversation_id: string
+          cost_usd: number | null
+          finished_at: string | null
+          id: string
+          model: string | null
+          question: string | null
+          sources: NonNullable<Json>
+          status: string
+          ticket: string
+          tokens_in: number
+          tokens_out: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          asked_at?: string
+          conversation_id: string
+          cost_usd?: number | null
+          finished_at?: string | null
+          id?: string
+          model?: string | null
+          question?: string | null
+          sources?: NonNullable<Json>
+          status?: string
+          ticket?: string
+          tokens_in?: number
+          tokens_out?: number
+          user_id: string
+        }
+        Update: {
+          answer?: string | null
+          asked_at?: string
+          conversation_id?: string
+          cost_usd?: number | null
+          finished_at?: string | null
+          id?: string
+          model?: string | null
+          question?: string | null
+          sources?: NonNullable<Json>
+          status?: string
+          ticket?: string
+          tokens_in?: number
+          tokens_out?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_questions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -4243,6 +4303,27 @@ export type Database = {
         }
         Returns: undefined
       }
+      ai_ask: {
+        Args: { p_conversation: string; p_question: string }
+        Returns: Json
+      }
+      ai_finish: {
+        Args: {
+          p_answer: string
+          p_cost: number
+          p_id: string
+          p_in: number
+          p_model: string
+          p_out: number
+          p_sources: Json
+          p_status: string
+          p_ticket: string
+        }
+        Returns: undefined
+      }
+      ai_forget: { Args: { p_conversation: string }; Returns: undefined }
+      ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      ai_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       can_assign_role: {
         Args: { p_role: Database["public"]["Enums"]["staff_role"] }
         Returns: boolean

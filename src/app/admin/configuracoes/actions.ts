@@ -5,7 +5,7 @@ import { z } from "zod";
 import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { categorySchema, companySchema, segmentSchema } from "@/lib/validation/admin";
+import { aiSettingsSchema, categorySchema, companySchema, segmentSchema } from "@/lib/validation/admin";
 import { remindersFromForm } from "@/lib/reminders";
 import { proposalSettingsSchema } from "@/lib/validation/proposals";
 import { fieldErrors } from "@/lib/validation/schemas";
@@ -62,6 +62,20 @@ export async function checkRemindersAction(): Promise<ActionState> {
   if (error) return { error: dbErrorMessage(error) };
   revalidatePath("/admin", "layout");
   return { ok: true, message: !data ? "Conferido: nenhum aviso novo." : data === 1 ? "Conferido: 1 aviso novo enviado à equipe." : `Conferido: ${data} avisos novos enviados à equipe.` };
+}
+
+/* ------------------------ Inteligência artificial ---------------------- */
+export async function saveAiAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("settings.write");
+  const values = textValues(formData);
+  const parsed = aiSettingsSchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("settings").update({ value: parsed.data }).eq("key", "ai").select("key");
+  if (error) return { error: dbErrorMessage(error), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Configurações da IA salvas.", values };
 }
 
 /* ------------------------------ Segmentos ------------------------------ */
