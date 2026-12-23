@@ -106,6 +106,20 @@
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
+  --animate-sway: sway 2.8s ease-in-out infinite;
+  @keyframes sway {
+    0%, 100% { transform: rotate(-7deg); }
+    50% { transform: rotate(7deg); }
+  }
+  --animate-twinkle: twinkle 2.6s ease-in-out infinite backwards;
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); }
+    50% { opacity: 1; transform: scale(1) rotate(45deg); }
+  }
+  --animate-grow-x: grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s backwards;
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+  }
   @keyframes shine {
     from { transform: translateX(-120%) skewX(-20deg); }
     to { transform: translateX(320%) skewX(-20deg); }
@@ -174,6 +188,21 @@
   & > :nth-child(4) { animation-delay: 250ms; }
   & > :nth-child(5) { animation-delay: 300ms; }
   & > :nth-child(n + 6) { animation-delay: 350ms; }
+}
+/* Destaque que desliza entre cartões: 2 colunas no celular, 4 no computador (gap-3). */
+@utility tab-glider {
+  --gap: 0.75rem;
+  left: 0;
+  top: 0;
+  width: calc((100% - var(--gap)) / 2);
+  height: calc((100% - var(--gap)) / 2);
+  transform: translate(calc(var(--col) * (100% + var(--gap))), calc(var(--row) * (100% + var(--gap))));
+  transition: transform 0.55s var(--ease-spring);
+  @media (width >= 64rem) {
+    width: calc((100% - 3 * var(--gap)) / 4);
+    height: 100%;
+    transform: translateX(calc(var(--i) * (100% + var(--gap))));
+  }
 }
 /* Menu do celular: desliza da esquerda. */
 @utility drawer {
