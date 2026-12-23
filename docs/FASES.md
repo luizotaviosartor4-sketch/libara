@@ -92,7 +92,17 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 - Custo: informado ou vindo do fornecedor principal até a primeira compra; depois é a média das entradas e não se
   edita. Quem não tem acesso a custos vê só o preço.
 
-**Próximas partes:** 3. Estoque (entradas, saídas, reservas e alertas); 4. Negociações (propostas com quantidades e descontos).
+**Parte 3, estoque (pronta):**
+
+- Entrada (compra, devolução ou outra), saída com motivo, contagem que lança só a diferença, e reserva para cliente.
+  Antes de salvar, a tela mostra o saldo novo, o total da compra e o custo médio.
+- O último lançamento manual pode ser desfeito, devolvendo saldo e custo. Nada é apagado do histórico.
+- Aviso ao ficar baixo e ao acabar, pelo saldo disponível (estoque menos reservas). Mercadoria parada: dias sem saída.
+- Todo lançamento passa por `register_stock`; envio repetido não lança duas vezes. Reserva vencida é marcada, não
+  liberada sozinha. A saída por venda será registrada pelos pedidos, na Fase 4.
+- COO, Gestor e Estoque lançam; CCO consulta e reserva.
+
+**Próxima parte:** 4. Negociações (propostas com quantidades e descontos).
 
 ## ☐ Fase 4 — Vendas, pedidos e distribuição
 

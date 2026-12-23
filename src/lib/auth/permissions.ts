@@ -87,7 +87,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/funil", label: "Funil comercial", icon: "Filter", group: "Comercial", permission: "crm.read", phase: 2 },
   { href: "/admin/fornecedores", label: "Fornecedores", icon: "Factory", group: "Mercadorias", permission: "suppliers.read", phase: 3, ready: true },
   { href: "/admin/produtos", label: "Produtos e categorias", icon: "Package", group: "Mercadorias", permission: "products.read", phase: 3, ready: true },
-  { href: "/admin/estoque", label: "Estoque", icon: "Warehouse", group: "Mercadorias", permission: "inventory.read", phase: 3 },
+  { href: "/admin/estoque", label: "Estoque", icon: "Warehouse", group: "Mercadorias", permission: "inventory.read", phase: 3, ready: true },
   { href: "/admin/negociacoes", label: "Negociações", icon: "Handshake", group: "Vendas", permission: "crm.read", phase: 3 },
   { href: "/admin/pedidos", label: "Pedidos e vendas", icon: "ShoppingCart", group: "Vendas", permission: "orders.read", phase: 4 },
   { href: "/admin/distribuicao", label: "Distribuição", icon: "Truck", group: "Vendas", permission: "orders.read", phase: 4 },

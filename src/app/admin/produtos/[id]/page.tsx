@@ -99,7 +99,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             )}
           </Card>
           <Card className="p-5">
-            <h2 className="font-semibold text-navy-950">Estoque</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-semibold text-navy-950">Estoque</h2>
+              {can(session, "inventory.read") && <Link href={`/admin/estoque/${id}`} className={buttonClass("outline", "sm")}>{can(session, "inventory.write") ? "Movimentar" : "Ver estoque"}</Link>}
+            </div>
             <dl className="mt-3 grid grid-cols-3 gap-4 text-sm">
               {([["Disponível", p.available_quantity], ["Reservado", p.reserved_quantity], ["Avisar em", p.min_stock]] as const).map(([label, n], i) => (
                 <div key={label}><dt className="text-neutral-600">{label}</dt><dd className={cn("mt-0.5 tabular-nums text-navy-950", i ? "font-medium" : "text-base font-semibold")}>{formatQty(n, unit)}</dd></div>

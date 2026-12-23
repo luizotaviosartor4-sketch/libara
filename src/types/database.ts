@@ -147,6 +147,12 @@ export type Database = {
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "cart_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
         ]
       }
       carts: {
@@ -788,6 +794,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "discount_rules_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "discount_rules_tier_id_fkey"
             columns: ["tier_id"]
             referencedRelation: "customer_tiers"
@@ -835,6 +847,12 @@ export type Database = {
             foreignKeyName: "favorites_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favorites_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
         ]
@@ -919,6 +937,12 @@ export type Database = {
             foreignKeyName: "inventory_count_items_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_count_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
         ]
@@ -1402,6 +1426,12 @@ export type Database = {
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
         ]
       }
       order_notes: {
@@ -1871,6 +1901,12 @@ export type Database = {
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "price_list_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
         ]
       }
       price_lists: {
@@ -1946,6 +1982,12 @@ export type Database = {
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_costs_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
         ]
       }
       product_images: {
@@ -1991,6 +2033,12 @@ export type Database = {
             foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
         ]
@@ -2194,6 +2242,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "proposal_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "proposal_items_proposal_id_fkey"
             columns: ["proposal_id"]
             referencedRelation: "proposals"
@@ -2333,6 +2387,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "purchase_order_items_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "purchase_order_items_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
             referencedRelation: "purchase_orders"
@@ -2454,6 +2514,12 @@ export type Database = {
             foreignKeyName: "quantity_breaks_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quantity_breaks_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
         ]
@@ -2676,42 +2742,60 @@ export type Database = {
       }
       stock_movements: {
         Row: {
+          average_cost_before: number | null
           balance_after: number
           created_at: string
           created_by: string | null
           id: number
+          last_cost_before: number | null
           note: string | null
           product_id: string
           quantity: number
+          reason: string | null
           reference_id: string | null
           reference_type: string | null
+          request_id: string | null
+          reversal_of: number | null
+          supplier_id: string | null
           type: Database["public"]["Enums"]["stock_movement_type"]
           unit_cost: number | null
         }
         ComputedFields: never
         Insert: {
+          average_cost_before?: number | null
           balance_after?: number
           created_at?: string
           created_by?: string | null
           id?: never
+          last_cost_before?: number | null
           note?: string | null
           product_id: string
           quantity: number
+          reason?: string | null
           reference_id?: string | null
           reference_type?: string | null
+          request_id?: string | null
+          reversal_of?: number | null
+          supplier_id?: string | null
           type: Database["public"]["Enums"]["stock_movement_type"]
           unit_cost?: number | null
         }
         Update: {
+          average_cost_before?: number | null
           balance_after?: number
           created_at?: string
           created_by?: string | null
           id?: never
+          last_cost_before?: number | null
           note?: string | null
           product_id?: string
           quantity?: number
+          reason?: string | null
           reference_id?: string | null
           reference_type?: string | null
+          request_id?: string | null
+          reversal_of?: number | null
+          supplier_id?: string | null
           type?: Database["public"]["Enums"]["stock_movement_type"]
           unit_cost?: number | null
         }
@@ -2738,6 +2822,116 @@ export type Database = {
             foreignKeyName: "stock_movements_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_reversal_of_fkey"
+            columns: ["reversal_of"]
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_reservations: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string | null
+          id: string
+          note: string | null
+          product_id: string
+          quantity: number
+          status: string
+          until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          id?: string
+          note?: string | null
+          product_id: string
+          quantity: number
+          status?: string
+          until?: string | null
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          id?: string
+          note?: string | null
+          product_id?: string
+          quantity?: number
+          status?: string
+          until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_reservations_closed_by_fkey"
+            columns: ["closed_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_created_by_fkey"
+            columns: ["created_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_customer_id_fkey"
+            columns: ["customer_id"]
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
         ]
@@ -2906,6 +3100,12 @@ export type Database = {
             foreignKeyName: "supplier_products_product_id_fkey"
             columns: ["product_id"]
             referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_products_product_id_fkey"
+            columns: ["product_id"]
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
           {
@@ -3288,6 +3488,39 @@ export type Database = {
           },
         ]
       }
+      v_stock: {
+        Row: {
+          active: boolean | null
+          allow_fraction: boolean | null
+          available_quantity: number | null
+          category_id: string | null
+          category_name: string | null
+          cost: number | null
+          cost_from_purchases: boolean | null
+          cover: string | null
+          id: string | null
+          idle_since: string | null
+          last_out_at: string | null
+          min_stock: number | null
+          name: string | null
+          reserved_quantity: number | null
+          search: string | null
+          situation: string | null
+          sku: string | null
+          stock_quantity: number | null
+          stock_value: number | null
+          unit: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_suppliers: {
         Row: {
           active: boolean | null
@@ -3534,6 +3767,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      register_stock: {
+        Args: {
+          p_kind: string
+          p_note?: string
+          p_product: string
+          p_quantity: number
+          p_reason?: string
+          p_request?: string
+          p_supplier?: string
+          p_unit_cost?: number
+        }
+        Returns: number
+      }
+      release_reservation: { Args: { p_id: string }; Returns: undefined }
+      reserve_stock: {
+        Args: {
+          p_customer?: string
+          p_note?: string
+          p_product: string
+          p_quantity: number
+          p_until?: string
+        }
+        Returns: string
+      }
       save_product: {
         Args: { p_data: Json; p_id: string; p_supplier?: string }
         Returns: string
@@ -3593,6 +3850,8 @@ export type Database = {
       }
       setting: { Args: { p_key: string }; Returns: Json }
       slugify: { Args: { txt: string }; Returns: string }
+      stock_summary: { Args: { p_idle_days?: number }; Returns: Json }
+      undo_stock_movement: { Args: { p_id: number }; Returns: number }
     }
     Enums: {
       activity_type:
