@@ -136,7 +136,16 @@ PIX, boleto ou cartão (depende de escolher um serviço de pagamento).
 
 ## ☐ Fase 5 — LIBARA Intelligence e automações
 
-Assistente com OpenAI limitado aos dados que a pessoa já pode ver, recomendações com a fonte dos números,
-lembretes e alertas. Toda ação externa, como enviar mensagem, exigirá autorização. Requer `OPENAI_API_KEY`.
+**Parte 1 — Lembretes automáticos (construída).** Todo dia às 8h de Brasília o próprio banco (`pg_cron`, tarefa
+`libara-lembretes`) roda `run_reminders()` e avisa no sino: contato com lead, negociação parada, proposta perto de
+vencer, cliente que parou de comprar, parcela atrasada e tarefa no prazo. Prazos e liga/desliga em Configurações →
+Lembretes. Cada situação avisa uma vez (`reminder_log`); negociação parada repete a cada novo período. O aviso vai para
+o responsável; sem responsável ativo, para quem coordena. Mais de 3 do mesmo tipo viram um aviso só.
+Nada é enviado para fora do sistema.
+
+**Parte 2 — Inteligência comercial.** Clientes comprando menos ou parados, produtos parados ou perto de acabar, metas.
+
+**Parte 3 — IA.** Assistente com Claude (Anthropic) limitado aos dados que a pessoa já pode ver, com a fonte dos números.
+Escreve mensagens, mas não envia. Requer `ANTHROPIC_API_KEY`.
 
 ## ☐ Fase 6 — Relatórios, testes e melhorias

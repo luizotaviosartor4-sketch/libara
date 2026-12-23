@@ -14,7 +14,7 @@
                     │  conta/        área do lojista                     (validação Zod)       │
                     │  admin/        painel da equipe (menu por permissão)                     │
                     │  api/          webhooks (pagamento), cron (notificações) — fases 4 e 5   │
-                    │  lib/integrations/   adaptadores: pagamentos, e-mail, WhatsApp, OpenAI   │
+                    │  lib/integrations/   adaptadores: pagamentos, e-mail, WhatsApp, Claude   │
                     └───────────────┬───────────────────────────────────────┬──────────────────┘
                                     │ sessão do usuário (RLS)               │ service role (servidor)
                     ┌───────────────▼───────────────────────────────────────▼──────────────────┐
@@ -68,7 +68,8 @@ libara/
 │   │   ├── 20261224000200_os_products.sql     produtos: custo e margem, código, fornecedores e fotos
 │   │   ├── 20261224000300_os_stock.sql        estoque: lançamentos, reservas, desfazer e avisos
 │   │   ├── 20261224000400_os_proposals.sql    propostas: preços do cliente, descontos, aprovação e situação
-│   │   └── 20261225000100_os_orders.sql       pedidos: venda, parcelas, distribuição, ocorrências e faturamento
+│   │   ├── 20261225000100_os_orders.sql       pedidos: venda, parcelas, distribuição, ocorrências e faturamento
+│   │   └── 20261226000100_os_reminders.sql    lembretes automáticos: o que avisar, a quem e o horário diário
 │   └── tests/               # testes SQL (rodam num Postgres comum)
 ├── src/
 │   ├── middleware.ts
