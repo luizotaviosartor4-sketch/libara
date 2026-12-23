@@ -40,7 +40,7 @@ export function AdminNav({ items }: { items: VisibleNavItem[] }) {
 
 function NavEntry({ item, active }: { item: VisibleNavItem; active: boolean }) {
   const Icon = ICONS[item.icon] ?? LayoutDashboard;
-  const base = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm lg:py-1.5";
+  const base = "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm lg:py-1.5";
 
   // Módulo de fase futura: aparece no mapa do sistema, mas não finge ser um link.
   if (!item.available) {
@@ -56,7 +56,7 @@ function NavEntry({ item, active }: { item: VisibleNavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={cn(base, "transition-colors", active ? "bg-navy-800 font-medium text-white" : "text-navy-100 hover:bg-navy-900 hover:text-white")}
+      className={cn(base, "transition-colors", active ? "bg-white/10 font-medium text-white ring-1 ring-inset ring-white/10" : "text-navy-100 hover:bg-white/5 hover:text-white")}
     >
       <Icon aria-hidden className={cn("h-4 w-4 shrink-0", active ? "text-accent-500" : "text-navy-300")} />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>

@@ -30,7 +30,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <main className="flex-1">{children}</main>
       <footer className="border-t border-neutral-200 bg-neutral-50">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Logo className="text-sm" />
+          <Logo size="sm" />
           <p>Venda exclusiva para empresas, lojistas e revendedores.</p>
         </div>
       </footer>

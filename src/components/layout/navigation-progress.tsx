@@ -2,9 +2,11 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LogoMark } from "@/components/ui";
 
 /**
  * Barra no topo enquanto a próxima tela carrega: o toque tem resposta imediata.
+ * Se a internet estiver lenta, a marca animada aparece no centro.
  * Preferida ao loading.tsx porque o React mantém a tela provisória por ~300 ms,
  * mais do que a maioria das telas leva para chegar.
  */
@@ -32,8 +34,21 @@ export function NavigationProgress() {
   }, []);
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 overflow-hidden">
-      {pending && <><span className="sr-only">Carregando…</span><div aria-hidden className="animate-progress h-full origin-left bg-accent-500" /></>}
+    // "fixed": não ocupa uma coluna da grade do painel.
+    <div role="status" className="fixed">
+      {pending && (
+        <>
+          <span className="sr-only">Carregando…</span>
+          <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 overflow-hidden">
+            <div className="animate-progress h-full origin-left bg-accent-500" />
+          </div>
+          <div aria-hidden className="animate-late-in pointer-events-none fixed inset-0 z-40 grid place-items-center bg-neutral-50/60 lg:left-[272px]">
+            <span className="brand-surface grid h-20 w-20 place-items-center rounded-3xl shadow-xl">
+              <LogoMark animated className="h-9" />
+            </span>
+          </div>
+        </>
+      )}
     </div>
   );
 }

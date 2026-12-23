@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
-import { Card } from "@/components/ui";
-import { PageHeader } from "@/components/ui/page-header";
+import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Layers, Target, Users, type LucideIcon } from "lucide-react";
+import { ButtonLink, Card } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/format";
@@ -24,9 +23,12 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const exact = { count: "exact", head: true } as const;
   const seesCustomers = can(session, "customers.read");
+  const seesLeads = can(session, "crm.read");
   const manages = can(session, "settings.write");
 
-  const [approved, pending, team, segments, categories, company] = await Promise.all([
+  const [leads, overdue, approved, pending, team, segments, categories, company] = await Promise.all([
+    seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open")) : null,
+    seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open").lt("next_contact_at", new Date().toISOString())) : null,
     seesCustomers ? countOf(supabase.from("customers").select("id", exact).eq("status", "approved")) : null,
     seesCustomers ? countOf(supabase.from("customers").select("id", exact).eq("status", "pending")) : null,
     countOf(supabase.from("profiles").select("id", exact).eq("kind", "staff").eq("is_active", true)),
@@ -46,19 +48,35 @@ export default async function DashboardPage() {
     : [];
   const pendingSteps = steps.filter((s) => !s.done).length;
   const firstName = session.profile.full_name.split(" ")[0];
+  const today = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date());
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title={firstName ? `Olá, ${firstName}` : "Dashboard"}
-        description="Situação atual dos cadastros. Leads, funil e gráficos entram na Fase 2; vendas, na Fase 4."
-      />
+    <div className="space-y-6">
+      <section className="brand-surface rounded-3xl p-6 text-white shadow-card sm:p-8">
+        <p className="text-sm text-navy-200">{today}</p>
+        <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{firstName ? `Olá, ${firstName}` : "Dashboard"}</h1>
+        <p className="mt-2 max-w-xl text-sm text-navy-100">
+          {overdue === null ? "Situação atual dos cadastros da LIBARA."
+            : overdue > 0 ? `Você tem ${overdue} ${overdue === 1 ? "contato atrasado" : "contatos atrasados"} na prospecção.`
+            : "Nenhum contato atrasado na prospecção."}
+        </p>
+        {seesLeads && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {can(session, "crm.write") && <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>}
+            <ButtonLink href={overdue ? "/admin/aquisicao?contato=overdue" : "/admin/aquisicao"} variant="outlineInverted">
+              {overdue ? "Ver atrasados" : "Ver leads"}
+            </ButtonLink>
+          </div>
+        )}
+      </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        {approved !== null && <Stat label="Clientes ativos" value={approved} href="/admin/clientes?status=approved" />}
-        {pending !== null && <Stat label="Cadastros para aprovar" value={pending} href="/admin/clientes?status=pending" highlight={pending > 0} />}
-        <Stat label="Pessoas na equipe" value={team} href="/admin/equipe" />
-        <Stat label="Segmentos ativos" value={segments} href={can(session, "segments.write") ? "/admin/configuracoes/segmentos" : undefined} />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        {leads !== null && <Stat icon={Target} label="Leads em aberto" value={leads} href="/admin/aquisicao" />}
+        {overdue !== null && <Stat icon={CalendarClock} label="Contatos atrasados" value={overdue} href="/admin/aquisicao?contato=overdue" highlight={overdue > 0} />}
+        {approved !== null && <Stat icon={Building2} label="Clientes ativos" value={approved} href="/admin/clientes?status=approved" />}
+        {pending !== null && <Stat icon={ClipboardCheck} label="Cadastros para aprovar" value={pending} href="/admin/clientes?status=pending" highlight={pending > 0} />}
+        <Stat icon={Users} label="Pessoas na equipe" value={team} href="/admin/equipe" />
+        <Stat icon={Layers} label="Segmentos ativos" value={segments} href={can(session, "segments.write") ? "/admin/configuracoes/segmentos" : undefined} />
       </div>
 
       {pendingSteps > 0 && (
@@ -89,11 +107,14 @@ export default async function DashboardPage() {
   );
 }
 
-function Stat({ label, value, href, highlight }: { label: string; value: number; href?: string; highlight?: boolean }) {
+function Stat({ icon: Icon, label, value, href, highlight }: { icon: LucideIcon; label: string; value: number; href?: string; highlight?: boolean }) {
   const body = (
-    <Card className={cn("h-full p-4 sm:p-5", href && "transition-colors hover:border-neutral-300", highlight && "border-accent-600")}>
-      <p className="text-sm text-neutral-600">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tabular-nums text-navy-950">{value.toLocaleString("pt-BR")}</p>
+    <Card className={cn("h-full p-4 sm:p-5", href && "transition-shadow hover:shadow-lg")}>
+      <span aria-hidden className={cn("grid h-9 w-9 place-items-center rounded-xl", highlight ? "bg-accent-500 text-navy-950" : "bg-neutral-100 text-neutral-700")}>
+        <Icon className="h-[1.125rem] w-[1.125rem]" />
+      </span>
+      <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-navy-950">{value.toLocaleString("pt-BR")}</p>
+      <p className="mt-0.5 text-sm text-neutral-600">{label}</p>
     </Card>
   );
   return href ? <Link href={href} className="block h-full rounded-[var(--radius-card)]">{body}</Link> : body;

@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],
   },
+  // Endereço antigo (plano gratuito do Render, que adormece): leva ao site atual.
+  async redirects() {
+    return [{
+      source: "/:path*",
+      has: [{ type: "host", value: "libara.onrender.com" }],
+      destination: "https://libara-lyart.vercel.app/:path*",
+      permanent: false,
+    }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

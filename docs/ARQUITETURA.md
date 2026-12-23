@@ -142,3 +142,6 @@ libara/
 - Consultas independentes rodam juntas (`Promise.all`).
 - O painel usa `NavigationProgress` em vez de `loading.tsx`: a tela provisória do React segura a página por ~300 ms.
 - Formulários não devem importar `lib/validation/schemas` só por constantes: isso leva o Zod para o celular.
+- Não envolver o layout do painel em `<Suspense>`: o Next prende a navegação de quem toca no menu logo que a tela abre.
+  A abertura da marca (`BrandLoading`) aparece durante o login; nas demais esperas, `NavigationProgress` cuida do aviso.
+- A logo oficial está em vetor em `components/ui/logo.tsx`; ícones do app usam o mesmo desenho.
