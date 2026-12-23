@@ -19,7 +19,7 @@ import { deleteTaskAction, saveTaskAction, setTaskDoneAction } from "./task-acti
 type Props = {
   tasks: Task[]; me: string; team: Option[]; canManage: boolean;
   /** Tarefas novas ficam ligadas a este cadastro. */
-  related?: { type: "lead" | "customer"; id: string };
+  related?: { type: "lead" | "customer" | "supplier"; id: string };
   /** Na ficha, a lista vem dentro de um cartão e sem mensagem grande quando vazia. */
   compact?: boolean;
 };

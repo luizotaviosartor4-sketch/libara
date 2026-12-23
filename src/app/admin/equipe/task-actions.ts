@@ -40,7 +40,7 @@ export async function saveTaskAction(_prev: ActionState, formData: FormData): Pr
     if (error) return { error: dbErrorMessage(error), values };
     if (!data.length) return { error: DENIED, values };
   } else {
-    const related = z.object({ related_type: z.enum(["lead", "customer"]), related_id: z.string().uuid() }).safeParse(values);
+    const related = z.object({ related_type: z.enum(["lead", "customer", "supplier"]), related_id: z.string().uuid() }).safeParse(values);
     if (values.related_type && !related.success) return { error: "Não foi possível ligar a tarefa a este cadastro.", values };
     const { error } = await supabase.from("tasks").insert({ ...task, ...assignee, due_at: due, ...(related.success && related.data) });
     if (error) return { error: dbErrorMessage(error), values };

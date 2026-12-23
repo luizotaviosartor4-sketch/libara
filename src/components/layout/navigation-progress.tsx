@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/ui";
 
 /**
@@ -11,10 +11,25 @@ import { LogoMark } from "@/components/ui";
  * mais do que a maioria das telas leva para chegar.
  */
 export function NavigationProgress() {
-  const current = `${usePathname()}?${useSearchParams()}`;
+  const path = usePathname();
+  const current = `${path}?${useSearchParams()}`;
   const [pending, setPending] = useState(false);
+  const shown = useRef(path);
+  const back = useRef(false);
 
-  useEffect(() => { setPending(false); }, [current]);
+  // Depois de salvar um formulário, o Next abre a próxima tela na mesma altura da anterior.
+  // Tela nova começa no topo; ao voltar, o navegador recupera a posição.
+  useEffect(() => {
+    if (shown.current !== path && !back.current && !location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+    shown.current = path;
+    back.current = false;
+    setPending(false);
+  }, [current, path]);
+  useEffect(() => {
+    const onBack = () => { back.current = true; };
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
