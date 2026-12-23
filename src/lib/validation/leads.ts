@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ACTIVITY_TYPES, LEAD_RATINGS, localDateTimeToISO, parseMoney } from "@/lib/crm/leads";
 import { optionalId, optionalPhone, optionalText } from "./admin";
+import { isValidCNPJ, isValidCPF, normalizeDocument } from "./documents";
 import { UF } from "./uf";
 
 const blankToNull = <T extends string>(v: T | "") => v || null;
@@ -53,3 +54,22 @@ export const stageSchema = z.object({
   stage_id: z.string().uuid("Escolha a etapa"),
   lost_reason: optionalText(300),
 });
+
+export const convertSchema = z.object({
+  customer_type: z.enum(["retailer", "reseller", "company"], "Escolha o perfil"),
+  person_type: z.enum(["PJ", "PF"], "Escolha o tipo de pessoa"),
+  document: z.string().transform(normalizeDocument),
+  legal_name: z.string().trim().min(3, "Informe a razão social / nome completo").max(200, "Máximo de 200 caracteres"),
+  trade_name: z.string().trim().max(200, "Máximo de 200 caracteres"),
+  contact_name: z.string().trim().min(3, "Informe o nome do responsável").max(120, "Máximo de 120 caracteres"),
+  email: z.string().trim().toLowerCase().email("E-mail inválido"),
+  phone: optionalPhone.refine((v) => v !== "", "Informe o telefone"),
+  state_registration: z.string().trim().max(30, "Máximo de 30 caracteres"),
+});
+
+/** O documento é conferido mesmo quando outros campos têm erro (o Zod pularia essa checagem). */
+export function documentError(values: Record<string, string>): string | null {
+  const doc = normalizeDocument(values.document ?? "");
+  const pj = values.person_type !== "PF";
+  return (pj ? isValidCNPJ(doc) : isValidCPF(doc)) ? null : pj ? "CNPJ inválido" : "CPF inválido";
+}

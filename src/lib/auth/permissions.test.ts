@@ -22,10 +22,10 @@ test("menu tem os 15 módulos do LIBARA OS, na ordem definida", () => {
 
 test("menu respeita permissões e identifica módulos ainda não entregues", () => {
   const nav = visibleNav(["dashboard.view", "customers.read", "crm.read"], 1);
-  assert.deepEqual(nav.filter((n) => n.available).map((n) => n.href), ["/admin", "/admin/aquisicao", "/admin/clientes", "/admin/equipe"]);
-  assert.equal(nav.find((n) => n.href === "/admin/funil")?.available, false);
+  assert.deepEqual(nav.filter((n) => n.available).map((n) => n.href), ["/admin", "/admin/aquisicao", "/admin/clientes", "/admin/funil", "/admin/equipe"]);
+  assert.equal(nav.find((n) => n.href === "/admin/negociacoes")?.available, false);
   assert.ok(!nav.some((n) => n.href === "/admin/estoque"));
-  assert.equal(visibleNav(["crm.read"], 2).find((n) => n.href === "/admin/funil")?.available, true);
+  assert.equal(visibleNav(["crm.read"], 3).find((n) => n.href === "/admin/negociacoes")?.available, true);
 });
 
 test("Configurações aparece com qualquer uma das permissões aceitas", () => {

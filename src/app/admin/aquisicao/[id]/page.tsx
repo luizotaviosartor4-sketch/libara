@@ -23,6 +23,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   if (error) throw new Error(error.message);
   if (!lead) notFound();
   const writes = can(session, "crm.write");
+  const converts = lead.status === "open" && writes && can(session, "customers.write");
 
   const [activities, history, stages, team] = await Promise.all([
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id")
@@ -76,12 +77,16 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           {/* Só abre o aplicativo: a mensagem é escrita e enviada pela pessoa. */}
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>Abrir WhatsApp</a>}
           {call && <a href={`tel:+55${call}`} className={buttonClass("outline")}>Ligar</a>}
-          {writes && <ButtonLink href={`/admin/aquisicao/${id}/editar`}>Editar</ButtonLink>}
+          {writes && <ButtonLink href={`/admin/aquisicao/${id}/editar`} variant={converts ? "outline" : "primary"}>Editar</ButtonLink>}
+          {converts && <ButtonLink href={`/admin/aquisicao/${id}/converter`}>Transformar em cliente</ButtonLink>}
         </div>
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
         <StageBadge code={lead.stage_code} name={lead.stage_name} /><RatingBadge rating={lead.rating} />
       </div>
+      {lead.status === "converted" && (
+        <Alert tone="success" title="Este lead já é cliente"><Link href={`/admin/aquisicao/${id}/converter`} className="font-medium underline">Ver cadastro do cliente</Link></Alert>
+      )}
       {lead.status === "discarded" && (
         <Alert tone="warning" title="Lead perdido">Motivo: {lead.discard_reason}. Para retomar, mude a etapa do funil.</Alert>
       )}

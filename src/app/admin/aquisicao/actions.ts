@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { activitySchema, leadSchema, newLeadSchema, stageSchema } from "@/lib/validation/leads";
+import { activitySchema, convertSchema, documentError, leadSchema, newLeadSchema, stageSchema } from "@/lib/validation/leads";
 import { fieldErrors } from "@/lib/validation/schemas";
 
 const DENIED = "Lead não encontrado ou sem permissão para alterá-lo.";
@@ -81,4 +81,27 @@ export async function moveStageAction(_prev: ActionState, formData: FormData): P
   if (!data.length) return { error: DENIED, values };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Etapa atualizada." };
+}
+
+/** Cria o cliente a partir do lead, ou liga o lead ao cliente que já tem o mesmo documento. */
+export async function convertLeadAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("crm.write");
+  const values = textValues(formData);
+  const id = values.id ?? "";
+  if (!UUID.test(id)) return { error: DENIED, values };
+  const parsed = convertSchema.safeParse(values);
+  const invalid = documentError(values);
+  if (!parsed.success || invalid) {
+    return { fields: { ...(!parsed.success && fieldErrors(parsed.error)), ...(invalid && { document: invalid }) }, values };
+  }
+
+  const c = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("convert_lead", {
+    p_lead: id, p_customer_type: c.customer_type, p_person_type: c.person_type, p_document: c.document, p_legal_name: c.legal_name,
+    p_trade_name: c.trade_name, p_contact_name: c.contact_name, p_email: c.email, p_phone: c.phone, p_state_registration: c.state_registration,
+  });
+  if (error) return { error: dbErrorMessage(error), values };
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/aquisicao/${id}/converter${data?.[0]?.already_existed ? "?existente=1" : ""}`);
 }
