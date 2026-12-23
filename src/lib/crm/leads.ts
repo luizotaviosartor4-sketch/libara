@@ -50,6 +50,24 @@ export function contactSituation(next: string | null, now = new Date()): Contact
   return date <= endOfToday(now) ? "today" : "scheduled";
 }
 
+const CONTACT_TYPES: readonly string[] = ["call", "whatsapp", "email", "visit", "meeting"];
+
+/**
+ * Último contato e próximo combinado, a partir do histórico. Mesma regra que o banco aplica aos
+ * leads: um contato feito cumpre o agendamento já vencido ou marcado para as próximas 24 h.
+ */
+export function contactsFromHistory(activities: { type: string; occurred_at: string; next_action_at: string | null }[]) {
+  let last: string | null = null;
+  let next: string | null = null;
+  for (const a of [...activities].sort((x, y) => Date.parse(x.occurred_at) - Date.parse(y.occurred_at))) {
+    const contact = CONTACT_TYPES.includes(a.type);
+    if (contact) last = a.occurred_at;
+    if (a.next_action_at) next = a.next_action_at;
+    else if (contact && next && Date.parse(next) < Date.parse(a.occurred_at) + 86_400_000) next = null;
+  }
+  return { last, next };
+}
+
 /** "R$ 5.000,50", "5000.50" ou "5.000" → número. Vazio → null; inválido → NaN. */
 export function parseMoney(value: string): number | null {
   const v = value.replace(/R\$|\s/g, "");

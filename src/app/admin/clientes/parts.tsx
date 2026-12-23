@@ -1,0 +1,35 @@
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { whatsappUrl } from "@/lib/crm/leads";
+import { cn } from "@/lib/utils/format";
+
+function initials(name: string) {
+  const words = name.split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w) && !/^(de|da|do|das|dos|e)$/i.test(w));
+  return ((words[0]?.[0] ?? "?") + (words[1]?.[0] ?? "")).toUpperCase();
+}
+
+export function Avatar({ name, large }: { name: string; large?: boolean }) {
+  return (
+    <span aria-hidden className={cn("relative grid shrink-0 place-items-center rounded-2xl font-brand font-semibold", large ? "h-16 w-16 bg-white text-xl text-navy-950" : "brand-surface h-12 w-12 text-base text-white")}>
+      {initials(name)}
+      <span className={cn("animate-dot-drop absolute -right-1 -top-1 rounded-[22%] bg-accent-500 ring-2", large ? "h-4.5 w-4.5 ring-navy-950" : "h-3.5 w-3.5 ring-white")} />
+    </span>
+  );
+}
+
+/** Só abrem o aplicativo: a mensagem é escrita e enviada pela pessoa. */
+export function ContactShortcuts({ name, phone, email, labels }: { name: string; phone: string; email: string; labels?: boolean }) {
+  const wa = whatsappUrl(phone);
+  const items = [
+    ...(wa ? [{ href: wa, icon: MessageCircle, text: "WhatsApp", label: `Abrir WhatsApp de ${name}` }] : []),
+    { href: `tel:+55${phone.replace(/\D/g, "")}`, icon: Phone, text: "Ligar", label: `Ligar para ${name}` },
+    { href: `mailto:${email}`, icon: Mail, text: "E-mail", label: `Escrever e-mail para ${name}` },
+  ];
+  return items.map(({ href, icon: Icon, text, label }) => (
+    <a key={text} href={href} aria-label={label} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+      className={cn("transition duration-200 active:scale-90", labels
+        ? "flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white/10 px-2 text-sm font-medium text-white ring-1 ring-inset ring-white/15 hover:bg-white/20"
+        : "grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-neutral-200 bg-white text-navy-950 hover:-translate-y-0.5 hover:border-accent-600 hover:bg-accent-50")}>
+      <Icon aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0" />{labels && text}
+    </a>
+  ));
+}

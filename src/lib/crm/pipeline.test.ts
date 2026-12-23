@@ -5,7 +5,7 @@ import { buildColumns, daysIn, nextStage, type Deal, type Stage } from "./pipeli
 const stage = (id: string, o: Partial<Stage> = {}): Stage => ({ id, code: id, name: id, is_won: false, is_lost: false, ...o });
 const stages = [stage("a"), stage("b"), stage("won", { is_won: true }), stage("lost", { is_lost: true })];
 const deal = (id: string, stage_id: string, estimated_value: number | null = 100): Deal => ({
-  id, stage_id, estimated_value, lead_id: id, customer_id: null, company_name: id, city: null, state: null, rating: null,
+  id, stage_id, estimated_value, lead_id: id, customer_id: null, title: id, company_name: id, city: null, state: null, rating: null,
   owner_name: null, next_contact_at: null, stage_changed_at: "2026-01-01T00:00:00Z", lost_reason: null,
 });
 

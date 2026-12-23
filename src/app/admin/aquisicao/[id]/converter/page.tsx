@@ -42,7 +42,7 @@ export default async function ConvertLeadPage({ params, searchParams }: {
               : customer ? "Atenção: este cliente não está liberado para comprar. Veja o motivo no cadastro." : ""}
           </p>
           {customer && (
-            <ButtonLink className="mt-5" href={`/admin/clientes?${new URLSearchParams({ status: customer.status, q: formatDocument(customer.document) })}`}>Ver cliente</ButtonLink>
+            <ButtonLink className="mt-5" href={`/admin/clientes/${lead.converted_customer_id}`}>Abrir ficha do cliente</ButtonLink>
           )}
         </Card>
       </div>

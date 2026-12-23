@@ -55,9 +55,17 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 **Pendência conhecida:** com o processador muito sobrecarregado, o React às vezes refaz a tela ao abrir
 (erro 418, cerca de 5% dos carregamentos no teste de carga; já ocorria antes da parte 2). Não perde dados.
 
-**Próximas partes:**
+**Parte 3, ficha do cliente e tarefas (pronta):**
 
-3. Ficha do cliente com histórico e atividades; tarefas individuais.
+- Ficha com atalhos de contato, histórico completo (contatos, etapas e aprovação), último e próximo contato,
+  negociações (entram no funil), tarefas, edição dos dados e situação do cadastro.
+- Tarefas com prazo, prioridade, responsável e situação, agrupadas em atrasadas, de hoje e próximas. Podem
+  ser ligadas a um lead ou cliente. Quem gerencia tarefas vê e distribui as da equipe; o responsável é avisado.
+- Segurança: situação, nível e limite de crédito do cliente não podem mais ser gravados direto na tabela
+  por quem só tem `customers.write`.
+
+**Próxima parte:**
+
 4. Dashboard com indicadores, gráficos e filtros; importação de leads por planilha.
 
 ## ☐ Fase 3 — Fornecedores, produtos, estoque e negociações

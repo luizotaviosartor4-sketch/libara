@@ -2,7 +2,7 @@
 
 export type Stage = { id: string; code: string; name: string; is_won: boolean; is_lost: boolean };
 export type Deal = {
-  id: string; stage_id: string; lead_id: string | null; customer_id: string | null;
+  id: string; stage_id: string; lead_id: string | null; customer_id: string | null; title: string;
   company_name: string; city: string | null; state: string | null; rating: string | null;
   estimated_value: number | null; owner_name: string | null; next_contact_at: string | null;
   stage_changed_at: string; lost_reason: string | null;

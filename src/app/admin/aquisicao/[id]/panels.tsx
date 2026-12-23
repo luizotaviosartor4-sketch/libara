@@ -44,7 +44,8 @@ export function StageForm({ opportunityId, current, stages }: { opportunityId: s
   );
 }
 
-export function ActivityForm({ leadId, open }: { leadId: string; open: boolean }) {
+/** Registro de contato em um lead ou cliente. "open": aceita agendar o próximo. */
+export function ActivityForm({ target, open }: { target: { lead_id: string } | { customer_id: string }; open: boolean }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(addActivityAction, {});
   const v = state.values ?? {};
   const err = state.fields ?? {};
@@ -54,7 +55,7 @@ export function ActivityForm({ leadId, open }: { leadId: string; open: boolean }
       <form action={action} className="mt-3 space-y-4" noValidate>
         {state.error && <Alert tone="error">{state.error}</Alert>}
         {state.ok && <Alert tone="success">{state.message}</Alert>}
-        <input type="hidden" name="lead_id" value={leadId} />
+        {Object.entries(target).map(([name, id]) => <input key={name} type="hidden" name={name} value={id} />)}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Tipo" htmlFor="type" error={err.type}>
             <Select id="type" name="type" key={`type-${v.type ?? ""}`} defaultValue={v.type ?? "whatsapp"}>

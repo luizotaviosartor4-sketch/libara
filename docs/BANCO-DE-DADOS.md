@@ -70,6 +70,7 @@ com 10% na categoria e uma regra geral de 3%:
 | Fração só em produto com `allow_fraction` (kg, m, L) | trigger `check_item_quantity` |
 | Segmento informado pelo lojista é vinculado ao segmento cadastrado | trigger `customers_match_segment` |
 | Etapa do funil define ganho/perda; perda exige motivo; histórico imutável para usuários | `opportunities_stage_guard`, `opportunities_stage_log` |
+| Situação do cliente muda só por `set_customer_status`; nível, tabela e crédito exigem `customers.approve` ou `pricing.write` | `customers_approval_guard` |
 | Lead vira cliente uma única vez, só pela função própria; exige `crm.write` e `customers.write` | `convert_lead`, `leads_conversion_guard` |
 | Tarefa só para pessoa ativa; responsável é notificado | `tasks_guard`, `tasks_notify` |
 

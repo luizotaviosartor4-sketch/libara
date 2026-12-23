@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Badge, ButtonLink, Card, FloatingSquares, StoreScene } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff, type CustomerStatus } from "@/lib/auth/session";
-import { whatsappUrl } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
 import { formatDocument, normalizeDocument } from "@/lib/validation/documents";
 import { CUSTOMER_TYPE_LABEL, cn, formatDate, formatPhone } from "@/lib/utils/format";
+import { Avatar, ContactShortcuts } from "./parts";
 import { StatusActions } from "./status-actions";
 import { StatusTabs } from "./status-tabs";
 
@@ -38,11 +39,6 @@ function searchFilter(q: string): string | null {
   const digits = q.replace(/\D/g, "");
   if (digits.length >= 4) parts.push(`phone.ilike.%${digits}%`);
   return parts.join(",");
-}
-
-function initials(name: string) {
-  const words = name.split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w) && !/^(de|da|do|das|dos|e)$/i.test(w));
-  return ((words[0]?.[0] ?? "?") + (words[1]?.[0] ?? "")).toUpperCase();
 }
 
 function since(iso: string) {
@@ -134,19 +130,14 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <ul key={`${status}-${q}-${page}`} className="stagger-list grid grid-cols-1 gap-3 lg:grid-cols-2">
           {customers.map((c) => {
             const name = c.trade_name || c.legal_name;
-            const wa = whatsappUrl(c.phone);
-            const email = String(c.email);
             const tier = (c.tier as { name: string } | null)?.name;
             return (
               <li key={c.id}>
                 <Card className="flex h-full flex-col gap-4 p-4 transition duration-300 hover:shadow-lg has-data-pending:scale-[0.97] has-data-pending:opacity-60 sm:p-5">
                   <div className="flex items-start gap-3.5">
-                    <span aria-hidden className="brand-surface relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl font-brand text-base font-semibold text-white">
-                      {initials(name)}
-                      <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rotate-[-16deg] rounded-[22%] bg-accent-500 ring-2 ring-white" />
-                    </span>
+                    <Avatar name={name} />
                     <div className="min-w-0 flex-1">
-                      <h2 className="break-words font-semibold leading-snug text-navy-950">{name}</h2>
+                      <h2 className="break-words font-semibold leading-snug text-navy-950"><Link href={`/admin/clientes/${c.id}`} className="hover:underline">{name}</Link></h2>
                       {c.trade_name && c.trade_name !== c.legal_name && <p className="break-words text-sm text-neutral-600">{c.legal_name}</p>}
                       <p className="text-sm tabular-nums text-neutral-600">{formatDocument(c.document)}</p>
                       <p className="mt-2 flex flex-wrap gap-1.5">
@@ -161,16 +152,14 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                       <p className="truncate font-medium text-neutral-900">{c.contact_name}</p>
                       <p className="tabular-nums text-neutral-600">{formatPhone(c.phone)}</p>
                     </div>
-                    {/* Só abrem o aplicativo: a mensagem é escrita e enviada pela pessoa. */}
-                    {wa && <Shortcut href={wa} label={`Abrir WhatsApp de ${name}`}><MessageCircle className="h-[1.125rem] w-[1.125rem]" /></Shortcut>}
-                    <Shortcut href={`tel:+55${c.phone.replace(/\D/g, "")}`} label={`Ligar para ${name}`}><Phone className="h-[1.125rem] w-[1.125rem]" /></Shortcut>
-                    <Shortcut href={`mailto:${email}`} label={`Escrever e-mail para ${name}`}><Mail className="h-[1.125rem] w-[1.125rem]" /></Shortcut>
+                    <ContactShortcuts name={name} phone={c.phone} email={String(c.email)} />
                   </div>
 
                   {c.status_reason && <p className="break-words rounded-2xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">Motivo: {c.status_reason}</p>}
                   <div className="mt-auto space-y-3">
-                    <p className="text-sm text-neutral-600">
+                    <p className="flex items-center justify-between gap-3 text-sm text-neutral-600">
                       {status === "pending" ? `Esperando ${since(c.created_at)}` : `Cadastro em ${formatDate(c.created_at)}`}
+                      <Link href={`/admin/clientes/${c.id}`} aria-label={`Abrir ficha de ${name}`} className="-my-2 inline-flex items-center gap-1 py-2 font-medium text-accent-700 hover:underline">Abrir ficha <ArrowRight aria-hidden className="h-4 w-4" /></Link>
                     </p>
                     {canApprove && <StatusActions customerId={c.id} status={c.status} name={name} />}
                   </div>
@@ -189,14 +178,5 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         </nav>
       )}
     </div>
-  );
-}
-
-function Shortcut({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
-  return (
-    <a href={href} aria-label={label} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-neutral-200 bg-white text-navy-950 transition duration-200 hover:-translate-y-0.5 hover:border-accent-600 hover:bg-accent-50 active:scale-90">
-      {children}
-    </a>
   );
 }

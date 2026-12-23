@@ -1,9 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
+import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { customerSchema, dealSchema } from "@/lib/validation/leads";
+import { fieldErrors } from "@/lib/validation/schemas";
 
 const schema = z.object({
   customer_id: z.string().uuid(),
@@ -28,7 +32,40 @@ export async function setCustomerStatusAction(_prev: StatusActionState, formData
   });
   if (error) return { error: error.message };
 
-  revalidatePath("/admin/clientes");
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return { ok: true };
+}
+
+const DENIED = "Cliente não encontrado ou sem permissão para alterá-lo.";
+
+export async function updateCustomerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("customers.write");
+  const values = textValues(formData);
+  const id = z.string().uuid().safeParse(values.id);
+  if (!id.success) return { error: DENIED, values };
+  const parsed = customerSchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("customers").update(parsed.data).eq("id", id.data).select("id");
+  if (error) return { error: dbErrorMessage(error), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/clientes/${id.data}`);
+}
+
+/** Nova negociação de um cliente: entra no funil na etapa escolhida. */
+export async function createDealAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireStaff("crm.write");
+  const values = textValues(formData);
+  const parsed = dealSchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+
+  const supabase = await createClient();
+  const { data: customer } = await supabase.from("customers").select("assigned_seller_id").eq("id", parsed.data.customer_id).maybeSingle();
+  if (!customer) return { error: DENIED, values };
+  const { error } = await supabase.from("opportunities").insert({ ...parsed.data, owner_id: customer.assigned_seller_id ?? session.userId });
+  if (error) return { error: dbErrorMessage(error), values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Negociação criada. Ela já está no funil." };
 }
