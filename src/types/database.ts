@@ -3161,6 +3161,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      dashboard_commercial: {
+        Args: { p_owner?: string; p_period?: string; p_segment?: string }
+        Returns: Json
+      }
       f_unaccent: { Args: { "": string }; Returns: string }
       has_permission: { Args: { p_code: string }; Returns: boolean }
       has_permission_for: {

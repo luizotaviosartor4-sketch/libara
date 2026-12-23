@@ -2,7 +2,7 @@ import { Mail, MessageCircle, Phone } from "lucide-react";
 import { whatsappUrl } from "@/lib/crm/leads";
 import { cn } from "@/lib/utils/format";
 
-function initials(name: string) {
+export function initials(name: string) {
   const words = name.split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w) && !/^(de|da|do|das|dos|e)$/i.test(w));
   return ((words[0]?.[0] ?? "?") + (words[1]?.[0] ?? "")).toUpperCase();
 }

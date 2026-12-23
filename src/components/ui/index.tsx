@@ -112,9 +112,9 @@ export function Field({
   );
 }
 
-export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
+export function Card({ ref, className, children }: { ref?: React.Ref<HTMLDivElement>; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-[var(--radius-card)] border border-neutral-200/80 bg-white shadow-card", className)}>
+    <div ref={ref} className={cn("rounded-[var(--radius-card)] border border-neutral-200/80 bg-white shadow-card", className)}>
       {children}
     </div>
   );

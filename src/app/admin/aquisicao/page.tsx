@@ -66,7 +66,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <PageHeader title="Aquisição de lojistas" description="Lojas em prospecção, com classificação e controle de contatos.">
-        {writes && <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>}
+        {writes && (
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/admin/aquisicao/importar" variant="outline">Importar planilha</ButtonLink>
+            <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>
+          </div>
+        )}
       </PageHeader>
 
       <div className="stagger-list grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -102,6 +107,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         <Card className="p-10 text-center text-sm text-neutral-600">
           <p>{filtered || page > 1 ? "Nenhum lead encontrado com esses filtros." : "Nenhum lead em aberto."}</p>
           {!filtered && writes && <ButtonLink href="/admin/aquisicao/novo" className="mt-4">Cadastrar o primeiro lead</ButtonLink>}
+          {!filtered && writes && <p className="mt-3">Já tem uma lista? <Link href="/admin/aquisicao/importar" className="font-medium text-accent-700 hover:underline">Importe da planilha</Link>.</p>}
         </Card>
       ) : (
         <Card>
