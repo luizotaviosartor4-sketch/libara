@@ -146,8 +146,8 @@ select tests.login('cco@libara.test');
 insert into public.leads (company_name, contact_name, whatsapp, city, state, segment_id, products_sold, purchase_potential, rating, source, owner_id)
   select 'Mercado Teste', 'Rui', '11999990000', 'Campinas', 'SP', id, 'Bebidas', 15000, 'A', 'Indicação', auth.uid()
   from public.segments where name = 'Alimentos e bebidas';
-insert into public.opportunities (title, lead_id, stage_id, owner_id)
-  select 'Primeira compra', l.id, s.id, auth.uid() from public.leads l, public.pipeline_stages s where l.company_name = 'Mercado Teste' and s.code = 'identified';
+-- A oportunidade nasce junto com o lead (migration 0015).
+update public.opportunities set title = 'Primeira compra' where title = 'Mercado Teste';
 select tests.fails($$update public.opportunities set stage_id = (select id from public.pipeline_stages where code = 'lost')$$,
   'perda exige motivo', 'motivo da perda');
 update public.opportunities set stage_id = (select id from public.pipeline_stages where code = 'lost'), lost_reason = 'Preço';

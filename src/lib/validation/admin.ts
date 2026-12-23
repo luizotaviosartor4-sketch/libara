@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { isValidCNPJ, normalizeDocument } from "./documents";
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z.string().trim().max(max, `Máximo de ${max} caracteres`).transform((v) => v || null);
-const optionalId = z.union([z.literal(""), z.string().uuid("Opção inválida")]).transform((v) => v || null);
-const optionalPhone = z.string().transform((v) => v.replace(/\D/g, ""))
+export const optionalId = z.union([z.literal(""), z.string().uuid("Opção inválida")]).transform((v) => v || null);
+export const optionalPhone = z.string().transform((v) => v.replace(/\D/g, ""))
   .refine((v) => v === "" || v.length === 10 || v.length === 11, "Telefone com DDD");
 
 export const companySchema = z.object({

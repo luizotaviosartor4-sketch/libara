@@ -58,7 +58,8 @@ libara/
 │   │   ├── 20261221000100_os_roles.sql        perfis CEO, COO e CCO
 │   │   ├── 20261221000200_os_access.sql       permissões, proteção contra escalada, criação de acessos
 │   │   ├── 20261221000300_os_multisector.sql  segmentos, árvore de categorias, quantidades fracionadas
-│   │   └── 20261221000400_os_crm_team.sql     funil, leads, fornecedores e tarefas
+│   │   ├── 20261221000400_os_crm_team.sql     funil, leads, fornecedores e tarefas
+│   │   └── 20261223000100_os_leads.sql        aquisição: lead ↔ funil e controle de contatos
 │   └── tests/               # testes SQL (rodam num Postgres comum)
 ├── src/
 │   ├── middleware.ts
