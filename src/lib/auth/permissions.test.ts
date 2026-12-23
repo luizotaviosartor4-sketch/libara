@@ -21,7 +21,7 @@ test("menu tem os 15 módulos do LIBARA OS, na ordem definida", () => {
 });
 
 test("menu respeita permissões e identifica módulos ainda não entregues", () => {
-  const nav = visibleNav(["dashboard.view", "customers.read", "crm.read"], 1);
+  const nav = visibleNav(["dashboard.view", "customers.read", "crm.read"], 2);
   assert.deepEqual(nav.filter((n) => n.available).map((n) => n.href), ["/admin", "/admin/aquisicao", "/admin/clientes", "/admin/funil", "/admin/equipe"]);
   assert.equal(nav.find((n) => n.href === "/admin/negociacoes")?.available, false);
   assert.ok(!nav.some((n) => n.href === "/admin/estoque"));

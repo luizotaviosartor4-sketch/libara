@@ -30,6 +30,9 @@
   --color-accent-600: #34c26e;
   --color-accent-700: #1b8a4a;
 
+  /* Marcas dos gráficos: verde da logo escurecido até ter contraste de 3:1 sobre branco. */
+  --color-chart: #24a35b;
+
   --radius-card: 1.125rem;
   --shadow-card: 0 1px 2px rgb(10 10 10 / 0.04), 0 12px 28px -18px rgb(10 10 10 / 0.18);
 
@@ -115,6 +118,10 @@
   @keyframes twinkle {
     0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); }
     50% { opacity: 1; transform: scale(1) rotate(45deg); }
+  }
+  --animate-grow-y: grow-y 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @keyframes grow-y {
+    from { transform: scaleY(0); }
   }
   --animate-grow-x: grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s backwards;
   @keyframes grow-x {

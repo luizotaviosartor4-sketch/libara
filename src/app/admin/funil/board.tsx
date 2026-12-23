@@ -33,6 +33,12 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
   const root = useRef<HTMLDivElement>(null);
   const capture = useSlide(root, moves);
 
+  // Vindo do Dashboard: abre a etapa indicada no endereço (#etapa-…).
+  useEffect(() => {
+    const stage = stages.find((s) => `#etapa-${s.id}` === location.hash);
+    if (stage) reveal(stage);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir a tela
+  }, []);
   useEffect(() => {
     if (!party) return;
     const t = setTimeout(() => setParty(0), 1700);

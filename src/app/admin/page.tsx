@@ -3,8 +3,10 @@ import Link from "next/link";
 import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, ListChecks, Target, Users, type LucideIcon } from "lucide-react";
 import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
+import { PERIODS } from "@/lib/crm/dashboard";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/format";
+import { Performance } from "./performance";
 
 // "absolute": o template do layout só vale para os segmentos filhos.
 export const metadata: Metadata = { title: { absolute: "Dashboard · LIBARA OS" } };
@@ -18,8 +20,13 @@ async function countOf(query: CountResult): Promise<number> {
   return count;
 }
 
-export default async function DashboardPage() {
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await requireStaff();
+  const sp = await searchParams;
+  const id = (k: string) => (typeof sp[k] === "string" && UUID.test(sp[k]) ? sp[k] : "");
+  const period = PERIODS.find((p) => p.id === sp.periodo)?.id ?? "30d";
   const supabase = await createClient();
   const exact = { count: "exact", head: true } as const;
   const seesCustomers = can(session, "customers.read");
@@ -82,6 +89,8 @@ export default async function DashboardPage() {
         <Stat icon={Users} label="Pessoas na equipe" value={team} href="/admin/equipe/pessoas" />
         <Stat icon={ListChecks} label="Minhas tarefas em aberto" value={tasks} href="/admin/equipe" />
       </div>
+
+      {seesLeads && <Performance period={period} owner={id("responsavel")} segment={id("segmento")} canWrite={can(session, "crm.write")} />}
 
       {pendingSteps > 0 && (
         <Card className="p-6">

@@ -32,7 +32,7 @@ aparecem no menu identificados com a fase, sem link. Nenhuma tela usa dados fict
 **Testes:** 126 verificações SQL, 12 testes unitários e um roteiro de 52 verificações no navegador contra
 um Supabase local real (três perfis, lojista, celular e modo sem internet).
 
-## ◐ Fase 2 — Dashboard, aquisição, CRM e funil (em andamento)
+## ✅ Fase 2 — Dashboard, aquisição, CRM e funil (concluída)
 
 **Parte 1, aquisição de lojistas (pronta):**
 
@@ -64,9 +64,14 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 - Segurança: situação, nível e limite de crédito do cliente não podem mais ser gravados direto na tabela
   por quem só tem `customers.write`.
 
-**Próxima parte:**
+**Parte 4, Dashboard e importação (pronta):**
 
-4. Dashboard com indicadores, gráficos e filtros; importação de leads por planilha.
+- Leads novos, contatos feitos, vendas fechadas e aproveitamento, comparados com o período anterior; colunas
+  por dia, semana ou mês; funil, segmentos, resultado por pessoa e motivos de perda. Filtros por período,
+  segmento e responsável. Tudo sai de uma consulta (`dashboard_commercial`), no horário de Brasília.
+- "Vendas fechadas" são negociações que chegaram a essa etapa do funil. O faturamento entra na Fase 4.
+- Importação de .xlsx e .csv (até 500 por vez): reconhece as colunas, confere antes e aponta por linha o que
+  tem erro ou é repetido (telefone, ou nome e cidade). Grava todas as lojas certas ou nenhuma.
 
 ## ☐ Fase 3 — Fornecedores, produtos, estoque e negociações
 

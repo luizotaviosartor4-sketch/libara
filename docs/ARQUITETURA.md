@@ -61,7 +61,8 @@ libara/
 │   │   ├── 20261221000400_os_crm_team.sql     funil, leads, fornecedores e tarefas
 │   │   ├── 20261223000100_os_leads.sql        aquisição: lead ↔ funil e controle de contatos
 │   │   ├── 20261223000200_os_pipeline.sql     quadro do funil e conversão de lead em cliente
-│   │   └── 20261223000300_os_customer_guard.sql  situação e crédito do cliente só por quem pode
+│   │   ├── 20261223000300_os_customer_guard.sql  situação e crédito do cliente só por quem pode
+│   │   └── 20261223000400_os_dashboard.sql    indicadores do Dashboard comercial
 │   └── tests/               # testes SQL (rodam num Postgres comum)
 ├── src/
 │   ├── middleware.ts

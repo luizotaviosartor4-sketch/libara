@@ -1,0 +1,124 @@
+/** Leitura de planilhas de leads (sem acesso ao banco nem ao navegador: testável). */
+
+export const IMPORT_LIMIT = 500;
+
+/** Campos aceitos e os títulos de coluna reconhecidos sozinhos (sem acento, em minúsculas). */
+export const IMPORT_FIELDS = [
+  { id: "company_name", label: "Nome da loja", titles: ["nome da loja", "loja", "empresa", "nome da empresa", "razao social", "nome fantasia", "fantasia", "cliente", "nome"] },
+  { id: "contact_name", label: "Responsável pela compra", titles: ["responsavel pela compra", "contato", "nome do contato", "responsavel", "comprador", "pessoa de contato"] },
+  { id: "whatsapp", label: "WhatsApp", titles: ["whatsapp", "whats", "zap", "wpp", "celular"] },
+  { id: "phone", label: "Telefone", titles: ["telefone", "fone", "tel", "telefone fixo"] },
+  { id: "email", label: "E-mail", titles: ["e-mail", "email", "e mail"] },
+  { id: "city", label: "Cidade", titles: ["cidade", "municipio"] },
+  { id: "state", label: "Estado (UF)", titles: ["estado", "uf", "estado (uf)"] },
+  { id: "segment", label: "Segmento", titles: ["segmento", "ramo", "setor", "categoria"] },
+  { id: "products_sold", label: "Produtos comercializados", titles: ["produtos comercializados", "produtos", "o que vende"] },
+  { id: "purchase_potential", label: "Potencial por mês (R$)", titles: ["potencial por mes (r$)", "potencial", "potencial de compra", "potencial de compra por mes", "valor"] },
+  { id: "rating", label: "Classificação (A, B ou C)", titles: ["classificacao (a, b ou c)", "classificacao", "classe", "abc"] },
+  { id: "source", label: "Origem", titles: ["origem", "como conheceu", "fonte"] },
+  { id: "notes", label: "Observações", titles: ["observacoes", "observacao", "obs", "anotacoes", "notas"] },
+] as const;
+export type ImportField = (typeof IMPORT_FIELDS)[number]["id"];
+export type ImportRow = { line: number; values: Partial<Record<ImportField, string>> };
+
+export const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/** Texto do arquivo CSV: UTF-8 ou, se não for, o padrão antigo do Excel no Windows. */
+export function decodeText(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+/** CSV com aspas, quebras de linha dentro do campo e separador ; , ou tabulação. */
+export function parseCsv(text: string): string[][] {
+  const src = text.replace(/^\uFEFF/, "").replace(/^sep=.\r?\n/i, "");
+  const first = src.slice(0, src.search(/\r?\n|$/)).replace(/"[^"]*"/g, "");
+  const sep = [";", "\t", ","].map((c) => ({ c, n: first.split(c).length })).sort((a, b) => b.n - a.n)[0]!.c;
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]!;
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (src[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (ch === '"' && !cell.trim()) { quoted = true; cell = ""; }
+    else if (ch === sep) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && src[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/** Célula do Excel → texto. Números sem notação científica nem ponto de milhar. */
+export function cellText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (typeof value === "number") return value.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 2 });
+  return String(value).trim();
+}
+
+/** Primeira linha com pelo menos dois títulos preenchidos (ignora linhas de enfeite no topo). */
+export function findHeader(rows: string[][]): number {
+  const known = new Set(IMPORT_FIELDS.flatMap((f) => f.titles as readonly string[]));
+  const byTitle = rows.slice(0, 10).findIndex((r) => r.some((c) => known.has(plain(c))) && r.filter((c) => c.trim()).length > 1);
+  if (byTitle >= 0) return byTitle;
+  return Math.max(0, rows.findIndex((r) => r.some((c) => c.trim())));
+}
+
+/** Liga cada campo a uma coluna pelo título. Cada coluna é usada uma vez. */
+export function guessColumns(header: string[]): Partial<Record<ImportField, number>> {
+  const titles = header.map(plain);
+  const used = new Set<number>();
+  const map: Partial<Record<ImportField, number>> = {};
+  // Primeiro os títulos mais específicos de todos os campos, depois os genéricos.
+  const depth = Math.max(...IMPORT_FIELDS.map((f) => f.titles.length));
+  for (let rank = 0; rank < depth; rank++) {
+    for (const f of IMPORT_FIELDS) {
+      const title = f.titles[rank];
+      if (map[f.id] !== undefined || !title) continue;
+      const col = titles.findIndex((t, i) => !used.has(i) && t === title);
+      if (col >= 0) { map[f.id] = col; used.add(col); }
+    }
+  }
+  return map;
+}
+
+const STATES: Record<string, string> = {
+  acre: "AC", alagoas: "AL", amapa: "AP", amazonas: "AM", bahia: "BA", ceara: "CE", "distrito federal": "DF", "espirito santo": "ES", goias: "GO",
+  maranhao: "MA", "mato grosso": "MT", "mato grosso do sul": "MS", "minas gerais": "MG", para: "PA", paraiba: "PB", parana: "PR", pernambuco: "PE", piaui: "PI",
+  "rio de janeiro": "RJ", "rio grande do norte": "RN", "rio grande do sul": "RS", rondonia: "RO", roraima: "RR", "santa catarina": "SC", "sao paulo": "SP", sergipe: "SE", tocantins: "TO",
+};
+
+/** Ajustes seguros, que não mudam a informação: +55, "São Paulo" → SP, "classe a" → A. */
+export function cleanValue(field: ImportField, value: string): string {
+  const v = value.trim();
+  if (field === "whatsapp" || field === "phone") {
+    const d = v.replace(/\D/g, "").replace(/^0+/, "");
+    return d.length > 11 && d.startsWith("55") ? d.slice(2) : d;
+  }
+  if (field === "state") return STATES[plain(v)] ?? v.toUpperCase();
+  if (field === "rating") return v.toUpperCase().replace(/^CLASSE\s+/, "");
+  return v;
+}
+
+export function buildRows(rows: string[][], header: number, columns: Partial<Record<ImportField, number>>): ImportRow[] {
+  const mapped = Object.entries(columns) as [ImportField, number][];
+  return rows.slice(header + 1).flatMap((cells, i) => {
+    const values = Object.fromEntries(mapped.map(([f, c]) => [f, cleanValue(f, cells[c] ?? "")]).filter(([, v]) => v));
+    return Object.keys(values).length ? [{ line: header + i + 2, values }] : [];
+  });
+}
+
+export const TEMPLATE = [
+  IMPORT_FIELDS.map((f) => f.label).join(";"),
+  "",
+].join("\r\n");
