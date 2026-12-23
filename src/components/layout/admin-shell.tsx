@@ -28,9 +28,9 @@ export function AdminShell({ items, user, unread, children }: Props) {
   useEffect(() => { drawer.current?.close(); }, [pathname]);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
-      <NavigationProgress />
-      <aside className="brand-surface hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+    <div className="min-h-dvh print:!block lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+      <div className="contents print:hidden"><NavigationProgress /></div>
+      <aside className="brand-surface hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <Sidebar items={items} user={user} />
       </aside>
 
@@ -47,7 +47,7 @@ export function AdminShell({ items, user, unread, children }: Props) {
       </dialog>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-1 bg-navy-950 px-2 text-white sm:px-6 lg:h-16 lg:border-b lg:border-neutral-200/80 lg:bg-white/85 lg:px-8 lg:text-neutral-700 lg:backdrop-blur">
+        <header className="print:hidden sticky top-0 z-20 flex h-14 items-center gap-1 bg-navy-950 px-2 text-white sm:px-6 lg:h-16 lg:border-b lg:border-neutral-200/80 lg:bg-white/85 lg:px-8 lg:text-neutral-700 lg:backdrop-blur">
           <button type="button" onClick={() => drawer.current?.showModal()} aria-label="Abrir menu"
             className="grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10 lg:hidden">
             <Menu aria-hidden className="h-5 w-5" />
@@ -66,7 +66,7 @@ export function AdminShell({ items, user, unread, children }: Props) {
             )}
           </Link>
         </header>
-        <main className="stagger-page mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+        <main className="stagger-page mx-auto max-w-6xl px-4 py-6 print:max-w-none print:p-0 sm:px-8 sm:py-8">{children}</main>
       </div>
     </div>
   );

@@ -2202,6 +2202,8 @@ export type Database = {
       proposal_items: {
         Row: {
           id: string
+          list_price: number
+          position: number
           product_id: string
           proposal_id: string
           quantity: number
@@ -2210,6 +2212,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: string
+          list_price?: number
+          position?: number
           product_id: string
           proposal_id: string
           quantity: number
@@ -2217,6 +2221,8 @@ export type Database = {
         }
         Update: {
           id?: string
+          list_price?: number
+          position?: number
           product_id?: string
           proposal_id?: string
           quantity?: number
@@ -2253,19 +2259,35 @@ export type Database = {
             referencedRelation: "proposals"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "proposal_items_proposal_id_fkey"
+            columns: ["proposal_id"]
+            referencedRelation: "v_proposals"
+            referencedColumns: ["id"]
+          },
         ]
       }
       proposals: {
         Row: {
+          approval: string | null
+          approval_at: string | null
+          approval_by: string | null
+          approval_note: string | null
+          closed_at: string | null
+          closed_reason: string | null
           conditions: string | null
           created_at: string
           created_by: string | null
           customer_id: string | null
+          delivery_terms: string | null
           id: string
           lead_id: string | null
           number: string
           opportunity_id: string | null
+          payment_terms: string | null
+          replaces_id: string | null
           sent_at: string | null
+          shipping_amount: number
           status: Database["public"]["Enums"]["proposal_status"]
           total: number
           updated_at: string
@@ -2273,36 +2295,62 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          approval?: string | null
+          approval_at?: string | null
+          approval_by?: string | null
+          approval_note?: string | null
+          closed_at?: string | null
+          closed_reason?: string | null
           conditions?: string | null
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          delivery_terms?: string | null
           id?: string
           lead_id?: string | null
           number?: string
           opportunity_id?: string | null
+          payment_terms?: string | null
+          replaces_id?: string | null
           sent_at?: string | null
+          shipping_amount?: number
           status?: Database["public"]["Enums"]["proposal_status"]
           total?: number
           updated_at?: string
           valid_until?: string | null
         }
         Update: {
+          approval?: string | null
+          approval_at?: string | null
+          approval_by?: string | null
+          approval_note?: string | null
+          closed_at?: string | null
+          closed_reason?: string | null
           conditions?: string | null
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          delivery_terms?: string | null
           id?: string
           lead_id?: string | null
           number?: string
           opportunity_id?: string | null
+          payment_terms?: string | null
+          replaces_id?: string | null
           sent_at?: string | null
+          shipping_amount?: number
           status?: Database["public"]["Enums"]["proposal_status"]
           total?: number
           updated_at?: string
           valid_until?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "proposals_approval_by_fkey"
+            columns: ["approval_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "proposals_created_by_fkey"
             columns: ["created_by"]
@@ -2338,6 +2386,18 @@ export type Database = {
             columns: ["opportunity_id"]
             referencedRelation: "v_leads"
             referencedColumns: ["opportunity_id"]
+          },
+          {
+            foreignKeyName: "proposals_replaces_id_fkey"
+            columns: ["replaces_id"]
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_replaces_id_fkey"
+            columns: ["replaces_id"]
+            referencedRelation: "v_proposals"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3488,6 +3548,85 @@ export type Database = {
           },
         ]
       }
+      v_proposals: {
+        Row: {
+          approval: string | null
+          approval_at: string | null
+          approval_by: string | null
+          approval_note: string | null
+          closed_at: string | null
+          closed_reason: string | null
+          conditions: string | null
+          contact_name: string | null
+          created_at: string | null
+          created_by: string | null
+          customer_id: string | null
+          delivery_terms: string | null
+          discount: number | null
+          document: string | null
+          id: string | null
+          items_count: number | null
+          items_total: number | null
+          lead_id: string | null
+          list_total: number | null
+          max_discount: number | null
+          needs_approval: boolean | null
+          number: string | null
+          opportunity_id: string | null
+          opportunity_title: string | null
+          party_name: string | null
+          payment_terms: string | null
+          phone: string | null
+          replaces_id: string | null
+          search: string | null
+          sent_at: string | null
+          shipping_amount: number | null
+          situation: string | null
+          status: Database["public"]["Enums"]["proposal_status"] | null
+          total: number | null
+          updated_at: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "proposals_approval_by_fkey"
+            columns: ["approval_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_created_by_fkey"
+            columns: ["created_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            referencedRelation: "v_leads"
+            referencedColumns: ["opportunity_id"]
+          },
+          {
+            foreignKeyName: "proposals_replaces_id_fkey"
+            columns: ["replaces_id"]
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_replaces_id_fkey"
+            columns: ["replaces_id"]
+            referencedRelation: "v_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_stock: {
         Row: {
           active: boolean | null
@@ -3619,6 +3758,10 @@ export type Database = {
         Returns: boolean
       }
       category_ancestors: { Args: { p_category: string }; Returns: string[] }
+      close_proposal: {
+        Args: { p_accepted: boolean; p_id: string; p_reason?: string }
+        Returns: undefined
+      }
       compute_price: {
         Args: { p_customer: string; p_product: string; p_qty?: number }
         Returns: Database["public"]["CompositeTypes"]["price_quote"]
@@ -3657,7 +3800,9 @@ export type Database = {
         Args: { p_owner?: string; p_period?: string; p_segment?: string }
         Returns: Json
       }
+      delete_proposal: { Args: { p_id: string }; Returns: undefined }
       f_unaccent: { Args: { "": string }; Returns: string }
+      format_brl: { Args: { p: number }; Returns: string }
       has_permission: { Args: { p_code: string }; Returns: boolean }
       has_permission_for: {
         Args: { p_code: string; p_user: string }
@@ -3677,6 +3822,16 @@ export type Database = {
           p_entity: string
           p_entity_id: string
           p_metadata?: Json
+        }
+        Returns: undefined
+      }
+      log_proposal: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["proposals"]["Row"],
+            Database["public"]["Tables"]["proposals"]["ComputedFields"]
+          >
+          p_text: string
         }
         Returns: undefined
       }
@@ -3756,6 +3911,11 @@ export type Database = {
           title: string
         }[]
       }
+      proposal_discount_limit: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      proposals_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       public_setting: { Args: { p_key: string }; Returns: Json }
       quote_for_customer: {
         Args: { p_customer: string; p_product: string; p_qty?: number }
@@ -3767,6 +3927,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      quote_items: {
+        Args: { p_customer: string; p_items: Json; p_opportunity: string }
+        Returns: {
+          price: number
+          product_id: string
+        }[]
+      }
+      recalc_proposal: { Args: { p_id: string }; Returns: undefined }
       register_stock: {
         Args: {
           p_kind: string
@@ -3781,6 +3949,7 @@ export type Database = {
         Returns: number
       }
       release_reservation: { Args: { p_id: string }; Returns: undefined }
+      reopen_proposal: { Args: { p_id: string }; Returns: undefined }
       reserve_stock: {
         Args: {
           p_customer?: string
@@ -3791,6 +3960,11 @@ export type Database = {
         }
         Returns: string
       }
+      review_proposal: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string }
+        Returns: undefined
+      }
+      revise_proposal: { Args: { p_id: string }; Returns: string }
       save_product: {
         Args: { p_data: Json; p_id: string; p_supplier?: string }
         Returns: string
@@ -3799,10 +3973,12 @@ export type Database = {
         Args: { p_data: Json; p_product: string; p_supplier: string }
         Returns: undefined
       }
+      save_proposal: { Args: { p_data: Json; p_id: string }; Returns: string }
       save_supplier: {
         Args: { p_data: Json; p_id: string; p_segments: string[] }
         Returns: string
       }
+      send_proposal: { Args: { p_id: string }; Returns: string }
       set_customer_status: {
         Args: {
           p_customer: string
@@ -3851,6 +4027,7 @@ export type Database = {
       setting: { Args: { p_key: string }; Returns: Json }
       slugify: { Args: { txt: string }; Returns: string }
       stock_summary: { Args: { p_idle_days?: number }; Returns: Json }
+      today_br: { Args: Record<PropertyKey, never>; Returns: string }
       undo_stock_movement: { Args: { p_id: number }; Returns: number }
     }
     Enums: {

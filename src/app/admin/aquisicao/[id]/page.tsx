@@ -8,6 +8,7 @@ import { ACTIVITY_LABEL, whatsappUrl } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDate, formatDateTime, formatPhone } from "@/lib/utils/format";
 import { NextContact, RatingBadge, StageBadge } from "../badges";
+import { ProposalsCard } from "../../negociacoes/parts";
 import { loadTasks } from "../../equipe/task-data";
 import { Tasks } from "../../equipe/tasks";
 import { Timeline, type TimelineEvent } from "../timeline";
@@ -96,6 +97,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           {writes && <ActivityForm target={{ lead_id: id }} open={lead.status === "open"} />}
+          <ProposalsCard column="lead_id" id={id} newHref={writes && lead.opportunity_id && lead.status !== "discarded" ? `/admin/negociacoes/nova?negociacao=${lead.opportunity_id}` : null} />
           <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "lead", id }}
             team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: p.full_name || String(p.email) }))} />
           <Timeline events={events} />
