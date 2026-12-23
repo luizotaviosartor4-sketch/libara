@@ -24,8 +24,8 @@ export function AdminNav({ items }: { items: VisibleNavItem[] }) {
 
   return (
     <nav aria-label="Módulos" className="space-y-3.5 px-3 py-2">
-      {groups.map((group) => (
-        <div key={group || "inicio"}>
+      {groups.map((group, i) => (
+        <div key={group || "inicio"} className="animate-slide-in" style={{ animationDelay: `${60 + i * 50}ms` }}>
           {group && <p className="mb-1 px-3 text-[11px] font-medium tracking-wide text-navy-300">{group}</p>}
           <ul className="space-y-0.5">
             {items.filter((i) => i.group === group).map((item) => (
@@ -56,7 +56,7 @@ function NavEntry({ item, active }: { item: VisibleNavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={cn(base, "transition-colors", active ? "bg-white/10 font-medium text-white ring-1 ring-inset ring-white/10" : "text-navy-100 hover:bg-white/5 hover:text-white")}
+      className={cn(base, "transition active:scale-[0.97]", active ? "bg-white/10 font-medium text-white ring-1 ring-inset ring-white/10" : "text-navy-100 hover:bg-white/5 hover:text-white")}
     >
       <Icon aria-hidden className={cn("h-4 w-4 shrink-0", active ? "text-accent-500" : "text-navy-300")} />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>

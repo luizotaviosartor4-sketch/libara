@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { Bell, KeyRound, LogOut, Menu, X } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/ui";
+import { cn } from "@/lib/utils/format";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { AdminNav, isActive } from "./admin-nav";
 import { NavigationProgress } from "./navigation-progress";
@@ -38,7 +39,7 @@ export function AdminShell({ items, user, unread, children }: Props) {
         ref={drawer}
         aria-label="Menu"
         onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest("a")) e.currentTarget.close(); }}
-        className="m-0 h-dvh max-h-none w-[min(18rem,85vw)] max-w-none bg-navy-950 p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
+        className="drawer m-0 h-dvh max-h-none w-[min(18rem,85vw)] max-w-none bg-navy-950 p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
       >
         <div className="brand-surface flex h-full flex-col">
           <Sidebar items={items} user={user} onClose={() => drawer.current?.close()} />
@@ -57,15 +58,15 @@ export function AdminShell({ items, user, unread, children }: Props) {
           <Link href="/admin/notificacoes"
             aria-label={unread ? `Notificações: ${unread} não ${unread === 1 ? "lida" : "lidas"}` : "Notificações"}
             className="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10 lg:hover:bg-neutral-100">
-            <Bell aria-hidden className="h-5 w-5" />
+            <Bell aria-hidden className={cn("h-5 w-5 origin-top", unread > 0 && "animate-bell")} />
             {unread > 0 && (
-              <span aria-hidden className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold text-navy-950">
+              <span aria-hidden className="animate-pop absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold text-navy-950">
                 {unread > 99 ? "99+" : unread}
               </span>
             )}
           </Link>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+        <main className="stagger-page mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</main>
       </div>
     </div>
   );

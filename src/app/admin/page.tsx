@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Layers, Target, Users, type LucideIcon } from "lucide-react";
-import { ButtonLink, Card } from "@/components/ui";
+import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/format";
@@ -52,25 +52,28 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section className="brand-surface rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <p className="text-sm text-navy-200">{today}</p>
-        <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{firstName ? `Olá, ${firstName}` : "Dashboard"}</h1>
-        <p className="mt-2 max-w-xl text-sm text-navy-100">
-          {overdue === null ? "Situação atual dos cadastros da LIBARA."
-            : overdue > 0 ? `Você tem ${overdue} ${overdue === 1 ? "contato atrasado" : "contatos atrasados"} na prospecção.`
-            : "Nenhum contato atrasado na prospecção."}
-        </p>
-        {seesLeads && (
-          <div className="mt-6 flex flex-wrap gap-3">
-            {can(session, "crm.write") && <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>}
-            <ButtonLink href={overdue ? "/admin/aquisicao?contato=overdue" : "/admin/aquisicao"} variant="outlineInverted">
-              {overdue ? "Ver atrasados" : "Ver leads"}
-            </ButtonLink>
-          </div>
-        )}
+      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
+        <FloatingSquares />
+        <div className="stagger-list relative">
+          <p className="text-sm text-navy-200">{today}</p>
+          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{firstName ? `Olá, ${firstName}` : "Dashboard"}</h1>
+          <p className="mt-2 max-w-xl text-sm text-navy-100">
+            {overdue === null ? "Situação atual dos cadastros da LIBARA."
+              : overdue > 0 ? `Você tem ${overdue} ${overdue === 1 ? "contato atrasado" : "contatos atrasados"} na prospecção.`
+              : "Nenhum contato atrasado na prospecção."}
+          </p>
+          {seesLeads && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              {can(session, "crm.write") && <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>}
+              <ButtonLink href={overdue ? "/admin/aquisicao?contato=overdue" : "/admin/aquisicao"} variant="outlineInverted">
+                {overdue ? "Ver atrasados" : "Ver leads"}
+              </ButtonLink>
+            </div>
+          )}
+        </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <div className="stagger-list grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {leads !== null && <Stat icon={Target} label="Leads em aberto" value={leads} href="/admin/aquisicao" />}
         {overdue !== null && <Stat icon={CalendarClock} label="Contatos atrasados" value={overdue} href="/admin/aquisicao?contato=overdue" highlight={overdue > 0} />}
         {approved !== null && <Stat icon={Building2} label="Clientes ativos" value={approved} href="/admin/clientes?status=approved" />}
@@ -109,11 +112,11 @@ export default async function DashboardPage() {
 
 function Stat({ icon: Icon, label, value, href, highlight }: { icon: LucideIcon; label: string; value: number; href?: string; highlight?: boolean }) {
   const body = (
-    <Card className={cn("h-full p-4 sm:p-5", href && "transition-shadow hover:shadow-lg")}>
-      <span aria-hidden className={cn("grid h-9 w-9 place-items-center rounded-xl", highlight ? "bg-accent-500 text-navy-950" : "bg-neutral-100 text-neutral-700")}>
+    <Card className={cn("h-full p-4 sm:p-5", href && "group transition duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[0.97]")}>
+      <span aria-hidden className={cn("grid h-9 w-9 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110", highlight ? "bg-accent-500 text-navy-950" : "bg-neutral-100 text-neutral-700")}>
         <Icon className="h-[1.125rem] w-[1.125rem]" />
       </span>
-      <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-navy-950">{value.toLocaleString("pt-BR")}</p>
+      <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-navy-950"><RollingNumber value={value} /></p>
       <p className="mt-0.5 text-sm text-neutral-600">{label}</p>
     </Card>
   );

@@ -10,7 +10,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline" | "outli
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent-500 text-navy-950 font-semibold hover:bg-accent-400 shadow-sm shadow-accent-500/20",
+  primary: "btn-shine bg-accent-500 text-navy-950 font-semibold hover:bg-accent-400 shadow-sm shadow-accent-500/20",
   secondary: "bg-navy-900 text-white hover:bg-navy-800",
   outline: "border border-neutral-300 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50",
   outlineInverted: "border border-navy-600 bg-transparent text-white hover:border-navy-500 hover:bg-navy-900",
@@ -26,7 +26,7 @@ const sizes: Record<Size, string> = {
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150",
-    "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+    "active:scale-95 disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     className,
@@ -139,7 +139,7 @@ export function Alert({
   className?: string;
 }) {
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cn("rounded-lg border px-4 py-3 text-sm", alertTones[tone], className)}>
+    <div role={tone === "error" ? "alert" : "status"} className={cn("animate-pop rounded-xl border px-4 py-3 text-sm", alertTones[tone], className)}>
       {title && <p className="font-semibold">{title}</p>}
       {children && <div className={cn(title && "mt-1", "leading-relaxed")}>{children}</div>}
     </div>
@@ -162,4 +162,6 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badg
   );
 }
 
+export { FloatingSquares } from "./floating-squares";
 export { Logo, LogoMark } from "./logo";
+export { RollingNumber } from "./rolling-number";
