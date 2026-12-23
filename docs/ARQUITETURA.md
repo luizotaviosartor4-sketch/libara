@@ -63,7 +63,8 @@ libara/
 │   │   ├── 20261223000200_os_pipeline.sql     quadro do funil e conversão de lead em cliente
 │   │   ├── 20261223000300_os_customer_guard.sql  situação e crédito do cliente só por quem pode
 │   │   ├── 20261223000400_os_dashboard.sql    indicadores do Dashboard comercial
-│   │   └── 20261223000500_os_dashboard_compare.sql  período anterior e vendas na curva de evolução
+│   │   ├── 20261223000500_os_dashboard_compare.sql  período anterior e vendas na curva de evolução
+│   │   └── 20261224000100_os_suppliers.sql    fornecedores: lista, gravação com segmentos e autoria
 │   └── tests/               # testes SQL (rodam num Postgres comum)
 ├── src/
 │   ├── middleware.ts

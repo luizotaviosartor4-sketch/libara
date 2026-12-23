@@ -37,6 +37,11 @@ export function localDateTimeToISO(value: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
+/** ISO → "2026-12-23T14:30" em Brasília, para preencher o campo datetime-local. */
+export function isoToLocalDateTime(iso: string): string {
+  return new Date(Date.parse(iso) - 3 * 3_600_000).toISOString().slice(0, 16);
+}
+
 /** Fim do dia atual em Brasília. */
 export function endOfToday(now = new Date()): Date {
   return new Date(`${dayFmt.format(now)}T23:59:59.999${BRT}`);

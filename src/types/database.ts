@@ -1645,6 +1645,12 @@ export type Database = {
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "payables_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
         ]
       }
       payment_webhook_events: {
@@ -2328,6 +2334,12 @@ export type Database = {
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "purchase_orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
         ]
       }
       quantity_breaks: {
@@ -2706,6 +2718,12 @@ export type Database = {
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "supplier_evaluations_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
         ]
       }
       supplier_negotiations: {
@@ -2757,6 +2775,12 @@ export type Database = {
             foreignKeyName: "supplier_negotiations_supplier_id_fkey"
             columns: ["supplier_id"]
             referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_negotiations_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -2812,6 +2836,12 @@ export type Database = {
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "supplier_products_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
         ]
       }
       supplier_segments: {
@@ -2839,6 +2869,12 @@ export type Database = {
             foreignKeyName: "supplier_segments_supplier_id_fkey"
             columns: ["supplier_id"]
             referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_segments_supplier_id_fkey"
+            columns: ["supplier_id"]
+            referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -3120,6 +3156,97 @@ export type Database = {
           },
         ]
       }
+      v_suppliers: {
+        Row: {
+          active: boolean | null
+          city: string | null
+          commercial_conditions: string | null
+          contact_name: string | null
+          created_at: string | null
+          document: string | null
+          email: string | null
+          evaluations: number | null
+          id: string | null
+          lead_time_days: number | null
+          legal_name: string | null
+          name: string | null
+          next_action_at: string | null
+          notes: string | null
+          open_negotiations: number | null
+          payment_terms: string | null
+          phone: string | null
+          products_available: string | null
+          score: number | null
+          search: string | null
+          segment_ids: string[] | null
+          segment_names: string[] | null
+          state: string | null
+          trade_name: string | null
+          updated_at: string | null
+          website: string | null
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean | null
+          city?: string | null
+          commercial_conditions?: string | null
+          contact_name?: string | null
+          created_at?: string | null
+          document?: string | null
+          email?: never
+          evaluations?: never
+          id?: string | null
+          lead_time_days?: number | null
+          legal_name?: string | null
+          name?: never
+          next_action_at?: never
+          notes?: string | null
+          open_negotiations?: never
+          payment_terms?: string | null
+          phone?: string | null
+          products_available?: string | null
+          score?: never
+          search?: never
+          segment_ids?: never
+          segment_names?: never
+          state?: string | null
+          trade_name?: string | null
+          updated_at?: string | null
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          city?: string | null
+          commercial_conditions?: string | null
+          contact_name?: string | null
+          created_at?: string | null
+          document?: string | null
+          email?: never
+          evaluations?: never
+          id?: string | null
+          lead_time_days?: number | null
+          legal_name?: string | null
+          name?: never
+          next_action_at?: never
+          notes?: string | null
+          open_negotiations?: never
+          payment_terms?: string | null
+          phone?: string | null
+          products_available?: string | null
+          score?: never
+          search?: never
+          segment_ids?: never
+          segment_names?: never
+          state?: string | null
+          trade_name?: string | null
+          updated_at?: string | null
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_assign_role: {
@@ -3273,6 +3400,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      save_supplier: {
+        Args: { p_data: Json; p_id: string; p_segments: string[] }
+        Returns: string
       }
       set_customer_status: {
         Args: {

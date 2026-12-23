@@ -17,12 +17,15 @@ export function Avatar({ name, large }: { name: string; large?: boolean }) {
 }
 
 /** Só abrem o aplicativo: a mensagem é escrita e enviada pela pessoa. */
-export function ContactShortcuts({ name, phone, email, labels }: { name: string; phone: string; email: string; labels?: boolean }) {
-  const wa = whatsappUrl(phone);
+export function ContactShortcuts({ name, phone, whatsapp = phone, email, labels }: {
+  name: string; phone: string | null; whatsapp?: string | null; email: string | null; labels?: boolean;
+}) {
+  const wa = whatsappUrl(whatsapp);
+  const call = (phone || whatsapp || "").replace(/\D/g, "");
   const items = [
     ...(wa ? [{ href: wa, icon: MessageCircle, text: "WhatsApp", label: `Abrir WhatsApp de ${name}` }] : []),
-    { href: `tel:+55${phone.replace(/\D/g, "")}`, icon: Phone, text: "Ligar", label: `Ligar para ${name}` },
-    { href: `mailto:${email}`, icon: Mail, text: "E-mail", label: `Escrever e-mail para ${name}` },
+    ...(call ? [{ href: `tel:+55${call}`, icon: Phone, text: "Ligar", label: `Ligar para ${name}` }] : []),
+    ...(email ? [{ href: `mailto:${email}`, icon: Mail, text: "E-mail", label: `Escrever e-mail para ${name}` }] : []),
   ];
   return items.map(({ href, icon: Icon, text, label }) => (
     <a key={text} href={href} aria-label={label} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}

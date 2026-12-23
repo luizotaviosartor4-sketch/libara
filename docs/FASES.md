@@ -73,9 +73,18 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 - Importação de .xlsx e .csv (até 500 por vez): reconhece as colunas, confere antes e aponta por linha o que
   tem erro ou é repetido (telefone, ou nome e cidade). Grava todas as lojas certas ou nenhuma.
 
-## ☐ Fase 3 — Fornecedores, produtos, estoque e negociações
+## ◐ Fase 3 — Fornecedores, produtos, estoque e negociações (em andamento)
 
-Fornecedores, produtos com margem, entradas e saídas, reservas, alertas, propostas com descontos.
+**Parte 1, fornecedores (pronta):**
+
+- Cadastro com contato, segmentos atendidos, produtos disponíveis, prazo de entrega, pagamento, condições e
+  observações. Documento é opcional e não se repete. Busca sem acento, filtro por segmento e situação.
+- Ficha com histórico de negociações (condições, valor, situação e próximo retorno), avaliação de qualidade,
+  entrega, preço e atendimento, e tarefas ligadas ao fornecedor. Inativar guarda o histórico.
+- COO, CEO e administrador alteram; CCO consulta. A autoria de negociações e avaliações é definida pelo banco.
+
+**Próximas partes:** 2. Produtos (custo, preço, margem, fotos e fornecedor); 3. Estoque (entradas, saídas,
+reservas e alertas); 4. Negociações (propostas com quantidades e descontos).
 
 ## ☐ Fase 4 — Vendas, pedidos e distribuição
 

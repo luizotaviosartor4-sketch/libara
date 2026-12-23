@@ -7,7 +7,7 @@ import { UF } from "./uf";
 const blankToNull = <T extends string>(v: T | "") => v || null;
 
 /** Data e hora opcionais, sempre no futuro. */
-const futureDateTime = z.string().transform((v, ctx) => {
+export const futureDateTime = z.string().transform((v, ctx) => {
   if (!v) return null;
   const iso = localDateTimeToISO(v);
   if (!iso || new Date(iso) <= new Date()) {
@@ -18,7 +18,7 @@ const futureDateTime = z.string().transform((v, ctx) => {
 });
 
 /** Valor em reais, opcional. */
-const money = z.string().transform((v, ctx) => {
+export const money = z.string().transform((v, ctx) => {
   const n = parseMoney(v);
   if (n !== null && (Number.isNaN(n) || n > 999_999_999)) {
     ctx.addIssue({ code: "custom", message: "Valor inválido. Exemplo: 5.000,00" });
