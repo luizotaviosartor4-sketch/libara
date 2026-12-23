@@ -2912,6 +2912,61 @@ export type Database = {
           },
         ]
       }
+      reminder_log: {
+        Row: {
+          created_at: string
+          entity_id: string
+          kind: string
+          occurrence: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entity_id: string
+          kind: string
+          occurrence: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          kind?: string
+          occurrence?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reminder_runs: {
+        Row: {
+          id: number
+          manual: boolean
+          ran_at: string
+          sent: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          manual?: boolean
+          ran_at?: string
+          sent: number
+        }
+        Update: {
+          id?: never
+          manual?: boolean
+          ran_at?: string
+          sent?: number
+        }
+        Relationships: []
+      }
       role_permissions: {
         Row: {
           permission_code: string
@@ -4197,6 +4252,7 @@ export type Database = {
         Returns: undefined
       }
       category_ancestors: { Args: { p_category: string }; Returns: string[] }
+      check_reminders_now: { Args: Record<PropertyKey, never>; Returns: number }
       close_proposal: {
         Args: { p_accepted: boolean; p_id: string; p_reason?: string }
         Returns: undefined
@@ -4465,6 +4521,21 @@ export type Database = {
         Returns: undefined
       }
       release_reservation: { Args: { p_id: string }; Returns: undefined }
+      reminder_items: {
+        Args: { p_today: string }
+        Returns: {
+          body: string
+          entity_id: string
+          fallback: string
+          kind: string
+          link: string
+          name: string
+          need: string
+          occurrence: string
+          owner_id: string
+          title: string
+        }[]
+      }
       reopen_proposal: { Args: { p_id: string }; Returns: undefined }
       reserve_order: { Args: { p_id: string }; Returns: number }
       reserve_stock: {
@@ -4486,6 +4557,7 @@ export type Database = {
         Returns: undefined
       }
       revise_proposal: { Args: { p_id: string }; Returns: string }
+      run_reminders: { Args: { p_manual?: boolean }; Returns: number }
       save_product: {
         Args: { p_data: Json; p_id: string; p_supplier?: string }
         Returns: string

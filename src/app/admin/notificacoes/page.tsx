@@ -28,7 +28,7 @@ export default async function NotificationsPage() {
       </PageHeader>
       {!data.length ? (
         <Card className="p-10 text-center text-sm text-neutral-600">
-          Nenhuma notificação. Novos cadastros, alertas e tarefas aparecem aqui.
+          Nenhuma notificação. Lembretes do dia, novos cadastros, alertas e tarefas aparecem aqui.
         </Card>
       ) : (
         <Card>

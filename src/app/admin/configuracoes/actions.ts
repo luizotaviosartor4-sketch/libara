@@ -6,6 +6,7 @@ import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/resu
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { categorySchema, companySchema, segmentSchema } from "@/lib/validation/admin";
+import { remindersFromForm } from "@/lib/reminders";
 import { proposalSettingsSchema } from "@/lib/validation/proposals";
 import { fieldErrors } from "@/lib/validation/schemas";
 
@@ -40,6 +41,27 @@ export async function saveProposalSettingsAction(_prev: ActionState, formData: F
   if (!data.length) return { error: DENIED, values };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Regras das propostas salvas.", values };
+}
+
+/* ------------------------------ Lembretes ------------------------------ */
+export async function saveRemindersAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("settings.write");
+  const values = textValues(formData);
+  const parsed = remindersFromForm(values);
+  if ("fields" in parsed) return { fields: parsed.fields, values };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("settings").update({ value: parsed.value }).eq("key", "reminders").select("key");
+  if (error) return { error: dbErrorMessage(error), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Lembretes salvos.", values };
+}
+export async function checkRemindersAction(): Promise<ActionState> {
+  await requireStaff("settings.write");
+  const { data, error } = await (await createClient()).rpc("check_reminders_now");
+  if (error) return { error: dbErrorMessage(error) };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: !data ? "Conferido: nenhum aviso novo." : data === 1 ? "Conferido: 1 aviso novo enviado à equipe." : `Conferido: ${data} avisos novos enviados à equipe.` };
 }
 
 /* ------------------------------ Segmentos ------------------------------ */
