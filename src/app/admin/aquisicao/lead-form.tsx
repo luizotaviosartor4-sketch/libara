@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { Alert, Button, ButtonLink, Card, Field, Input, inputClass, Select } from "@/components/ui";
 import { LEAD_RATING_LABEL, LEAD_RATINGS, LEAD_SOURCES } from "@/lib/crm/leads";
-import { UF } from "@/lib/validation/schemas";
+import { UF } from "@/lib/validation/uf";
 import { createLeadAction, updateLeadAction, type LeadFormState } from "./actions";
 import type { Option } from "./options";
 

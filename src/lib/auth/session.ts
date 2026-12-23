@@ -29,30 +29,27 @@ export type Session = {
 
 /**
  * Sessão do usuário atual (memoizada por requisição).
- * getUser() valida o token no Supabase — nunca confiar apenas no cookie.
+ * getClaims() confere a assinatura do token; nunca confiar apenas no cookie. O que muda com o
+ * tempo (perfil, acesso desativado, permissões) vem sempre do banco.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: auth } = await supabase.auth.getClaims();
+  const user = auth?.claims;
   if (!user) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, kind, staff_role, full_name, is_active")
-    .eq("id", user.id)
-    .single();
+  // Juntas, e não uma depois da outra: esta espera acontece em todas as telas.
+  const [{ data: profile }, { data: granted }] = await Promise.all([
+    supabase.from("profiles").select("id, kind, staff_role, full_name, is_active").eq("id", user.sub).single(),
+    supabase.rpc("my_permissions"),
+  ]);
   // Login sem perfil: não mandar para /entrar (o middleware devolveria para cá, em laço).
   if (!profile) redirect("/acesso-suspenso");
 
-  let permissions: Permission[] = [];
+  const permissions = (profile.kind === "staff" ? granted ?? [] : []) as Permission[];
   let customer: Session["customer"] = null;
 
-  if (profile.kind === "staff") {
-    const { data } = await supabase.rpc("my_permissions");
-    permissions = (data ?? []) as Permission[];
-  } else {
+  if (profile.kind !== "staff") {
     const { data } = await supabase
       .from("customers")
       .select("id, legal_name, trade_name, status, status_reason, tier:customer_tiers(code, name)")
@@ -60,7 +57,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     customer = (data as unknown as Session["customer"]) ?? null;
   }
 
-  return { userId: user.id, email: user.email ?? "", profile, permissions, customer };
+  return { userId: user.sub, email: user.email ?? "", profile, permissions, customer };
 });
 
 /** Exige funcionário ativo; opcionalmente uma permissão (ou qualquer uma de uma lista). */

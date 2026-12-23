@@ -133,3 +133,12 @@ libara/
   em vigor desde julho de 2026.
 - **Integrações desacopladas:** cada serviço externo tem um adaptador com interface comum. Sem
   credenciais, a funcionalidade aparece como "não configurada", sem simulação.
+
+## Desempenho
+
+- `vercel.json` executa o site em São Paulo (`gru1`), a mesma região do banco. Se o banco mudar de região, mude aqui também.
+- A sessão é conferida pela assinatura do token (`getClaims`), sem consultar o serviço de login a cada tela.
+  Perfil, acesso desativado e permissões continuam vindo do banco em toda requisição.
+- Consultas independentes rodam juntas (`Promise.all`).
+- O painel usa `NavigationProgress` em vez de `loading.tsx`: a tela provisória do React segura a página por ~300 ms.
+- Formulários não devem importar `lib/validation/schemas` só por constantes: isso leva o Zod para o celular.

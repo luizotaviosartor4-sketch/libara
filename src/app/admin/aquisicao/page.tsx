@@ -6,7 +6,7 @@ import { can, requireStaff } from "@/lib/auth/session";
 import { CONTACT_FILTERS, endOfToday, LEAD_RATINGS, searchTerm, type ContactFilter } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatPhone } from "@/lib/utils/format";
-import { UF } from "@/lib/validation/schemas";
+import { UF } from "@/lib/validation/uf";
 import { NextContact, RatingBadge, StageBadge } from "./badges";
 import { leadOptions, type Option } from "./options";
 

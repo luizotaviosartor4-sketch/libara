@@ -8,6 +8,7 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/ui";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { AdminNav, isActive } from "./admin-nav";
+import { NavigationProgress } from "./navigation-progress";
 
 type Props = {
   items: VisibleNavItem[];
@@ -22,11 +23,12 @@ export function AdminShell({ items, user, unread, children }: Props) {
   const current = items.find((i) => isActive(i.href, pathname))?.label
     ?? (pathname.startsWith("/admin/notificacoes") ? "Notificações" : "LIBARA OS");
 
-  // Fecha o menu do celular ao trocar de tela.
+  // Fecha o menu do celular ao voltar pelo navegador; no toque em um link, fecha na hora.
   useEffect(() => { drawer.current?.close(); }, [pathname]);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+      <NavigationProgress />
       <aside className="hidden bg-navy-950 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <Sidebar items={items} user={user} />
       </aside>
@@ -35,7 +37,7 @@ export function AdminShell({ items, user, unread, children }: Props) {
       <dialog
         ref={drawer}
         aria-label="Menu"
-        onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+        onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest("a")) e.currentTarget.close(); }}
         className="m-0 h-dvh max-h-none w-[min(18rem,85vw)] max-w-none bg-navy-950 p-0 backdrop:bg-black/50 lg:hidden"
       >
         <div className="flex h-full flex-col">
