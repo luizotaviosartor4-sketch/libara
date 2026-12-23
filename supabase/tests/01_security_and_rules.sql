@@ -174,21 +174,18 @@ values ('LB-CB-001', 'Cabo USB-C 1m', 'cabo-usb-c-1m',
         (select id from public.categories where slug='cabos'), (select id from public.brands where slug='libara'), 20.00, 5);
 select tests.fails($$insert into public.products (sku, name, slug, base_price, stock_quantity) values ('X','X','x',1,10)$$,
   'produto não nasce com estoque', 'estoque zero');
-insert into public.stock_movements (product_id, type, quantity, unit_cost, reference_type)
-  select id, 'purchase_in', 100, 8.00, 'manual' from public.products where sku='LB-CB-001';
-insert into public.stock_movements (product_id, type, quantity, unit_cost, reference_type)
-  select id, 'purchase_in', 100, 10.00, 'manual' from public.products where sku='LB-CB-001';
+select public.register_stock(id, 'purchase', 100, 8.00) from public.products where sku='LB-CB-001';
+select public.register_stock(id, 'purchase', 100, 10.00) from public.products where sku='LB-CB-001';
 select tests.ok((select stock_quantity from public.products where sku='LB-CB-001') = 200, 'entradas atualizam o saldo');
 select tests.ok((select average_cost from public.product_costs c join public.products p on p.id=c.product_id where p.sku='LB-CB-001') = 9.00,
   'custo médio ponderado = 9,00');
 select tests.fails($$update public.products set stock_quantity = 999 where sku='LB-CB-001'$$,
   'saldo não pode ser editado diretamente', 'movimentação');
-select tests.fails($$insert into public.stock_movements (product_id, type, quantity) select id, 'adjustment_out', -500 from public.products where sku='LB-CB-001'$$,
+select tests.fails($$select public.register_stock(id, 'out', 500, null, 'loss') from public.products where sku='LB-CB-001'$$,
   'saída maior que o saldo é bloqueada', 'Estoque insuficiente');
 select tests.fails($$insert into public.stock_movements (product_id, type, quantity) select id, 'sale_out', -1 from public.products where sku='LB-CB-001'$$,
-  'saída por venda não pode ser lançada manualmente', 'row-level security');
-insert into public.stock_movements (product_id, type, quantity, note)
-  select id, 'adjustment_out', -196, 'Avaria' from public.products where sku='LB-CB-001';
+  'movimentação não se grava por fora das funções', 'permission denied');
+select public.register_stock(id, 'out', 196, null, 'loss', 'Avaria') from public.products where sku='LB-CB-001';
 select tests.fails($$delete from public.stock_movements$$, 'movimentações são imutáveis', 'permission denied');
 select tests.logout();
 select tests.ok((select count(*) from public.notifications n join auth.users u on u.id = n.user_id

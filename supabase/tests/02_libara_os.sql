@@ -47,8 +47,7 @@ select tests.ok(public.has_permission('crm.write') and public.has_permission('cu
   'CCO cuida de aquisição, clientes e distribuição');
 select tests.ok(not public.has_permission('inventory.write') and not public.has_permission('settings.write')
   and not public.has_permission('staff.manage'), 'CCO não lança estoque nem altera configurações ou equipe');
-select tests.fails($$insert into public.stock_movements (product_id, type, quantity, unit_cost)
-  select id, 'purchase_in', 1, 1 from public.products limit 1$$, 'CCO não lança estoque', 'row-level security');
+select tests.fails($$select public.register_stock(id, 'purchase', 1, 1) from public.products limit 1$$, 'CCO não lança estoque', 'permissão');
 select tests.logout();
 
 -- -----------------------------------------------------------------------------
@@ -127,9 +126,9 @@ select tests.ok((select s.name = 'Construção' from public.customers c join pub
 select tests.login('coo@libara.test');
 insert into public.products (sku, name, slug, base_price, unit, allow_fraction, min_order_qty)
   values ('GR-001', 'Café em grão', 'cafe-em-grao', 40, 'kg', true, 0.5);
-insert into public.stock_movements (product_id, type, quantity, unit_cost) select id, 'purchase_in', 12.5, 22 from public.products where sku = 'GR-001';
+select public.register_stock(id, 'purchase', 12.5, 22) from public.products where sku = 'GR-001';
 select tests.ok((select stock_quantity from public.products where sku = 'GR-001') = 12.5, 'produto por peso aceita 12,5 kg');
-select tests.fails($$insert into public.stock_movements (product_id, type, quantity, unit_cost) select id, 'purchase_in', 1.5, 1 from public.products where sku = 'LB-CB-001'$$,
+select tests.fails($$select public.register_stock(id, 'purchase', 1.5, 1) from public.products where sku = 'LB-CB-001'$$,
   'produto por unidade recusa fração', 'não aceita quantidade fracionada (1.5)');
 select tests.ok((select line_total from public.quote_for_customer(null, (select id from public.products where sku = 'GR-001'), 0.75)) = 30.00,
   'preço calculado para 0,75 kg = 30,00');

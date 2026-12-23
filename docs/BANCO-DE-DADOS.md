@@ -13,7 +13,7 @@ testes ficam em `supabase/tests/`.
 | Catálogo | `categories`, `brands`, `products`, `product_costs`, `product_images`, `favorites` |
 | Preços | `price_lists`, `price_list_items`, `discount_rules`, `quantity_breaks` |
 | Pedidos | `carts`, `cart_items`, `orders`, `order_items`, `order_item_costs`, `order_notes`, `order_status_transitions`, `order_status_history`, `payments`, `payment_webhook_events` |
-| Estoque | `stock_movements`, `inventory_counts`, `inventory_count_items` |
+| Estoque | `stock_movements`, `stock_reservations`, `inventory_counts`, `inventory_count_items` |
 | Fornecedores | `suppliers`, `supplier_segments`, `supplier_products`, `supplier_negotiations`, `supplier_evaluations`, `purchase_orders`, `purchase_order_items` |
 | Financeiro | `finance_categories`, `bank_accounts`, `receivables`, `payables`, `cash_transactions` |
 | Equipe | `tasks` |

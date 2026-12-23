@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, ListChecks, Target, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, ListChecks, PackageX, Target, Users, type LucideIcon } from "lucide-react";
 import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { PERIODS } from "@/lib/crm/dashboard";
@@ -33,7 +33,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const seesLeads = can(session, "crm.read");
   const manages = can(session, "settings.write");
 
-  const [leads, overdue, approved, pending, team, segments, categories, tasks, company] = await Promise.all([
+  const [leads, overdue, approved, pending, team, segments, categories, tasks, company, stock] = await Promise.all([
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open")) : null,
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open").lt("next_contact_at", new Date().toISOString())) : null,
     seesCustomers ? countOf(supabase.from("customers").select("id", exact).eq("status", "approved")) : null,
@@ -43,7 +43,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     countOf(supabase.from("categories").select("id", exact).eq("active", true)),
     countOf(supabase.from("tasks").select("id", exact).eq("assignee_id", session.userId).in("status", ["todo", "in_progress"])),
     manages ? supabase.from("settings").select("value").eq("key", "company").maybeSingle() : null,
+    can(session, "inventory.read") ? supabase.rpc("stock_summary") : null,
   ]);
+  if (stock?.error) throw new Error(stock.error.message);
+  const goods = stock?.data as { products: number; low: number; out: number } | undefined;
+  const restock = goods?.products ? goods.low + goods.out : null;
 
   const companyFilled = Boolean((company?.data?.value as { legal_name?: string } | null)?.legal_name);
   const steps = manages
@@ -86,6 +90,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {overdue !== null && <Stat icon={CalendarClock} label="Contatos atrasados" value={overdue} href="/admin/aquisicao?contato=overdue" highlight={overdue > 0} />}
         {approved !== null && <Stat icon={Building2} label="Clientes ativos" value={approved} href="/admin/clientes?status=approved" />}
         {pending !== null && <Stat icon={ClipboardCheck} label="Cadastros para aprovar" value={pending} href="/admin/clientes?status=pending" highlight={pending > 0} />}
+        {restock !== null && <Stat icon={PackageX} label="Produtos para repor" value={restock} href="/admin/estoque" highlight={restock > 0} />}
         <Stat icon={Users} label="Pessoas na equipe" value={team} href="/admin/equipe/pessoas" />
         <Stat icon={ListChecks} label="Minhas tarefas em aberto" value={tasks} href="/admin/equipe" />
       </div>

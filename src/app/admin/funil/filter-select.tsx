@@ -18,6 +18,7 @@ export function FilterSelect({ path, name, label, all, value, options, light }: 
   function change(next: string) {
     const params = new URLSearchParams(current);
     if (next) params.set(name, next); else params.delete(name);
+    params.delete("pagina"); // outro filtro, outra lista: volta ao começo
     start(() => { show(next); router.replace(`${path}?${params}`, { scroll: false }); });
   }
   return (
