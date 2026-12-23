@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Badge, buttonClass, Card, FloatingSquares } from "@/components/ui";
+import { ActiveToggle } from "@/components/ui/active-toggle";
 import { can, requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatPhone } from "@/lib/utils/format";
+import { formatBRL, formatDate, formatPhone } from "@/lib/utils/format";
 import { formatDocument } from "@/lib/validation/documents";
 import { siteUrl } from "@/lib/validation/suppliers";
 import { NextContact } from "../../aquisicao/badges";
 import { Avatar, ContactShortcuts } from "../../clientes/parts";
 import { loadTasks } from "../../equipe/task-data";
 import { Tasks } from "../../equipe/tasks";
-import { ActiveToggle } from "./active-toggle";
+import { setSupplierActiveAction } from "../actions";
 import { Evaluations } from "./evaluations";
 import { Negotiations } from "./negotiations";
 
@@ -23,19 +24,21 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const writes = can(session, "suppliers.write");
   const supabase = await createClient();
-  const [supplier, negotiations, evaluations, team, { tasks }] = await Promise.all([
+  const [supplier, negotiations, evaluations, team, { tasks }, products] = await Promise.all([
     supabase.from("v_suppliers").select("*").eq("id", id).maybeSingle(),
     supabase.from("supplier_negotiations").select("id, subject, status, terms, estimated_value, next_action_at, created_at, created_by").eq("supplier_id", id).order("created_at", { ascending: false }).limit(100),
     supabase.from("supplier_evaluations").select("id, quality, delivery, price, service, comment, created_at, evaluated_by").eq("supplier_id", id).order("created_at", { ascending: false }).limit(200),
     supabase.from("profiles").select("id, full_name, email, is_active").eq("kind", "staff").order("full_name"),
     loadTasks({ related: { type: "supplier", id } }),
+    supabase.from("supplier_products").select("cost_price, is_preferred, products!inner(id, name, sku, active)").eq("supplier_id", id).eq("products.active", true).limit(200),
   ]);
-  const failed = [supplier, negotiations, evaluations, team].find((r) => r.error)?.error;
+  const failed = [supplier, negotiations, evaluations, team, products].find((r) => r.error)?.error;
   if (failed) throw new Error(failed.message);
   const s = supplier.data;
   if (!s) notFound();
 
   const name = s.name!;
+  const items = products.data!.sort((a, b) => a.products.name.localeCompare(b.products.name, "pt-BR"));
   const person = new Map(team.data!.map((p) => [p.id, p.full_name || String(p.email)]));
   const site = siteUrl(s.website);
   const reachable = s.whatsapp || s.phone || s.email;
@@ -91,7 +94,17 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
           </Card>
           <Card className="p-5">
             <h2 className="font-semibold text-navy-950">Produtos disponíveis</h2>
-            <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-800">{s.products_available || "Não informado"}</p>
+            <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-800">{s.products_available || (items.length ? "" : "Não informado")}</p>
+            {items.length > 0 && (
+              <ul className="mt-3 divide-y divide-neutral-100 border-t border-neutral-100 text-sm">
+                {items.map(({ products: p, cost_price, is_preferred }) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-3">
+                    <span className="min-w-0"><Link href={`/admin/produtos/${p.id}`} className="break-words font-medium text-navy-950 hover:underline">{p.name}</Link><span className="block text-neutral-600">{String(p.sku)}{is_preferred && " · principal"}</span></span>
+                    <span className="shrink-0 font-medium tabular-nums text-neutral-900">{cost_price === null ? "Sem preço" : formatBRL(cost_price)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
           <Negotiations supplierId={id} name={name} canWrite={writes}
             items={negotiations.data!.map((n) => ({ id: n.id, subject: n.subject, status: n.status, terms: n.terms, value: n.estimated_value, next: n.next_action_at, at: n.created_at, who: person.get(n.created_by ?? "") ?? "Sistema" }))} />
@@ -108,7 +121,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
               {writes && <Link href={`/admin/fornecedores/${id}/editar`} className={buttonClass("outline", "sm")}>Editar</Link>}
             </div>
             <Facts items={[...facts, ["Cadastrado em", formatDate(s.created_at)]]} />
-            {writes && <div className="mt-5 border-t border-neutral-100 pt-4"><ActiveToggle key={String(s.active)} id={id} active={s.active!} /></div>}
+            {writes && <div className="mt-5 border-t border-neutral-100 pt-4"><ActiveToggle key={String(s.active)} id={id} active={s.active!} noun="fornecedor" note="Ele sai da lista de ativos. O histórico continua guardado." action={setSupplierActiveAction} /></div>}
           </Card>
         </div>
       </div>

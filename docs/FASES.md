@@ -83,8 +83,16 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
   entrega, preço e atendimento, e tarefas ligadas ao fornecedor. Inativar guarda o histórico.
 - COO, CEO e administrador alteram; CCO consulta. A autoria de negociações e avaliações é definida pelo banco.
 
-**Próximas partes:** 2. Produtos (custo, preço, margem, fotos e fornecedor); 3. Estoque (entradas, saídas,
-reservas e alertas); 4. Negociações (propostas com quantidades e descontos).
+**Parte 2, produtos (pronta):**
+
+- Cadastro com código automático, categoria e subcategoria, custo, preço, preço sugerido ao lojista, unidade,
+  quantidade mínima, aviso de estoque, código de barras e NCM. A margem aparece ao digitar.
+- Até 8 fotos por produto, reduzidas no aparelho antes do envio; capa e remoção.
+- Vários fornecedores por produto, com comparação de preço e um principal. Produtos aparecem na ficha do fornecedor.
+- Custo: informado ou vindo do fornecedor principal até a primeira compra; depois é a média das entradas e não se
+  edita. Quem não tem acesso a custos vê só o preço.
+
+**Próximas partes:** 3. Estoque (entradas, saídas, reservas e alertas); 4. Negociações (propostas com quantidades e descontos).
 
 ## ☐ Fase 4 — Vendas, pedidos e distribuição
 
