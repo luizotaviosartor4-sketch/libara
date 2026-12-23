@@ -7,6 +7,7 @@ import { PERIODS } from "@/lib/crm/dashboard";
 import type { OrdersSummary } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/format";
+import { MonthGoal } from "./month-goal";
 import { Performance } from "./performance";
 import { DashboardFilters, Sales } from "./sales";
 
@@ -107,6 +108,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <Stat icon={ListChecks} label="Minhas tarefas em aberto" value={tasks} href="/admin/equipe" />
       </div>
 
+      {seesSales && can(session, "reports.view") && <MonthGoal userId={session.userId} />}
       {(seesLeads || seesSales) && <DashboardFilters period={period} owner={id("responsavel")} segment={id("segmento")} />}
       {seesSales && <Sales period={period} owner={id("responsavel")} segment={id("segmento")} canSell={can(session, "crm.write")} />}
       {seesLeads && <Performance period={period} owner={id("responsavel")} segment={id("segmento")} canWrite={can(session, "crm.write")} />}

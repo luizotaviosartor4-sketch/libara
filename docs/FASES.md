@@ -143,7 +143,13 @@ Lembretes. Cada situação avisa uma vez (`reminder_log`); negociação parada r
 o responsável; sem responsável ativo, para quem coordena. Mais de 3 do mesmo tipo viram um aviso só.
 Nada é enviado para fora do sistema.
 
-**Parte 2 — Inteligência comercial.** Clientes comprando menos ou parados, produtos parados ou perto de acabar, metas.
+**Parte 2 — Inteligência comercial (construída).** Só com vendas confirmadas; pedido cancelado não conta.
+- Clientes (`intel_customers`): *comprando menos* = caiu 30% ou mais sobre o período anterior, ou passou de 1,5 vez o
+  próprio ritmo (exige 3 dias de compra em 12 meses); *pararam* = o prazo de Configurações → Lembretes; *maiores* = 12 meses.
+- Produtos (`intel_products`): *acabando* = estoque para até 15 dias (ou o prazo do fornecedor + 7), com sugestão de compra
+  para 30 dias mais a entrega; *parados* = com estoque e sem saída no período; *mais vendidos*, com a mudança.
+- Metas (`goals_overview`, `save_goals`): por mês, da empresa e de cada pessoa. Mês encerrado não muda. A venda que bate a
+  meta avisa no sino uma vez. Definir metas exige `crm.manage_goals`; ver exige `reports.view`.
 
 **Parte 3 — IA.** Assistente com Claude (Anthropic) limitado aos dados que a pessoa já pode ver, com a fonte dos números.
 Escreve mensagens, mas não envia. Requer `ANTHROPIC_API_KEY`.
