@@ -25,7 +25,7 @@ const sizes: Record<Size, string> = {
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150",
+    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150",
     "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
@@ -61,7 +61,7 @@ export function ButtonLink({
 }
 
 export const inputClass = cn(
-  "block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900",
+  "block w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900",
   "placeholder:text-neutral-400 transition-colors",
   "focus:border-accent-500 focus:outline-none focus:ring-4 focus:ring-accent-500/15",
   "aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/15",
@@ -114,7 +114,7 @@ export function Field({
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-[var(--radius-card)] border border-neutral-200 bg-white shadow-sm", className)}>
+    <div className={cn("rounded-[var(--radius-card)] border border-neutral-200/80 bg-white shadow-card", className)}>
       {children}
     </div>
   );
@@ -162,28 +162,4 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badg
   );
 }
 
-/**
- * Marca LIBARA: "libara" em minúsculas, peso forte, com o quadrado verde inclinado
- * no lugar do pingo do "i" (recriada a partir da logo oficial).
- * inverted = sobre fundo escuro (texto branco).
- */
-export function Logo({ className, inverted }: { className?: string; inverted?: boolean }) {
-  return (
-    <span
-      role="img"
-      aria-label="libara"
-      className={cn(
-        "relative inline-flex select-none items-end font-brand text-[1.65rem] font-bold leading-none tracking-[-0.045em]",
-        inverted ? "text-white" : "text-navy-950",
-        className,
-      )}
-    >
-      <span aria-hidden>l</span>
-      <span aria-hidden className="relative ml-[0.1em]">
-        ı
-        <span className="absolute -left-[0.06em] -top-[0.2em] h-[0.27em] w-[0.27em] -rotate-[14deg] rounded-[0.04em] bg-accent-500" />
-      </span>
-      <span aria-hidden>bara</span>
-    </span>
-  );
-}
+export { Logo, LogoMark } from "./logo";

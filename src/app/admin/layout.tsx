@@ -10,10 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await requireStaff();
   const supabase = await createClient();
-  const { count } = await supabase
-    .from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+  const [session, { count }] = await Promise.all([
+    requireStaff(),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+  ]);
 
   return (
     <AdminShell

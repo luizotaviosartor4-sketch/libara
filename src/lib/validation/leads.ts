@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ACTIVITY_TYPES, LEAD_RATINGS, localDateTimeToISO, parseMoney } from "@/lib/crm/leads";
 import { optionalId, optionalPhone, optionalText } from "./admin";
-import { UF } from "./schemas";
+import { UF } from "./uf";
 
 const blankToNull = <T extends string>(v: T | "") => v || null;
 

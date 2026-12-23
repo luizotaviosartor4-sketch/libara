@@ -30,13 +30,46 @@
   --color-accent-600: #34c26e;
   --color-accent-700: #1b8a4a;
 
-  --radius-card: 0.875rem;
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(10 10 10 / 0.04), 0 12px 28px -18px rgb(10 10 10 / 0.18);
 
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
+  /* Avança rápido e desacelera: nunca chega ao fim antes de a tela carregar. */
+  --animate-progress: progress 10s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  @keyframes progress {
+    from { transform: scaleX(0.05); }
+    to { transform: scaleX(0.95); }
+  }
+  /* Carregamento da marca: o quadrado verde salta, gira e volta ao lugar. */
+  --animate-logo-dot: logo-dot 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  @keyframes logo-dot {
+    0%, 20%, 100% { transform: translateY(0) rotate(0); }
+    55% { transform: translateY(-85%) rotate(90deg); }
+    85% { transform: translateY(4%) rotate(90deg); }
+  }
+  --animate-sweep: sweep 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  @keyframes sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(200%); }
+  }
+  /* Só aparece quando a espera passa de 0,5 s: em tela rápida, não pisca. */
+  --animate-late-in: late-in 0.25s ease-out 0.5s both;
+  @keyframes late-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* Fundo escuro da marca, com um brilho verde discreto. */
+@utility brand-surface {
+  background:
+    radial-gradient(70% 55% at 85% 0%, rgb(103 224 145 / 0.16), transparent 65%),
+    radial-gradient(50% 45% at 0% 100%, rgb(103 224 145 / 0.06), transparent 70%),
+    var(--color-navy-950);
 }
 
 @layer base {
@@ -59,6 +92,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

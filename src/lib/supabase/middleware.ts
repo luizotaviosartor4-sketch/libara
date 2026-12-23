@@ -30,10 +30,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Não colocar lógica entre createServerClient e getUser(): getUser valida o token no servidor do Supabase.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Não colocar lógica entre createServerClient e getClaims(): é aqui que a sessão vencida é renovada.
+  // getClaims confere a assinatura do token com a chave pública do projeto, sem ir ao servidor a cada tela.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
 
   const path = request.nextUrl.pathname;
 

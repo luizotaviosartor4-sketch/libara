@@ -109,7 +109,7 @@ libara/
 
 | Requisito | Implementação |
 |---|---|
-| Autenticação segura | Supabase Auth; `getUser()` valida o token no servidor a cada requisição |
+| Autenticação segura | Supabase Auth; `getClaims()` confere a assinatura do token a cada requisição; perfil e permissões vêm do banco |
 | Senhas com hash | bcrypt no Supabase Auth; política mínima de 8 caracteres com letras e números |
 | Permissões e proteção de rotas | middleware + `requireStaff/requireCustomer` + RLS |
 | Validação de dados | Zod nos formulários; CHECKs, enums e funções no banco (CPF/CNPJ, CEP, UF, valores ≥ 0) |
@@ -133,3 +133,15 @@ libara/
   em vigor desde julho de 2026.
 - **Integrações desacopladas:** cada serviço externo tem um adaptador com interface comum. Sem
   credenciais, a funcionalidade aparece como "não configurada", sem simulação.
+
+## Desempenho
+
+- `vercel.json` executa o site em São Paulo (`gru1`), a mesma região do banco. Se o banco mudar de região, mude aqui também.
+- A sessão é conferida pela assinatura do token (`getClaims`), sem consultar o serviço de login a cada tela.
+  Perfil, acesso desativado e permissões continuam vindo do banco em toda requisição.
+- Consultas independentes rodam juntas (`Promise.all`).
+- O painel usa `NavigationProgress` em vez de `loading.tsx`: a tela provisória do React segura a página por ~300 ms.
+- Formulários não devem importar `lib/validation/schemas` só por constantes: isso leva o Zod para o celular.
+- Não envolver o layout do painel em `<Suspense>`: o Next prende a navegação de quem toca no menu logo que a tela abre.
+  A abertura da marca (`BrandLoading`) aparece durante o login; nas demais esperas, `NavigationProgress` cuida do aviso.
+- A logo oficial está em vetor em `components/ui/logo.tsx`; ícones do app usam o mesmo desenho.

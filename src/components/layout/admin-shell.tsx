@@ -8,6 +8,7 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/ui";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { AdminNav, isActive } from "./admin-nav";
+import { NavigationProgress } from "./navigation-progress";
 
 type Props = {
   items: VisibleNavItem[];
@@ -22,12 +23,13 @@ export function AdminShell({ items, user, unread, children }: Props) {
   const current = items.find((i) => isActive(i.href, pathname))?.label
     ?? (pathname.startsWith("/admin/notificacoes") ? "Notificações" : "LIBARA OS");
 
-  // Fecha o menu do celular ao trocar de tela.
+  // Fecha o menu do celular ao voltar pelo navegador; no toque em um link, fecha na hora.
   useEffect(() => { drawer.current?.close(); }, [pathname]);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
-      <aside className="hidden bg-navy-950 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+      <NavigationProgress />
+      <aside className="brand-surface hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <Sidebar items={items} user={user} />
       </aside>
 
@@ -35,24 +37,26 @@ export function AdminShell({ items, user, unread, children }: Props) {
       <dialog
         ref={drawer}
         aria-label="Menu"
-        onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
-        className="m-0 h-dvh max-h-none w-[min(18rem,85vw)] max-w-none bg-navy-950 p-0 backdrop:bg-black/50 lg:hidden"
+        onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest("a")) e.currentTarget.close(); }}
+        className="m-0 h-dvh max-h-none w-[min(18rem,85vw)] max-w-none bg-navy-950 p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
       >
-        <div className="flex h-full flex-col">
+        <div className="brand-surface flex h-full flex-col">
           <Sidebar items={items} user={user} onClose={() => drawer.current?.close()} />
         </div>
       </dialog>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-neutral-200 bg-white/90 px-3 backdrop-blur sm:px-8">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-1 bg-navy-950 px-2 text-white sm:px-6 lg:h-16 lg:border-b lg:border-neutral-200/80 lg:bg-white/85 lg:px-8 lg:text-neutral-700 lg:backdrop-blur">
           <button type="button" onClick={() => drawer.current?.showModal()} aria-label="Abrir menu"
-            className="grid h-10 w-10 place-items-center rounded-lg text-neutral-700 hover:bg-neutral-100 lg:hidden">
+            className="grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10 lg:hidden">
             <Menu aria-hidden className="h-5 w-5" />
           </button>
-          <p className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-700">{current}</p>
+          <Link href="/admin" aria-label="LIBARA OS — início" className="lg:hidden"><Logo size="sm" inverted className="block" /></Link>
+          <p className="hidden min-w-0 truncate text-sm font-medium lg:block">{current}</p>
+          <span className="flex-1" />
           <Link href="/admin/notificacoes"
             aria-label={unread ? `Notificações: ${unread} não ${unread === 1 ? "lida" : "lidas"}` : "Notificações"}
-            className="relative grid h-10 w-10 place-items-center rounded-lg text-neutral-700 hover:bg-neutral-100">
+            className="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10 lg:hover:bg-neutral-100">
             <Bell aria-hidden className="h-5 w-5" />
             {unread > 0 && (
               <span aria-hidden className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold text-navy-950">
@@ -72,7 +76,7 @@ function Sidebar({ items, user, onClose }: Pick<Props, "items" | "user"> & { onC
     <>
       <div className="flex h-16 shrink-0 items-center justify-between pl-6 pr-3">
         <Link href="/admin" aria-label="LIBARA OS — início" className="flex items-end gap-2">
-          <Logo inverted />
+          <Logo inverted className="block" />
           <span aria-hidden className="mb-px rounded border border-navy-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-navy-100">OS</span>
         </Link>
         {onClose && (

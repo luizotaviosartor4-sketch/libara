@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 import { formatCEP, formatPhone } from "@/lib/utils/format";
 import { formatCNPJ, formatCPF, isValidCNPJ, isValidCPF } from "@/lib/validation/documents";
-import { UF } from "@/lib/validation/schemas";
+import { UF } from "@/lib/validation/uf";
 import { signUpAction, type FormState } from "../actions";
 
 type Values = Record<string, unknown> & { address?: Record<string, string> };
