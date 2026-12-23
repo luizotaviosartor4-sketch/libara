@@ -1,7 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { Logo } from "@/components/ui";
+import { FloatingSquares, Logo } from "@/components/ui";
 
 /**
  * Abertura da LIBARA, enquanto o painel é preparado depois do login.
@@ -11,8 +11,9 @@ import { Logo } from "@/components/ui";
 export function BrandLoading() {
   return createPortal(
     <div role="status" className="brand-surface animate-late-in fixed inset-0 z-50 grid place-items-center [animation-delay:200ms]">
-      <div className="flex flex-col items-center gap-10">
-        <Logo size="lg" inverted animated />
+      <FloatingSquares />
+      <div className="relative flex flex-col items-center gap-10">
+        <Logo size="lg" inverted motion="loop" />
         <span aria-hidden className="block h-0.5 w-32 overflow-hidden rounded-full bg-white/10">
           <span className="animate-sweep block h-full w-1/2 rounded-full bg-accent-500" />
         </span>

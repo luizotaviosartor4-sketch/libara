@@ -44,12 +44,77 @@
     from { transform: scaleX(0.05); }
     to { transform: scaleX(0.95); }
   }
-  /* Carregamento da marca: o quadrado verde salta, gira e volta ao lugar. */
-  --animate-logo-dot: logo-dot 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-  @keyframes logo-dot {
-    0%, 20%, 100% { transform: translateY(0) rotate(0); }
-    55% { transform: translateY(-85%) rotate(90deg); }
-    85% { transform: translateY(4%) rotate(90deg); }
+  /* Mola: passa um pouco do ponto e volta. */
+  --ease-spring: linear(0, 0.29 6%, 0.86 16%, 1.09 23%, 1.13 28%, 1.05 38%, 0.98 48%, 0.99 60%, 1);
+
+  /* Marca: letras sobem, o quadrado cai no lugar e (no carregamento) segue saltando. */
+  --animate-letter: letter 0.6s var(--ease-spring) backwards;
+  @keyframes letter {
+    from { opacity: 0; transform: translateY(45%); }
+  }
+  --animate-dot-drop: dot-drop 0.75s var(--ease-spring) 0.35s backwards;
+  @keyframes dot-drop {
+    from { opacity: 0; transform: translateY(-320%) rotate(-180deg); }
+  }
+  --animate-dot-jump: dot-jump 1.3s 1.2s infinite;
+  @keyframes dot-jump {
+    0%, 100% { transform: none; animation-timing-function: ease-in; }
+    12% { transform: scale(1.18, 0.78); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    45% { transform: translateY(-130%) rotate(180deg) scale(0.94, 1.08); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+    74% { transform: rotate(360deg) scale(1.2, 0.76); animation-timing-function: ease-out; }
+    86% { transform: rotate(360deg) scale(0.95, 1.06); }
+    99.9% { transform: rotate(360deg); }
+  }
+
+  /* Entradas: blocos da tela, itens do menu, avisos, ícones e números. */
+  --animate-enter: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+  --animate-slide-in: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-18px); }
+  }
+  --animate-sheet: sheet 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  @keyframes sheet {
+    from { transform: translateY(60px); }
+  }
+  --animate-pop: pop 0.45s var(--ease-spring) backwards;
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.85); }
+  }
+  --animate-roll: roll 0.6s var(--ease-spring) backwards;
+  @keyframes roll {
+    from { transform: translateY(105%); }
+  }
+
+  /* Movimento contínuo, só com transform e opacidade (não pesa no celular). */
+  --animate-float-up: float-up 11s linear infinite;
+  @keyframes float-up {
+    0% { opacity: 0; transform: translateY(12%); }
+    15%, 70% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-100%); }
+  }
+  --animate-spin-slow: spin 9s linear infinite;
+  --animate-bell: bell 2.6s ease-in-out 0.8s 3;
+  @keyframes bell {
+    0%, 30%, 100% { transform: rotate(0); }
+    5%, 15% { transform: rotate(14deg); }
+    10%, 20% { transform: rotate(-12deg); }
+    25% { transform: rotate(5deg); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes shine {
+    from { transform: translateX(-120%) skewX(-20deg); }
+    to { transform: translateX(320%) skewX(-20deg); }
+  }
+  @keyframes drawer {
+    from { transform: translateX(-100%); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
   }
   --animate-sweep: sweep 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   @keyframes sweep {
@@ -70,6 +135,50 @@
     radial-gradient(70% 55% at 85% 0%, rgb(103 224 145 / 0.16), transparent 65%),
     radial-gradient(50% 45% at 0% 100%, rgb(103 224 145 / 0.06), transparent 70%),
     var(--color-navy-950);
+}
+
+/* Brilho que atravessa o botão principal ao passar o mouse ou tocar. */
+@utility btn-shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 35%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  &:hover::after, &:active::after { animation: shine 0.7s ease-out; }
+}
+
+/*
+ * Telas do painel: os blocos entram em sequência. Só anima o que acabou de aparecer (trocar um
+ * filtro não repete). "backwards" não deixa transform preso, o que quebraria elementos "fixed".
+ */
+@utility stagger-page {
+  & > * > * { animation: var(--animate-enter); }
+  & > * > :nth-child(2) { animation-delay: 60ms; }
+  & > * > :nth-child(3) { animation-delay: 120ms; }
+  & > * > :nth-child(4) { animation-delay: 180ms; }
+  & > * > :nth-child(n + 5) { animation-delay: 240ms; }
+}
+/* Listas e grades de cartões. */
+@utility stagger-list {
+  & > * { animation: var(--animate-enter); }
+  & > :nth-child(1) { animation-delay: 100ms; }
+  & > :nth-child(2) { animation-delay: 150ms; }
+  & > :nth-child(3) { animation-delay: 200ms; }
+  & > :nth-child(4) { animation-delay: 250ms; }
+  & > :nth-child(5) { animation-delay: 300ms; }
+  & > :nth-child(n + 6) { animation-delay: 350ms; }
+}
+/* Menu do celular: desliza da esquerda. */
+@utility drawer {
+  &[open] { animation: drawer 0.35s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  &[open]::backdrop { animation: fade 0.3s ease-out; }
 }
 
 @layer base {
@@ -93,6 +202,7 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

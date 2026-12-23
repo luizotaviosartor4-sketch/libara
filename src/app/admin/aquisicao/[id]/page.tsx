@@ -91,7 +91,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           {writes && <ActivityForm leadId={id} open={lead.status === "open"} />}
           <Card className="p-5">
             <h2 className="font-semibold text-navy-950">Histórico</h2>
-            <ol className="mt-3 divide-y divide-neutral-100">
+            <ol className="stagger-list mt-3 divide-y divide-neutral-100">
               {events.map((e) => (
                 <li key={e.key} className="py-3 text-sm">
                   <p className="font-medium text-neutral-900">{e.title}</p>

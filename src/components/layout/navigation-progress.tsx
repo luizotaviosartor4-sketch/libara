@@ -44,7 +44,7 @@ export function NavigationProgress() {
           </div>
           <div aria-hidden className="animate-late-in pointer-events-none fixed inset-0 z-40 grid place-items-center bg-neutral-50/60 lg:left-[272px]">
             <span className="brand-surface grid h-20 w-20 place-items-center rounded-3xl shadow-xl">
-              <LogoMark animated className="h-9" />
+              <LogoMark className="h-9" />
             </span>
           </div>
         </>

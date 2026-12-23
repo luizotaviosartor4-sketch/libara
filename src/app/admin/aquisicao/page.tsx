@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, ButtonLink, Card, Field, Input, Select } from "@/components/ui";
+import { Button, ButtonLink, Card, Field, Input, RollingNumber, Select } from "@/components/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { can, requireStaff } from "@/lib/auth/session";
 import { CONTACT_FILTERS, endOfToday, LEAD_RATINGS, searchTerm, type ContactFilter } from "@/lib/crm/leads";
@@ -69,7 +69,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         {writes && <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>}
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="stagger-list grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="Leads em aberto" value={total.count!} href="/admin/aquisicao" />
         <Stat label="Contatos atrasados" value={overdue.count!} href="/admin/aquisicao?contato=overdue" alert />
         <Stat label="Ainda para hoje" value={due.count!} href="/admin/aquisicao?contato=today" />
@@ -105,7 +105,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         </Card>
       ) : (
         <Card>
-          <ul className="divide-y divide-neutral-100">
+          <ul className="stagger-list divide-y divide-neutral-100">
             {leads.map((l) => (
               <li key={l.id}>
                 <Link href={`/admin/aquisicao/${l.id}`} className="grid gap-x-6 gap-y-2 px-4 py-4 text-sm hover:bg-neutral-50 sm:px-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
@@ -158,9 +158,9 @@ function Filter({ name, label, value, empty, options }: { name: string; label: s
 function Stat({ label, value, href, alert }: { label: string; value: number; href: string; alert?: boolean }) {
   return (
     <Link href={href} className="block h-full rounded-[var(--radius-card)]">
-      <Card className="h-full p-4 transition-colors hover:border-neutral-300 sm:p-5">
+      <Card className="h-full p-4 transition duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[0.97] sm:p-5">
         <p className="text-sm text-neutral-600">{label}</p>
-        <p className={`mt-2 text-3xl font-semibold tabular-nums ${alert && value > 0 ? "text-red-700" : "text-navy-950"}`}>{value.toLocaleString("pt-BR")}</p>
+        <p className={`mt-2 text-3xl font-semibold tabular-nums ${alert && value > 0 ? "text-red-700" : "text-navy-950"}`}><RollingNumber value={value} /></p>
       </Card>
     </Link>
   );

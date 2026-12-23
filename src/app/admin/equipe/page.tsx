@@ -30,7 +30,7 @@ export default async function TeamPage() {
         {manages && <ButtonLink href="/admin/equipe/novo">Novo acesso</ButtonLink>}
       </PageHeader>
       <Card>
-        <ul className="divide-y divide-neutral-100">
+        <ul className="stagger-list divide-y divide-neutral-100">
           {members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
               <div className="min-w-0 flex-1 basis-64 text-sm">
