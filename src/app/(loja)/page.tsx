@@ -28,7 +28,7 @@ export default async function HomePage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <ButtonLink href="/cadastro" size="lg">Cadastrar minha empresa</ButtonLink>
-            <ButtonLink href="/entrar" size="lg" variant="outline" className="border-navy-600 bg-transparent text-white hover:bg-navy-900 hover:border-navy-500">
+            <ButtonLink href="/entrar" size="lg" variant="outlineInverted">
               Já sou cliente
             </ButtonLink>
           </div>
