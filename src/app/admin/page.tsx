@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Handshake, ListChecks, PackageX, Target, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Handshake, ListChecks, PackageX, Target, Truck, Users, type LucideIcon } from "lucide-react";
 import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { PERIODS } from "@/lib/crm/dashboard";
+import type { OrdersSummary } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/format";
 import { Performance } from "./performance";
+import { DashboardFilters, Sales } from "./sales";
 
 // "absolute": o template do layout só vale para os segmentos filhos.
 export const metadata: Metadata = { title: { absolute: "Dashboard · LIBARA OS" } };
@@ -31,9 +33,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const exact = { count: "exact", head: true } as const;
   const seesCustomers = can(session, "customers.read");
   const seesLeads = can(session, "crm.read");
+  const seesSales = can(session, "orders.read") && seesCustomers;
   const manages = can(session, "settings.write");
 
-  const [leads, overdue, approved, pending, team, segments, categories, tasks, company, stock, proposals] = await Promise.all([
+  const [leads, overdue, approved, pending, team, segments, categories, tasks, company, stock, proposals, orders] = await Promise.all([
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open")) : null,
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open").lt("next_contact_at", new Date().toISOString())) : null,
     seesCustomers ? countOf(supabase.from("customers").select("id", exact).eq("status", "approved")) : null,
@@ -45,9 +48,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     manages ? supabase.from("settings").select("value").eq("key", "company").maybeSingle() : null,
     can(session, "inventory.read") ? supabase.rpc("stock_summary") : null,
     seesLeads ? supabase.rpc("proposals_summary") : null,
+    can(session, "orders.read") ? supabase.rpc("orders_summary") : null,
   ]);
   if (proposals?.error) throw new Error(proposals.error.message);
   const offers = proposals?.data as { total: number; open: number; pending: number } | undefined;
+  if (orders?.error) throw new Error(orders.error.message);
+  const deals = orders?.data as unknown as OrdersSummary | undefined;
+  const moving = deals ? (deals.stages.confirmed ?? 0) + (deals.stages.picking ?? 0) + (deals.stages.ready ?? 0) + (deals.stages.shipped ?? 0) + (deals.stages.issue ?? 0) : 0;
   if (stock?.error) throw new Error(stock.error.message);
   const goods = stock?.data as { products: number; low: number; out: number } | undefined;
   const restock = goods?.products ? goods.low + goods.out : null;
@@ -94,11 +101,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {approved !== null && <Stat icon={Building2} label="Clientes ativos" value={approved} href="/admin/clientes?status=approved" />}
         {pending !== null && <Stat icon={ClipboardCheck} label="Cadastros para aprovar" value={pending} href="/admin/clientes?status=pending" highlight={pending > 0} />}
         {offers && offers.total > 0 && <Stat icon={Handshake} label="Propostas aguardando resposta" value={offers.open} href="/admin/negociacoes?situacao=sent" />}
+        {deals && deals.total > 0 && <Stat icon={Truck} label="Pedidos em andamento" value={moving} href="/admin/distribuicao" highlight={Boolean(deals.stages.issue)} />}
         {restock !== null && <Stat icon={PackageX} label="Produtos para repor" value={restock} href="/admin/estoque" highlight={restock > 0} />}
         <Stat icon={Users} label="Pessoas na equipe" value={team} href="/admin/equipe/pessoas" />
         <Stat icon={ListChecks} label="Minhas tarefas em aberto" value={tasks} href="/admin/equipe" />
       </div>
 
+      {(seesLeads || seesSales) && <DashboardFilters period={period} owner={id("responsavel")} segment={id("segmento")} />}
+      {seesSales && <Sales period={period} owner={id("responsavel")} segment={id("segmento")} canSell={can(session, "crm.write")} />}
       {seesLeads && <Performance period={period} owner={id("responsavel")} segment={id("segmento")} canWrite={can(session, "crm.write")} />}
 
       {pendingSteps > 0 && (

@@ -126,30 +126,35 @@ export type Database = {
           {
             foreignKeyName: "cart_items_cart_id_fkey"
             columns: ["cart_id"]
+            isOneToOne: false
             referencedRelation: "carts"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cart_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cart_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cart_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cart_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -176,6 +181,7 @@ export type Database = {
           {
             foreignKeyName: "carts_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: true
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
@@ -229,36 +235,42 @@ export type Database = {
           {
             foreignKeyName: "cash_transactions_bank_account_id_fkey"
             columns: ["bank_account_id"]
+            isOneToOne: false
             referencedRelation: "bank_accounts"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cash_transactions_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "finance_categories"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cash_transactions_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cash_transactions_payable_id_fkey"
             columns: ["payable_id"]
+            isOneToOne: false
             referencedRelation: "payables"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cash_transactions_payment_id_fkey"
             columns: ["payment_id"]
+            isOneToOne: false
             referencedRelation: "payments"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "cash_transactions_receivable_id_fkey"
             columns: ["receivable_id"]
+            isOneToOne: false
             referencedRelation: "receivables"
             referencedColumns: ["id"]
           },
@@ -309,12 +321,14 @@ export type Database = {
           {
             foreignKeyName: "categories_parent_id_fkey"
             columns: ["parent_id"]
+            isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "categories_segment_id_fkey"
             columns: ["segment_id"]
+            isOneToOne: false
             referencedRelation: "segments"
             referencedColumns: ["id"]
           },
@@ -362,36 +376,42 @@ export type Database = {
           {
             foreignKeyName: "crm_activities_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "crm_activities_lead_id_fkey"
             columns: ["lead_id"]
+            isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "crm_activities_lead_id_fkey"
             columns: ["lead_id"]
+            isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "crm_activities_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "opportunities"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "crm_activities_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["opportunity_id"]
           },
           {
             foreignKeyName: "crm_activities_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -454,6 +474,7 @@ export type Database = {
           {
             foreignKeyName: "customer_addresses_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
@@ -486,12 +507,14 @@ export type Database = {
           {
             foreignKeyName: "customer_notes_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "customer_notes_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
@@ -567,12 +590,14 @@ export type Database = {
           {
             foreignKeyName: "customer_users_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "customer_users_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -665,30 +690,35 @@ export type Database = {
           {
             foreignKeyName: "customers_approved_by_fkey"
             columns: ["approved_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "customers_assigned_seller_id_fkey"
             columns: ["assigned_seller_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "customers_price_list_fk"
             columns: ["price_list_id"]
+            isOneToOne: false
             referencedRelation: "price_lists"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "customers_segment_id_fkey"
             columns: ["segment_id"]
+            isOneToOne: false
             referencedRelation: "segments"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "customers_tier_id_fkey"
             columns: ["tier_id"]
+            isOneToOne: false
             referencedRelation: "customer_tiers"
             referencedColumns: ["id"]
           },
@@ -760,48 +790,56 @@ export type Database = {
           {
             foreignKeyName: "discount_rules_brand_id_fkey"
             columns: ["brand_id"]
+            isOneToOne: false
             referencedRelation: "brands"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "discount_rules_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "discount_rules_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "discount_rules_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "discount_rules_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "discount_rules_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "discount_rules_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "discount_rules_tier_id_fkey"
             columns: ["tier_id"]
+            isOneToOne: false
             referencedRelation: "customer_tiers"
             referencedColumns: ["id"]
           },
@@ -828,30 +866,35 @@ export type Database = {
           {
             foreignKeyName: "favorites_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "favorites_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "favorites_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "favorites_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "favorites_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -912,36 +955,42 @@ export type Database = {
           {
             foreignKeyName: "inventory_count_items_counted_by_fkey"
             columns: ["counted_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inventory_count_items_inventory_id_fkey"
             columns: ["inventory_id"]
+            isOneToOne: false
             referencedRelation: "inventory_counts"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inventory_count_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inventory_count_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inventory_count_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inventory_count_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -980,12 +1029,14 @@ export type Database = {
           {
             foreignKeyName: "inventory_counts_closed_by_fkey"
             columns: ["closed_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inventory_counts_started_by_fkey"
             columns: ["started_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1075,18 +1126,21 @@ export type Database = {
           {
             foreignKeyName: "leads_converted_customer_id_fkey"
             columns: ["converted_customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "leads_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "leads_segment_id_fkey"
             columns: ["segment_id"]
+            isOneToOne: false
             referencedRelation: "segments"
             referencedColumns: ["id"]
           },
@@ -1137,6 +1191,7 @@ export type Database = {
           {
             foreignKeyName: "notification_deliveries_notification_id_fkey"
             columns: ["notification_id"]
+            isOneToOne: false
             referencedRelation: "notifications"
             referencedColumns: ["id"]
           },
@@ -1181,6 +1236,7 @@ export type Database = {
           {
             foreignKeyName: "notifications_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1243,36 +1299,49 @@ export type Database = {
           {
             foreignKeyName: "opportunities_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunities_lead_id_fkey"
             columns: ["lead_id"]
+            isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunities_lead_id_fkey"
             columns: ["lead_id"]
+            isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunities_order_id_fkey"
             columns: ["order_id"]
+            isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunities_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunities_stage_id_fkey"
             columns: ["stage_id"]
+            isOneToOne: false
             referencedRelation: "pipeline_stages"
             referencedColumns: ["id"]
           },
@@ -1308,30 +1377,35 @@ export type Database = {
           {
             foreignKeyName: "opportunity_stage_history_changed_by_fkey"
             columns: ["changed_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunity_stage_history_from_stage_id_fkey"
             columns: ["from_stage_id"]
+            isOneToOne: false
             referencedRelation: "pipeline_stages"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunity_stage_history_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "opportunities"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "opportunity_stage_history_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["opportunity_id"]
           },
           {
             foreignKeyName: "opportunity_stage_history_to_stage_id_fkey"
             columns: ["to_stage_id"]
+            isOneToOne: false
             referencedRelation: "pipeline_stages"
             referencedColumns: ["id"]
           },
@@ -1355,6 +1429,7 @@ export type Database = {
           {
             foreignKeyName: "order_item_costs_order_item_id_fkey"
             columns: ["order_item_id"]
+            isOneToOne: true
             referencedRelation: "order_items"
             referencedColumns: ["id"]
           },
@@ -1405,30 +1480,42 @@ export type Database = {
           {
             foreignKeyName: "order_items_order_id_fkey"
             columns: ["order_id"]
+            isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -1439,6 +1526,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          kind: string
           note: string
           order_id: string
         }
@@ -1447,6 +1535,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          kind?: string
           note: string
           order_id: string
         }
@@ -1454,6 +1543,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          kind?: string
           note?: string
           order_id?: string
         }
@@ -1461,13 +1551,22 @@ export type Database = {
           {
             foreignKeyName: "order_notes_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "order_notes_order_id_fkey"
             columns: ["order_id"]
+            isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_notes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -1505,7 +1604,15 @@ export type Database = {
           {
             foreignKeyName: "order_status_history_order_id_fkey"
             columns: ["order_id"]
+            isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -1531,16 +1638,27 @@ export type Database = {
           cancel_reason: string | null
           cancelled_at: string | null
           carrier: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          contact_name: string | null
           created_at: string
           customer_id: string
+          customer_name: string
           customer_notes: string | null
+          customer_phone: string | null
           delivered_at: string | null
+          delivery_terms: string | null
           discount_total: number
           id: string
+          issue_at: string | null
           number: string
+          opportunity_id: string | null
           paid_at: string | null
-          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_terms: string | null
+          pickup: boolean
           placed_by: string | null
+          proposal_id: string | null
           seller_id: string | null
           shipped_at: string | null
           shipping_address: NonNullable<Json>
@@ -1557,19 +1675,30 @@ export type Database = {
           cancel_reason?: string | null
           cancelled_at?: string | null
           carrier?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          contact_name?: string | null
           created_at?: string
           customer_id: string
+          customer_name?: string
           customer_notes?: string | null
+          customer_phone?: string | null
           delivered_at?: string | null
+          delivery_terms?: string | null
           discount_total?: number
           id?: string
+          issue_at?: string | null
           number?: string
+          opportunity_id?: string | null
           paid_at?: string | null
-          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          payment_terms?: string | null
+          pickup?: boolean
           placed_by?: string | null
+          proposal_id?: string | null
           seller_id?: string | null
           shipped_at?: string | null
-          shipping_address: NonNullable<Json>
+          shipping_address?: NonNullable<Json>
           shipping_method?: string | null
           shipping_total?: number
           status?: Database["public"]["Enums"]["order_status"]
@@ -1582,16 +1711,27 @@ export type Database = {
           cancel_reason?: string | null
           cancelled_at?: string | null
           carrier?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          contact_name?: string | null
           created_at?: string
           customer_id?: string
+          customer_name?: string
           customer_notes?: string | null
+          customer_phone?: string | null
           delivered_at?: string | null
+          delivery_terms?: string | null
           discount_total?: number
           id?: string
+          issue_at?: string | null
           number?: string
+          opportunity_id?: string | null
           paid_at?: string | null
-          payment_method?: Database["public"]["Enums"]["payment_method"]
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          payment_terms?: string | null
+          pickup?: boolean
           placed_by?: string | null
+          proposal_id?: string | null
           seller_id?: string | null
           shipped_at?: string | null
           shipping_address?: NonNullable<Json>
@@ -1605,20 +1745,58 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "orders_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "orders_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "orders_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "v_leads"
+            referencedColumns: ["opportunity_id"]
+          },
+          {
             foreignKeyName: "orders_placed_by_fkey"
             columns: ["placed_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "v_proposals"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "orders_seller_id_fkey"
             columns: ["seller_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1684,30 +1862,35 @@ export type Database = {
           {
             foreignKeyName: "payables_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "finance_categories"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "payables_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "payables_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
+            isOneToOne: false
             referencedRelation: "purchase_orders"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "payables_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "payables_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -1807,7 +1990,15 @@ export type Database = {
           {
             foreignKeyName: "payments_order_id_fkey"
             columns: ["order_id"]
+            isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -1880,30 +2071,35 @@ export type Database = {
           {
             foreignKeyName: "price_list_items_price_list_id_fkey"
             columns: ["price_list_id"]
+            isOneToOne: false
             referencedRelation: "price_lists"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "price_list_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "price_list_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "price_list_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "price_list_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -1967,24 +2163,28 @@ export type Database = {
           {
             foreignKeyName: "product_costs_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: true
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "product_costs_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: true
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "product_costs_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: true
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "product_costs_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: true
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -2020,24 +2220,28 @@ export type Database = {
           {
             foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -2145,12 +2349,14 @@ export type Database = {
           {
             foreignKeyName: "products_brand_id_fkey"
             columns: ["brand_id"]
+            isOneToOne: false
             referencedRelation: "brands"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "products_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
@@ -2232,36 +2438,42 @@ export type Database = {
           {
             foreignKeyName: "proposal_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposal_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposal_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposal_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposal_items_proposal_id_fkey"
             columns: ["proposal_id"]
+            isOneToOne: false
             referencedRelation: "proposals"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposal_items_proposal_id_fkey"
             columns: ["proposal_id"]
+            isOneToOne: false
             referencedRelation: "v_proposals"
             referencedColumns: ["id"]
           },
@@ -2348,54 +2560,63 @@ export type Database = {
           {
             foreignKeyName: "proposals_approval_by_fkey"
             columns: ["approval_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_lead_id_fkey"
             columns: ["lead_id"]
+            isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_lead_id_fkey"
             columns: ["lead_id"]
+            isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "opportunities"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["opportunity_id"]
           },
           {
             foreignKeyName: "proposals_replaces_id_fkey"
             columns: ["replaces_id"]
+            isOneToOne: false
             referencedRelation: "proposals"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_replaces_id_fkey"
             columns: ["replaces_id"]
+            isOneToOne: false
             referencedRelation: "v_proposals"
             referencedColumns: ["id"]
           },
@@ -2431,30 +2652,35 @@ export type Database = {
           {
             foreignKeyName: "purchase_order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchase_order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchase_order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchase_order_items_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchase_order_items_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
+            isOneToOne: false
             referencedRelation: "purchase_orders"
             referencedColumns: ["id"]
           },
@@ -2505,18 +2731,21 @@ export type Database = {
           {
             foreignKeyName: "purchase_orders_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchase_orders_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchase_orders_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -2555,30 +2784,35 @@ export type Database = {
           {
             foreignKeyName: "quantity_breaks_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "quantity_breaks_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "quantity_breaks_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "quantity_breaks_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "quantity_breaks_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -2644,25 +2878,36 @@ export type Database = {
           {
             foreignKeyName: "receivables_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "finance_categories"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "receivables_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "receivables_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "receivables_order_id_fkey"
             columns: ["order_id"]
+            isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receivables_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -2685,6 +2930,7 @@ export type Database = {
           {
             foreignKeyName: "role_permissions_permission_code_fkey"
             columns: ["permission_code"]
+            isOneToOne: false
             referencedRelation: "permissions"
             referencedColumns: ["code"]
           },
@@ -2726,12 +2972,14 @@ export type Database = {
           {
             foreignKeyName: "sales_goals_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "sales_goals_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2795,6 +3043,7 @@ export type Database = {
           {
             foreignKeyName: "settings_updated_by_fkey"
             columns: ["updated_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2863,48 +3112,56 @@ export type Database = {
           {
             foreignKeyName: "stock_movements_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_movements_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_movements_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_movements_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_movements_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_movements_reversal_of_fkey"
             columns: ["reversal_of"]
+            isOneToOne: true
             referencedRelation: "stock_movements"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_movements_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_movements_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -2919,6 +3176,7 @@ export type Database = {
           customer_id: string | null
           id: string
           note: string | null
+          order_id: string | null
           product_id: string
           quantity: number
           status: string
@@ -2933,6 +3191,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           note?: string | null
+          order_id?: string | null
           product_id: string
           quantity: number
           status?: string
@@ -2946,6 +3205,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           note?: string | null
+          order_id?: string | null
           product_id?: string
           quantity?: number
           status?: string
@@ -2955,42 +3215,63 @@ export type Database = {
           {
             foreignKeyName: "stock_reservations_closed_by_fkey"
             columns: ["closed_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_reservations_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_reservations_customer_id_fkey"
             columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_reservations_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_reservations_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_reservations_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "stock_reservations_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
@@ -3035,18 +3316,21 @@ export type Database = {
           {
             foreignKeyName: "supplier_evaluations_evaluated_by_fkey"
             columns: ["evaluated_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_evaluations_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_evaluations_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -3094,18 +3378,21 @@ export type Database = {
           {
             foreignKeyName: "supplier_negotiations_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_negotiations_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_negotiations_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -3147,36 +3434,42 @@ export type Database = {
           {
             foreignKeyName: "supplier_products_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_products_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_catalog"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_products_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_products"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_products_product_id_fkey"
             columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_products_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_products_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -3200,18 +3493,21 @@ export type Database = {
           {
             foreignKeyName: "supplier_segments_segment_id_fkey"
             columns: ["segment_id"]
+            isOneToOne: false
             referencedRelation: "segments"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_segments_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_segments_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -3338,12 +3634,14 @@ export type Database = {
           {
             foreignKeyName: "tasks_assignee_id_fkey"
             columns: ["assignee_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "tasks_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -3376,18 +3674,21 @@ export type Database = {
           {
             foreignKeyName: "user_permissions_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "user_permissions_permission_code_fkey"
             columns: ["permission_code"]
+            isOneToOne: false
             referencedRelation: "permissions"
             referencedColumns: ["code"]
           },
           {
             foreignKeyName: "user_permissions_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -3397,7 +3698,7 @@ export type Database = {
     Views: {
       v_catalog: {
         Row: {
-          allow_fraction: boolean | null
+          allow_fraction: boolean
           availability: string | null
           brand_id: string | null
           brand_name: string | null
@@ -3406,34 +3707,36 @@ export type Database = {
           category_name: string | null
           category_slug: string | null
           cover_image: string | null
-          created_at: string | null
+          created_at: string
           description: string | null
-          id: string | null
-          is_featured: boolean | null
+          id: string
+          is_featured: boolean
           launched_at: string | null
-          min_order_qty: number | null
-          name: string | null
-          order_multiple: number | null
+          min_order_qty: number
+          name: string
+          order_multiple: number
           public_price: number | null
           public_suggested_retail_price: number | null
           search: unknown
           short_description: string | null
-          sku: string | null
-          slug: string | null
-          specs: Json | null
-          unit: string | null
+          sku: string
+          slug: string
+          specs: NonNullable<Json>
+          unit: string
         }
         ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_brand_id_fkey"
             columns: ["brand_id"]
+            isOneToOne: false
             referencedRelation: "brands"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "products_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
@@ -3442,13 +3745,13 @@ export type Database = {
       v_leads: {
         Row: {
           city: string | null
-          company_name: string | null
+          company_name: string
           contact_name: string | null
           converted_customer_id: string | null
-          created_at: string | null
+          created_at: string
           discard_reason: string | null
           email: string | null
-          id: string | null
+          id: string
           last_contact_at: string | null
           next_contact_at: string | null
           notes: string | null
@@ -3468,8 +3771,8 @@ export type Database = {
           stage_name: string | null
           stage_order: number | null
           state: string | null
-          status: Database["public"]["Enums"]["lead_status"] | null
-          updated_at: string | null
+          status: Database["public"]["Enums"]["lead_status"]
+          updated_at: string
           whatsapp: string | null
         }
         ComputedFields: never
@@ -3477,72 +3780,183 @@ export type Database = {
           {
             foreignKeyName: "leads_converted_customer_id_fkey"
             columns: ["converted_customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "leads_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "leads_segment_id_fkey"
             columns: ["segment_id"]
+            isOneToOne: false
             referencedRelation: "segments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_orders: {
+        Row: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          carrier: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          contact_name: string | null
+          created_at: string
+          customer_id: string
+          customer_name: string
+          customer_notes: string | null
+          customer_phone: string | null
+          delivered_at: string | null
+          delivery_terms: string | null
+          discount_total: number
+          id: string
+          issue_at: string | null
+          issue_reason: string | null
+          items_count: number
+          missing_count: number
+          next_due: string | null
+          number: string
+          open_total: number | null
+          opportunity_id: string | null
+          overdue_total: number
+          paid_total: number
+          payment: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_terms: string | null
+          pickup: boolean
+          placed_by: string | null
+          proposal_id: string | null
+          proposal_number: string | null
+          search: string | null
+          seller_id: string | null
+          shipped_at: string | null
+          shipping_address: NonNullable<Json>
+          shipping_total: number
+          situation: string | null
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_code: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "orders_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "v_leads"
+            referencedColumns: ["opportunity_id"]
+          },
+          {
+            foreignKeyName: "orders_placed_by_fkey"
+            columns: ["placed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "v_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
       }
       v_products: {
         Row: {
-          active: boolean | null
-          allow_fraction: boolean | null
+          active: boolean
+          allow_fraction: boolean
           available_quantity: number | null
-          base_price: number | null
+          base_price: number
           category_id: string | null
           category_name: string | null
           cost: number | null
           cost_from_purchases: boolean | null
           cover: string | null
-          created_at: string | null
+          created_at: string
           description: string | null
           ean: string | null
-          id: string | null
+          id: string
           margin: number | null
-          min_order_qty: number | null
-          min_stock: number | null
-          name: string | null
+          min_order_qty: number
+          min_stock: number
+          name: string
           ncm: string | null
           parent_category_name: string | null
-          reserved_quantity: number | null
+          reserved_quantity: number
           search: string | null
           short_description: string | null
-          sku: string | null
-          stock_quantity: number | null
+          sku: string
+          stock_quantity: number
           suggested_retail_price: number | null
           supplier_id: string | null
           supplier_name: string | null
-          unit: string | null
-          updated_at: string | null
+          unit: string
+          updated_at: string
         }
         ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_products_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "supplier_products_supplier_id_fkey"
             columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "v_suppliers"
             referencedColumns: ["id"]
           },
@@ -3558,20 +3972,20 @@ export type Database = {
           closed_reason: string | null
           conditions: string | null
           contact_name: string | null
-          created_at: string | null
+          created_at: string
           created_by: string | null
           customer_id: string | null
           delivery_terms: string | null
           discount: number | null
           document: string | null
-          id: string | null
-          items_count: number | null
-          items_total: number | null
+          id: string
+          items_count: number
+          items_total: number
           lead_id: string | null
-          list_total: number | null
-          max_discount: number | null
+          list_total: number
+          max_discount: number
           needs_approval: boolean | null
-          number: string | null
+          number: string
           opportunity_id: string | null
           opportunity_title: string | null
           party_name: string | null
@@ -3580,11 +3994,11 @@ export type Database = {
           replaces_id: string | null
           search: string | null
           sent_at: string | null
-          shipping_amount: number | null
+          shipping_amount: number
           situation: string | null
-          status: Database["public"]["Enums"]["proposal_status"] | null
-          total: number | null
-          updated_at: string | null
+          status: Database["public"]["Enums"]["proposal_status"]
+          total: number
+          updated_at: string
           valid_until: string | null
         }
         ComputedFields: never
@@ -3592,36 +4006,42 @@ export type Database = {
           {
             foreignKeyName: "proposals_approval_by_fkey"
             columns: ["approval_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "opportunities"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_opportunity_id_fkey"
             columns: ["opportunity_id"]
+            isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["opportunity_id"]
           },
           {
             foreignKeyName: "proposals_replaces_id_fkey"
             columns: ["replaces_id"]
+            isOneToOne: false
             referencedRelation: "proposals"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "proposals_replaces_id_fkey"
             columns: ["replaces_id"]
+            isOneToOne: false
             referencedRelation: "v_proposals"
             referencedColumns: ["id"]
           },
@@ -3629,32 +4049,33 @@ export type Database = {
       }
       v_stock: {
         Row: {
-          active: boolean | null
-          allow_fraction: boolean | null
+          active: boolean
+          allow_fraction: boolean
           available_quantity: number | null
           category_id: string | null
           category_name: string | null
           cost: number | null
           cost_from_purchases: boolean | null
           cover: string | null
-          id: string | null
+          id: string
           idle_since: string | null
           last_out_at: string | null
-          min_stock: number | null
-          name: string | null
-          reserved_quantity: number | null
+          min_stock: number
+          name: string
+          reserved_quantity: number
           search: string | null
           situation: string | null
-          sku: string | null
-          stock_quantity: number | null
+          sku: string
+          stock_quantity: number
           stock_value: number | null
-          unit: string | null
+          unit: string
         }
         ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
             columns: ["category_id"]
+            isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
@@ -3662,18 +4083,18 @@ export type Database = {
       }
       v_suppliers: {
         Row: {
-          active: boolean | null
+          active: boolean
           city: string | null
           commercial_conditions: string | null
           contact_name: string | null
-          created_at: string | null
+          created_at: string
           document: string | null
           email: string | null
           evaluations: number | null
-          id: string | null
+          id: string
           lead_time_days: number | null
-          legal_name: string | null
-          name: string | null
+          legal_name: string
+          name: string
           next_action_at: string | null
           notes: string | null
           open_negotiations: number | null
@@ -3682,11 +4103,11 @@ export type Database = {
           products_available: string | null
           score: number | null
           search: string | null
-          segment_ids: string[] | null
-          segment_names: string[] | null
+          segment_ids: string[]
+          segment_names: string[]
           state: string | null
           trade_name: string | null
-          updated_at: string | null
+          updated_at: string
           website: string | null
           whatsapp: string | null
         }
@@ -3753,9 +4174,27 @@ export type Database = {
       }
     }
     Functions: {
+      add_order_note: {
+        Args: { p_id: string; p_note: string }
+        Returns: undefined
+      }
+      advance_order: {
+        Args: {
+          p_carrier?: string
+          p_from: Database["public"]["Enums"]["order_status"]
+          p_id: string
+          p_to: Database["public"]["Enums"]["order_status"]
+          p_tracking?: string
+        }
+        Returns: undefined
+      }
       can_assign_role: {
         Args: { p_role: Database["public"]["Enums"]["staff_role"] }
         Returns: boolean
+      }
+      cancel_order: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
       }
       category_ancestors: { Args: { p_category: string }; Returns: string[] }
       close_proposal: {
@@ -3771,6 +4210,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      confirm_order: {
+        Args: {
+          p_id: string
+          p_installments: Json
+          p_method: Database["public"]["Enums"]["payment_method"]
+        }
+        Returns: undefined
       }
       convert_lead: {
         Args: {
@@ -3791,6 +4238,7 @@ export type Database = {
           customer_status: Database["public"]["Enums"]["customer_status"]
         }[]
       }
+      create_order: { Args: { p_proposal: string }; Returns: string }
       current_customer_id: { Args: Record<PropertyKey, never>; Returns: string }
       current_customer_is_approved: {
         Args: Record<PropertyKey, never>
@@ -3800,8 +4248,17 @@ export type Database = {
         Args: { p_owner?: string; p_period?: string; p_segment?: string }
         Returns: Json
       }
+      dashboard_sales: {
+        Args: { p_owner?: string; p_period?: string; p_segment?: string }
+        Returns: Json
+      }
       delete_proposal: { Args: { p_id: string }; Returns: undefined }
       f_unaccent: { Args: { "": string }; Returns: string }
+      fill_order_stock: { Args: { p_id: string }; Returns: number }
+      finish_order: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
       format_brl: { Args: { p: number }; Returns: string }
       has_permission: { Args: { p_code: string }; Returns: boolean }
       has_permission_for: {
@@ -3816,6 +4273,51 @@ export type Database = {
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_valid_cnpj: { Args: { doc: string }; Returns: boolean }
       is_valid_cpf: { Args: { doc: string }; Returns: boolean }
+      lock_order: {
+        Args: { p_id: string }
+        Returns: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          carrier: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          contact_name: string | null
+          created_at: string
+          customer_id: string
+          customer_name: string
+          customer_notes: string | null
+          customer_phone: string | null
+          delivered_at: string | null
+          delivery_terms: string | null
+          discount_total: number
+          id: string
+          issue_at: string | null
+          number: string
+          opportunity_id: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_terms: string | null
+          pickup: boolean
+          placed_by: string | null
+          proposal_id: string | null
+          seller_id: string | null
+          shipped_at: string | null
+          shipping_address: NonNullable<Json>
+          shipping_method: string | null
+          shipping_total: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_code: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       log_action: {
         Args: {
           p_action: string
@@ -3825,6 +4327,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      log_order: { Args: { p_id: string; p_text: string }; Returns: undefined }
       log_proposal: {
         Args: {
           p: Omit<
@@ -3882,6 +4385,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      open_order_issue: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      orders_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       pipeline_board: {
         Args: {
           p_limit?: number
@@ -3935,6 +4443,10 @@ export type Database = {
         }[]
       }
       recalc_proposal: { Args: { p_id: string }; Returns: undefined }
+      receive_payment: {
+        Args: { p_amount: number; p_date?: string; p_receivable: string }
+        Returns: undefined
+      }
       register_stock: {
         Args: {
           p_kind: string
@@ -3948,8 +4460,13 @@ export type Database = {
         }
         Returns: number
       }
+      release_order_stock: {
+        Args: { p_id: string; p_status: string }
+        Returns: undefined
+      }
       release_reservation: { Args: { p_id: string }; Returns: undefined }
       reopen_proposal: { Args: { p_id: string }; Returns: undefined }
+      reserve_order: { Args: { p_id: string }; Returns: number }
       reserve_stock: {
         Args: {
           p_customer?: string
@@ -3959,6 +4476,10 @@ export type Database = {
           p_until?: string
         }
         Returns: string
+      }
+      resolve_order_issue: {
+        Args: { p_id: string; p_note: string; p_returned?: boolean }
+        Returns: undefined
       }
       review_proposal: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
@@ -4020,14 +4541,20 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_order_delivery: {
+        Args: { p_address?: Json; p_id: string; p_pickup: boolean }
+        Returns: undefined
+      }
       set_product_cost: {
         Args: { p_cost: number; p_product: string }
         Returns: undefined
       }
       setting: { Args: { p_key: string }; Returns: Json }
+      ship_order_stock: { Args: { p_id: string }; Returns: undefined }
       slugify: { Args: { txt: string }; Returns: string }
       stock_summary: { Args: { p_idle_days?: number }; Returns: Json }
       today_br: { Args: Record<PropertyKey, never>; Returns: string }
+      undo_payment: { Args: { p_receivable: string }; Returns: undefined }
       undo_stock_movement: { Args: { p_id: number }; Returns: number }
     }
     Enums: {
@@ -4051,14 +4578,19 @@ export type Database = {
       lead_rating: "A" | "B" | "C"
       lead_status: "open" | "converted" | "discarded"
       order_status:
-        | "awaiting_payment"
-        | "payment_approved"
+        | "pending"
+        | "confirmed"
         | "picking"
-        | "preparing_shipment"
+        | "ready"
         | "shipped"
         | "delivered"
         | "cancelled"
-      payment_method: "pix" | "credit_card" | "boleto" | "bank_transfer"
+      payment_method:
+        | "pix"
+        | "credit_card"
+        | "boleto"
+        | "bank_transfer"
+        | "cash"
       payment_status:
         | "pending"
         | "authorized"
@@ -4124,12 +4656,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4153,11 +4685,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4178,11 +4710,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4203,11 +4735,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4220,11 +4752,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4257,15 +4789,15 @@ export const Constants = {
       lead_rating: ["A", "B", "C"],
       lead_status: ["open", "converted", "discarded"],
       order_status: [
-        "awaiting_payment",
-        "payment_approved",
+        "pending",
+        "confirmed",
         "picking",
-        "preparing_shipment",
+        "ready",
         "shipped",
         "delivered",
         "cancelled",
       ],
-      payment_method: ["pix", "credit_card", "boleto", "bank_transfer"],
+      payment_method: ["pix", "credit_card", "boleto", "bank_transfer", "cash"],
       payment_status: [
         "pending",
         "authorized",

@@ -30,7 +30,7 @@ export function getIntegrationStatus(): IntegrationStatus[] {
   const openaiMissing = missing(["OPENAI_API_KEY"]);
 
   return [
-    { key: "payments", label: "Pagamentos (PIX, cartão, boleto)", configured: !paymentMissing.length, missing: paymentMissing, phase: 4 },
+    { key: "payments", label: "Cobrança automática (PIX, cartão, boleto)", configured: !paymentMissing.length, missing: paymentMissing, phase: 6 },
     { key: "email", label: "E-mail transacional", configured: !emailMissing.length, missing: emailMissing, phase: 5 },
     { key: "whatsapp", label: "WhatsApp Business", configured: !whatsappMissing.length, missing: whatsappMissing, phase: 5 },
     { key: "openai", label: "Inteligência artificial (OpenAI)", configured: !openaiMissing.length, missing: openaiMissing, phase: 5 },

@@ -48,6 +48,9 @@ leads ─ opportunities (pipeline_stages) ─ crm_activities · proposals
 | Preço = lista (ou tabela personalizada) × nível × melhor regra × faixa de quantidade, com teto | `compute_price`, `my_price`, `my_prices` |
 | Saldo de estoque só muda por movimentação; sem saldo negativo; custo médio ponderado | trigger `apply_stock_movement` |
 | Alerta de estoque baixo ao cruzar o mínimo | idem → `notify_staff` |
+| Venda = pedido confirmado; cria as parcelas, congela o custo e fecha a negociação | `confirm_order` |
+| Pedido só fica pronto com tudo reservado; o envio baixa o estoque; voltar ou devolver repõe | `advance_order`, `resolve_order_issue` |
+| Pedidos, parcelas e etapas só mudam pelas funções (sem gravação direta) | `create_order`, `confirm_order`, `advance_order`, `cancel_order`, `receive_payment` e outras |
 | Pedido só segue transições válidas; histórico automático; datas de pagamento, envio e entrega | trigger `orders_status_guard` |
 | Movimentações, histórico de status e auditoria são imutáveis | trigger `forbid_mutation` |
 | Número do pedido `LBAAMM-000001` | default em `orders.number` |

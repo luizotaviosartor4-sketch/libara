@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Check, Copy, FileDown, MessageCircle, Pencil, RotateCcw, Send, ShieldCheck, Trash2, X } from "lucide-react";
+import { Check, Copy, FileDown, MessageCircle, Pencil, RotateCcw, Send, ShieldCheck, ShoppingCart, Trash2, X } from "lucide-react";
 import { Alert, Button, buttonClass, Field, inputClass } from "@/components/ui";
 import { Sheet } from "@/components/ui/sheet";
 import { Toast, type Notice } from "@/components/ui/toast";
 import type { ActionState } from "@/lib/actions/result";
 import type { Situation } from "@/lib/proposals";
 import { cn } from "@/lib/utils/format";
-import { closeProposalAction, deleteProposalAction, reopenProposalAction, reviewProposalAction, reviseProposalAction, sendProposalAction } from "../actions";
+import { closeProposalAction, createOrderAction, deleteProposalAction, reopenProposalAction, reviewProposalAction, reviseProposalAction, sendProposalAction } from "../actions";
 
 type Panel = "send" | "accept" | "reject" | "refuse" | "delete" | "reopen";
-export function ProposalControls({ id, number, party, situation, needsApproval, canWrite, canApprove, whatsapp, message }: {
+export function ProposalControls({ id, number, party, situation, needsApproval, canWrite, canApprove, whatsapp, message, order, isCustomer }: {
   id: string; number: string; party: string; situation: Situation; needsApproval: boolean; canWrite: boolean; canApprove: boolean; whatsapp: string | null; message: string;
+  order: { id: string; number: string } | null; isCustomer: boolean;
 }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -55,10 +56,13 @@ export function ProposalControls({ id, number, party, situation, needsApproval, 
           <button type="button" onClick={() => open("reject")} className={glass}><X aria-hidden className="h-[1.125rem] w-[1.125rem]" />Cliente recusou</button>
           <a href={wa} target="_blank" rel="noopener noreferrer" className={glass}><MessageCircle aria-hidden className="h-[1.125rem] w-[1.125rem]" />WhatsApp</a>
         </>}
+        {situation === "accepted" && (order
+          ? <Link href={`/admin/pedidos/${order.id}`} className={green}><ShoppingCart aria-hidden className="h-[1.125rem] w-[1.125rem]" />Ver pedido {order.number}</Link>
+          : canWrite && isCustomer && <button type="button" disabled={pending} onClick={() => act(() => createOrderAction(id))} className={green}><ShoppingCart aria-hidden className="h-[1.125rem] w-[1.125rem]" />{pending ? "Gerando…" : "Gerar pedido"}</button>)}
         {canWrite && (draft || situation === "pending") && <Link href={`/admin/negociacoes/${id}/editar`} className={glass}><Pencil aria-hidden className="h-[1.125rem] w-[1.125rem]" />Editar</Link>}
         {canWrite && (out || situation === "rejected") && <button type="button" disabled={pending} onClick={() => act(() => reviseProposalAction(id))} className={glass}><Copy aria-hidden className="h-[1.125rem] w-[1.125rem]" />Nova versão</button>}
         <button type="button" onClick={() => window.print()} className={glass}><FileDown aria-hidden className="h-[1.125rem] w-[1.125rem]" />PDF</button>
-        {canWrite && (situation === "accepted" || situation === "rejected") && <button type="button" onClick={() => open("reopen")} className={glass}><RotateCcw aria-hidden className="h-[1.125rem] w-[1.125rem]" />Reabrir</button>}
+        {canWrite && ((situation === "accepted" && !order) || situation === "rejected") && <button type="button" onClick={() => open("reopen")} className={glass}><RotateCcw aria-hidden className="h-[1.125rem] w-[1.125rem]" />Reabrir</button>}
         {canWrite && (draft || situation === "pending") && <button type="button" onClick={() => open("delete")} className={glass}><Trash2 aria-hidden className="h-[1.125rem] w-[1.125rem]" />Excluir</button>}
       </div>
 
@@ -79,8 +83,9 @@ export function ProposalControls({ id, number, party, situation, needsApproval, 
         </Sheet>
       )}
       {panel === "accept" && (
-        <Confirm title="O cliente aceitou?" subtitle={party} text={`${situation === "expired" ? "A validade já passou: confirme se os preços ainda valem. " : ""}As outras propostas em aberto desta negociação serão encerradas. Aceitar ainda não registra a venda.`}
-          label="Sim, aceitou" error={error} pending={pending} onClose={() => setPanel(null)} onConfirm={() => act(() => closeProposalAction(id, true, ""))} />
+        <Confirm title="O cliente aceitou?" subtitle={party} text={`${situation === "expired" ? "A validade já passou: confirme se os preços ainda valem. " : ""}As outras propostas em aberto desta negociação serão encerradas. ${isCustomer ? "O pedido reserva o estoque; a venda só conta quando você confirmar." : "Para gerar o pedido, este lead precisa virar cliente."}`}
+          label={isCustomer ? "Só marcar como aceita" : "Sim, aceitou"} error={error} pending={pending} onClose={() => setPanel(null)} onConfirm={() => act(() => closeProposalAction(id, true, ""))}
+          first={isCustomer ? { label: "Aceitou: gerar pedido", run: () => act(() => createOrderAction(id)) } : undefined} />
       )}
       {panel === "reopen" && <Confirm title="Reabrir a proposta?" subtitle={number} text="Use se marcou por engano. Ela volta a aguardar a resposta do cliente." label="Reabrir" error={error} pending={pending} onClose={() => setPanel(null)} onConfirm={() => act(() => reopenProposalAction(id))} />}
       {panel === "delete" && <Confirm danger title="Excluir o rascunho?" subtitle={number} text="Não dá para recuperar depois." label="Excluir rascunho" error={error} pending={pending} onClose={() => setPanel(null)} onConfirm={() => act(() => deleteProposalAction(id))} />}
@@ -106,13 +111,14 @@ export function ProposalControls({ id, number, party, situation, needsApproval, 
   );
 }
 
-function Confirm({ title, subtitle, text, label, danger, error, pending, onClose, onConfirm }: { title: string; subtitle: string; text: string; label: string; danger?: boolean; error: string; pending: boolean; onClose: () => void; onConfirm: () => void }) {
+function Confirm({ title, subtitle, text, label, danger, error, pending, onClose, onConfirm, first }: { title: string; subtitle: string; text: string; label: string; danger?: boolean; error: string; pending: boolean; onClose: () => void; onConfirm: () => void; /** ação principal; a de confirmar vira a segunda opção */ first?: { label: string; run: () => void } }) {
   return (
     <Sheet title={title} subtitle={subtitle} onClose={onClose}>
       <div className="space-y-4">
         {error && <Alert tone="error">{error}</Alert>}
         <p className="text-sm text-neutral-700">{text}</p>
-        <Button type="button" size="lg" variant={danger ? "danger" : "primary"} className="w-full" disabled={pending} onClick={onConfirm}>{pending ? "Salvando…" : label}</Button>
+        {first && <Button type="button" size="lg" className="w-full" disabled={pending} onClick={first.run}>{pending ? "Salvando…" : first.label}</Button>}
+        <Button type="button" size="lg" variant={danger ? "danger" : first ? "outline" : "primary"} className="w-full" disabled={pending} onClick={onConfirm}>{pending && !first ? "Salvando…" : label}</Button>
       </div>
     </Sheet>
   );

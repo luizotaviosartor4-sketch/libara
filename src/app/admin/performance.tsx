@@ -1,20 +1,15 @@
 import { BarList } from "@/components/charts/bar-list";
 import { EvolutionChart, type Metric } from "@/components/charts/evolution-chart";
 import { ButtonLink, Card, RollingNumber, StoreScene } from "@/components/ui";
-import { bucketLabel, change, PERIODS, winRate, type Dashboard } from "@/lib/crm/dashboard";
+import { bucketLabel, change, winRate, type Dashboard } from "@/lib/crm/dashboard";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatBRL } from "@/lib/utils/format";
-import { leadOptions } from "./aquisicao/options";
 import { initials } from "./clientes/parts";
-import { FilterSelect } from "./funil/filter-select";
 
-/** Desempenho comercial do período. Os filtros valem para tudo o que está abaixo deles. */
+/** Prospecção e funil no período. */
 export async function Performance({ period, owner, segment, canWrite }: { period: string; owner: string; segment: string; canWrite: boolean }) {
   const supabase = await createClient();
-  const [{ data, error }, options] = await Promise.all([
-    supabase.rpc("dashboard_commercial", { p_period: period, ...(owner && { p_owner: owner }), ...(segment && { p_segment: segment }) }),
-    leadOptions({ owner, segment }),
-  ]);
+  const { data, error } = await supabase.rpc("dashboard_commercial", { p_period: period, ...(owner && { p_owner: owner }), ...(segment && { p_segment: segment }) });
   if (error) throw new Error(error.message);
   const d = data as unknown as Dashboard;
   const empty = !d.leads.now && !d.contacts.now && !d.won.now && !d.lost.now && !d.stages.some((s) => s.count);
@@ -28,18 +23,12 @@ export async function Performance({ period, owner, segment, canWrite }: { period
     const before = d.series.map((x) => x[`${id}_before`]);
     return { id, label, value: d[id].now, change: change(d[id]), points: d.series.map((x) => x[id] ?? 0), ...(before.every((v) => v !== undefined) && { before }) };
   };
-  const metrics = [metric("leads", "Leads novos"), metric("contacts", "Contatos feitos"), metric("won", "Vendas fechadas")].filter((m) => m !== null);
+  const metrics = [metric("leads", "Leads novos"), metric("contacts", "Contatos feitos"), metric("won", "Negócios ganhos")].filter((m) => m !== null);
   const funnel = (stage?: string) => `/admin/funil?${new URLSearchParams({ ...(owner && { responsavel: owner }), ...(segment && { segmento: segment }) })}${stage ? `#etapa-${stage}` : ""}`;
 
   return (
     <section aria-labelledby="desempenho" className="space-y-4">
       <h2 id="desempenho" className="pt-2 text-xl font-semibold text-navy-950">Desempenho comercial</h2>
-      <div className="grid grid-cols-2 gap-3 lg:max-w-3xl lg:grid-cols-3">
-        <div className="col-span-2 lg:col-span-1"><FilterSelect light path="/admin" name="periodo" label="Período" value={period} options={[...PERIODS]} /></div>
-        <FilterSelect light path="/admin" name="segmento" label="Segmento" all="Todos" value={segment} options={options.segments} />
-        <FilterSelect light path="/admin" name="responsavel" label="Responsável" all="Todos" value={owner} options={options.team} />
-      </div>
-
       {empty ? (
         <Card className="overflow-hidden px-6 pb-9 pt-7 text-center">
           <StoreScene className="mx-auto w-52" />
@@ -67,7 +56,7 @@ export async function Performance({ period, owner, segment, canWrite }: { period
               <Panel title="Resultado por pessoa" note="No período escolhido">
                 {d.people.length ? (
                   <table className="mt-1 w-full text-sm">
-                    <thead><tr className="text-xs text-neutral-600">{["Pessoa", "Leads", "Contatos", "Vendas"].map((h, i) => <th key={h} scope="col" className={cn("pb-2 font-normal", i ? "pl-3 text-right" : "text-left")}>{h}</th>)}</tr></thead>
+                    <thead><tr className="text-xs text-neutral-600">{["Pessoa", "Leads", "Contatos", "Ganhos"].map((h, i) => <th key={h} scope="col" className={cn("pb-2 font-normal", i ? "pl-3 text-right" : "text-left")}>{h}</th>)}</tr></thead>
                     <tbody>
                       {d.people.map((p) => (
                         <tr key={p.id} className="border-t border-neutral-100">
@@ -115,7 +104,7 @@ function topBars<T extends { key: string; name: string; value: number; href?: st
   return [...bars.slice(0, 6), { key: "outros", name: `Outros ${bars.length - 6} segmentos`, value: bars.slice(6).reduce((n, b) => n + b.value, 0) }];
 }
 
-function Panel({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+export function Panel({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <Card className="min-w-0 p-5 sm:p-6">
       <h3 className="font-semibold text-navy-950">{title}</h3>
@@ -129,10 +118,10 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
 function Outcome({ won, lost, value }: { won: number; lost: number; value: number }) {
   const rate = winRate(won, lost);
   if (rate === null) return <p className="py-8 text-center text-sm text-neutral-600">Nenhuma negociação encerrada no período.</p>;
-  const parts = [{ name: "Vendidas", count: won, className: "bg-chart" }, { name: "Perdidas", count: lost, className: "bg-navy-500" }];
+  const parts = [{ name: "Ganhas", count: won, className: "bg-chart" }, { name: "Perdidas", count: lost, className: "bg-navy-500" }];
   return (
     <div>
-      <p className="flex flex-wrap items-baseline gap-x-3"><span className="text-5xl font-semibold tracking-tight text-navy-950"><RollingNumber value={rate} />%</span><span className="text-sm text-neutral-600">viraram venda</span></p>
+      <p className="flex flex-wrap items-baseline gap-x-3"><span className="text-5xl font-semibold tracking-tight text-navy-950"><RollingNumber value={rate} />%</span><span className="text-sm text-neutral-600">foram ganhas</span></p>
       <div aria-hidden className="animate-grow-x mt-5 flex h-2 origin-left gap-0.5 overflow-hidden rounded-full">
         {parts.filter((p) => p.count).map((p) => <span key={p.name} className={p.className} style={{ flexGrow: p.count, flexBasis: 0 }} />)}
       </div>
@@ -141,7 +130,7 @@ function Outcome({ won, lost, value }: { won: number; lost: number; value: numbe
           <div key={p.name}><dt className="flex items-center gap-2 text-neutral-600"><span aria-hidden className={cn("h-2.5 w-2.5 rounded-[3px]", p.className)} />{p.name}</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-navy-950">{p.count.toLocaleString("pt-BR")}</dd></div>
         ))}
       </dl>
-      {value > 0 && <p className="mt-3 text-sm text-neutral-600">As vendidas somam {formatBRL(value)} por mês em potencial.</p>}
+      {value > 0 && <p className="mt-3 text-sm text-neutral-600">As ganhas somam {formatBRL(value)} por mês em potencial.</p>}
     </div>
   );
 }

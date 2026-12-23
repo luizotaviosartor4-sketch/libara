@@ -8,15 +8,15 @@ export type DocumentItem = { id: string; name: string; sku: string; unit: string
 type Proposal = { number: string; party: string; contact: string | null; document: string | null; phone: string | null; draft: boolean; date: string; validUntil: string | null; items: DocumentItem[];
   discount: number; listTotal: number; itemsTotal: number; shipping: number; total: number; payment: string | null; delivery: string | null; conditions: string | null };
 
-/** Folha da proposta: só aparece ao imprimir ou salvar em PDF. */
-export function ProposalDocument({ p, company }: { p: Proposal; company: Record<string, string | undefined> }) {
+/** Folha da proposta ou do pedido: só aparece ao imprimir ou salvar em PDF. "receipt" traz a linha de assinatura da entrega. */
+export function ProposalDocument({ p, company, title = `Proposta ${p.number}`, receipt }: { p: Proposal; company: Record<string, string | undefined>; title?: string; receipt?: boolean }) {
   const terms = [["Pagamento", p.payment], ["Entrega", p.delivery], ["Observações", p.conditions]].filter((t): t is [string, string] => Boolean(t[1]));
   const contacts = [company.document && formatDocument(company.document), company.phone && formatPhone(company.phone), company.email, company.address].filter(Boolean);
   return (
     <article className="hidden text-[11pt] leading-snug text-neutral-900 print:block">
       <header className="flex items-start justify-between gap-8 border-b-2 border-navy-950 pb-5">
         <div><Logo className="block" /><p className="mt-3 text-[9pt] text-neutral-700">{company.legal_name || company.name || "LIBARA"}{contacts.map((c) => <span key={c} className="block">{c}</span>)}</p></div>
-        <div className="text-right"><p className="text-[18pt] font-bold text-navy-950">Proposta {p.number}</p>{p.draft && <p className="font-semibold text-red-700">Rascunho, ainda sem validade</p>}
+        <div className="text-right"><p className="text-[18pt] font-bold text-navy-950">{title}</p>{p.draft && <p className="font-semibold text-red-700">Rascunho, ainda sem validade</p>}
           <p className="text-[9pt] text-neutral-700">{formatDate(p.date)}{p.validUntil && <span className="block">Válida até {dayText(p.validUntil)}</span>}</p></div>
       </header>
       <section className="mt-5"><p className="text-[9pt] text-neutral-700">Para</p><p className="text-[13pt] font-semibold text-navy-950">{p.party}</p>
@@ -40,6 +40,7 @@ export function ProposalDocument({ p, company }: { p: Proposal; company: Record<
         <div className="flex justify-between border-t border-neutral-400 pt-2 text-[13pt] font-bold text-navy-950"><dt>Total</dt><dd className="tabular-nums">{formatBRL(p.total)}</dd></div>
       </dl>
       {terms.length > 0 && <dl className="mt-6 space-y-2.5">{terms.map(([label, value]) => <div key={label} className="break-inside-avoid"><dt className="text-[9pt] text-neutral-700">{label}</dt><dd className="whitespace-pre-line break-words">{value}</dd></div>)}</dl>}
+      {receipt && <div className="mt-16 grid break-inside-avoid grid-cols-[2fr_1fr] gap-8 text-[9pt] text-neutral-700">{["Recebido por (nome e assinatura)", "Data"].map((l) => <p key={l} className="border-t border-neutral-500 pt-1.5">{l}</p>)}</div>}
     </article>
   );
 }

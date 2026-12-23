@@ -38,11 +38,14 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
   if (failed) throw new Error(failed.message);
   const p = proposal.data;
   if (!p) notFound();
-  const [products, versions] = await Promise.all([
+  const [products, versions, orders] = await Promise.all([
     supabase.from("v_products").select("id, name, sku, unit, cover, available_quantity, cost").in("id", items.data!.map((i) => i.product_id)),
     p.opportunity_id ? supabase.from("v_proposals").select("id, number, situation, total, valid_until, closed_at, created_at").eq("opportunity_id", p.opportunity_id).neq("id", id).order("created_at", { ascending: false }).limit(20) : { data: [], error: null },
+    supabase.from("orders").select("id, number").eq("proposal_id", id).neq("status", "cancelled").limit(1),
   ]);
-  if (products.error ?? versions.error) throw new Error((products.error ?? versions.error)!.message);
+  const missing = products.error ?? versions.error ?? orders.error;
+  if (missing) throw new Error(missing.message);
+  const order = orders.data![0] ?? null;
 
   const situation = p.situation as Situation;
   const open = situation === "draft" || situation === "pending" || situation === "sent" || situation === "expired";
@@ -76,14 +79,14 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
             <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight">{formatBRL(p.total)}</p>
             {open && <p className="mt-1 text-sm text-navy-100">{validityText(p.valid_until)}</p>}
             <Path situation={situation} />
-            <ProposalControls id={id} number={p.number!} party={party} situation={situation} needsApproval={p.needs_approval!} canWrite={can(session, "crm.write")} canApprove={can(session, "pricing.write")} whatsapp={whatsappUrl(p.phone)} message={message} />
+            <ProposalControls id={id} number={p.number!} party={party} situation={situation} needsApproval={p.needs_approval!} canWrite={can(session, "crm.write")} canApprove={can(session, "pricing.write")} whatsapp={whatsappUrl(p.phone)} message={message} order={order} isCustomer={Boolean(p.customer_id)} />
           </div>
         </section>
 
         {situation === "draft" && p.approval === "refused" && <Alert tone="warning" title="Desconto recusado">{who(p.approval_by)}: {p.approval_note}</Alert>}
         {situation === "pending" && <Alert tone="info" title="Aguardando aprovação do desconto">O maior desconto é de {formatPercent(p.max_discount!)}. {can(session, "pricing.write") ? "Confira os itens e decida." : "Você será avisado quando houver resposta."}</Alert>}
         {situation === "rejected" && p.closed_reason && <Alert tone="warning" title="Motivo da recusa">{p.closed_reason}</Alert>}
-        {situation === "accepted" && <Alert tone="success" title="Proposta aceita">Combine o pagamento e a entrega com o cliente. O pedido será gerado daqui quando o módulo Pedidos e vendas estiver pronto.</Alert>}
+        {situation === "accepted" && <Alert tone="success" title={order ? `Virou o pedido ${order.number}` : "Proposta aceita"}>{order ? "O pagamento e a entrega continuam no pedido." : p.customer_id ? "Gere o pedido para reservar o estoque. Vira venda quando você confirmar." : <>Para gerar o pedido, este lead precisa virar cliente. {can(session, "crm.write") && can(session, "customers.write") && <Link href={`/admin/aquisicao/${p.lead_id}/converter`} className="font-medium underline">Transformar em cliente</Link>}</>}</Alert>}
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <Card className="min-w-0 p-5">

@@ -66,10 +66,10 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 
 **Parte 4, Dashboard e importação (pronta):**
 
-- Curva de evolução de leads novos, contatos feitos e vendas fechadas por dia, semana ou mês, sobre o período
+- Curva de evolução de leads novos, contatos feitos e negócios ganhos por dia, semana ou mês, sobre o período
   anterior; funil, segmentos, aproveitamento, motivos de perda e resultado por pessoa. Filtros por período,
   segmento e responsável. Tudo sai de uma consulta (`dashboard_commercial`), no horário de Brasília.
-- "Vendas fechadas" são negociações que chegaram a essa etapa do funil. O faturamento entra na Fase 4.
+- "Negócios ganhos" são negociações que chegaram a "Venda fechada" no funil. O faturamento vem dos pedidos (Fase 4).
 - Importação de .xlsx e .csv (até 500 por vez): reconhece as colunas, confere antes e aponta por linha o que
   tem erro ou é repetido (telefone, ou nome e cidade). Grava todas as lojas certas ou nenhuma.
 
@@ -99,7 +99,7 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 - O último lançamento manual pode ser desfeito, devolvendo saldo e custo. Nada é apagado do histórico.
 - Aviso ao ficar baixo e ao acabar, pelo saldo disponível (estoque menos reservas). Mercadoria parada: dias sem saída.
 - Todo lançamento passa por `register_stock`; envio repetido não lança duas vezes. Reserva vencida é marcada, não
-  liberada sozinha. A saída por venda será registrada pelos pedidos, na Fase 4.
+  liberada sozinha. A saída por venda é registrada pelo pedido, no envio.
 - COO, Gestor e Estoque lançam; CCO consulta e reserva.
 
 **Parte 4, negociações (pronta):**
@@ -110,18 +110,29 @@ um Supabase local real (três perfis, lojista, celular e modo sem internet).
 - Envio pelo WhatsApp (o sistema só abre a conversa com o texto; quem envia é a pessoa) ou em PDF. Enviada, não muda:
   cria-se uma nova versão, que encerra a anterior quando for enviada.
 - Limite de desconto sem aprovação em Configurações → Propostas, por produto. Começa sem limite, até a LIBARA decidir.
-- Proposta aceita não é venda nem muda a etapa do funil para "Venda fechada": isso fica para o pedido, na Fase 4.
+- Proposta aceita não é venda nem muda a etapa do funil para "Venda fechada": quem faz isso é o pedido confirmado.
 - Gravação só por funções do banco; margem só aparece para quem pode ver custo.
 
-## ☐ Fase 4 — Vendas, pedidos e distribuição
+## ☑ Fase 4 — Pedidos, vendas e distribuição
 
-Proposta aceita → pedido → venda. Decisões previstas para esta fase:
+Decisão da empresa: **a venda conta na confirmação do pedido**, não no pagamento nem na entrega.
 
-- **Separar pagamento de distribuição.** Hoje `orders.status` mistura os dois e só libera a separação
-  depois do pagamento, o que não atende venda a prazo. A distribuição terá situação própria: aguardando
-  separação, em separação, pronto para envio, enviado, entregue, com ocorrência.
-- Definir com a empresa **quando um pedido conta como venda realizada** (confirmação, pagamento ou
-  entrega), porque isso muda faturamento e ticket médio.
+- Pedido gerado de uma proposta com um toque, ou direto em "Novo pedido" (que cria e aceita a proposta por trás).
+  Só para quem já é cliente. O estoque disponível é reservado na hora e o que falta fica indicado.
+- Confirmar a venda exige cliente aprovado e define forma de pagamento e parcelas (até 24), que viram contas a
+  receber. A negociação vai para "Venda fechada" e o estoque é avisado.
+- Pagamento separado da entrega: dá para vender a prazo. Financeiro e gestores registram recebimento total ou
+  parcial e podem desfazer. O sistema só registra, não cobra nem movimenta banco.
+- Distribuição em seis situações: aguardando separação, em separação, pronto para envio, enviado, entregue e com
+  ocorrência. Só fica pronto com a mercadoria toda reservada; o estoque baixa no envio; voltar uma etapa devolve.
+  Também atende retirada pelo cliente.
+- Ocorrência para o pedido até alguém resolver. Mercadoria devolvida inteira volta ao estoque e cancela a venda.
+- Aviso ao cliente pelo WhatsApp (o sistema só abre a conversa com o texto) e PDF com linha de assinatura.
+- Dashboard com faturamento, vendas, ticket médio, clientes que compraram, lucro bruto (só para quem vê custo e
+  quando todos os itens têm custo), produtos, clientes e vendedores. Faturamento é o total do pedido, com frete.
+
+Fora desta fase: devolução de parte dos itens, nota fiscal, cálculo automático de frete e cobrança automática por
+PIX, boleto ou cartão (depende de escolher um serviço de pagamento).
 
 ## ☐ Fase 5 — LIBARA Intelligence e automações
 

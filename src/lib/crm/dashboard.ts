@@ -37,10 +37,10 @@ export function niceMax(max: number): number {
 
 export type Change = { text: string; tone: "up" | "down" | "same" };
 /** Variação em %. Sem base de comparação não existe porcentagem: mostra a diferença. */
-export function change({ now, before }: Pair): Change {
+export function change({ now, before }: Pair, format = (n: number) => n.toLocaleString("pt-BR")): Change {
   if (now === before) return { text: "0%", tone: "same" };
   const tone = now > before ? "up" : "down";
-  if (!before) return { text: `+${now.toLocaleString("pt-BR")}`, tone };
+  if (!before) return { text: `+${format(now)}`, tone };
   const pct = Math.round(((now - before) / before) * 100);
   return { text: pct === 0 ? (tone === "up" ? "<1%" : "-<1%") : `${pct > 0 ? "+" : ""}${pct.toLocaleString("pt-BR")}%`, tone };
 }
@@ -67,3 +67,14 @@ export function smoothPath(values: number[], max: number): string {
 
 /** Vendas fechadas entre as negociações encerradas. Sem encerradas, não há o que calcular. */
 export const winRate = (won: number, lost: number) => (won + lost ? Math.round((won / (won + lost)) * 100) : null);
+
+/** Resposta de dashboard_sales(): vendas confirmadas no período. */
+export type SalesDashboard = {
+  unit: Dashboard["unit"]; first: string; last: string; revenue: Pair; sales: Pair; customers: number;
+  /** Nulo quando falta o custo de algum item ou a pessoa não pode ver custo. */
+  profit: number | null; items_total: number;
+  series: { start: string; revenue: number; revenue_before: number; sales: number; sales_before: number }[];
+  products: { id: string; name: string; value: number; quantity: number; unit: string | null }[];
+  top_customers: { id: string; name: string; value: number; sales: number }[];
+  people: { id: string | null; name: string; value: number; sales: number }[];
+};

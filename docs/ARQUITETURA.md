@@ -67,7 +67,8 @@ libara/
 │   │   ├── 20261224000100_os_suppliers.sql    fornecedores: lista, gravação com segmentos e autoria
 │   │   ├── 20261224000200_os_products.sql     produtos: custo e margem, código, fornecedores e fotos
 │   │   ├── 20261224000300_os_stock.sql        estoque: lançamentos, reservas, desfazer e avisos
-│   │   └── 20261224000400_os_proposals.sql    propostas: preços do cliente, descontos, aprovação e situação
+│   │   ├── 20261224000400_os_proposals.sql    propostas: preços do cliente, descontos, aprovação e situação
+│   │   └── 20261225000100_os_orders.sql       pedidos: venda, parcelas, distribuição, ocorrências e faturamento
 │   └── tests/               # testes SQL (rodam num Postgres comum)
 ├── src/
 │   ├── middleware.ts
