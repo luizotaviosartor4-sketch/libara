@@ -4316,10 +4316,30 @@ export type Database = {
         Returns: undefined
       }
       format_brl: { Args: { p: number }; Returns: string }
+      goals_overview: { Args: { p_month?: string }; Returns: Json }
       has_permission: { Args: { p_code: string }; Returns: boolean }
       has_permission_for: {
         Args: { p_code: string; p_user: string }
         Returns: boolean
+      }
+      intel_customers: {
+        Args: {
+          p_days?: number
+          p_limit?: number
+          p_offset?: number
+          p_owner?: string
+          p_show?: string
+        }
+        Returns: Json
+      }
+      intel_products: {
+        Args: {
+          p_days?: number
+          p_limit?: number
+          p_offset?: number
+          p_show?: string
+        }
+        Returns: Json
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_full_access_role: {
@@ -4558,6 +4578,10 @@ export type Database = {
       }
       revise_proposal: { Args: { p_id: string }; Returns: string }
       run_reminders: { Args: { p_manual?: boolean }; Returns: number }
+      save_goals: {
+        Args: { p_goals: Json; p_month: string }
+        Returns: undefined
+      }
       save_product: {
         Args: { p_data: Json; p_id: string; p_supplier?: string }
         Returns: string
@@ -4624,6 +4648,10 @@ export type Database = {
       setting: { Args: { p_key: string }; Returns: Json }
       ship_order_stock: { Args: { p_id: string }; Returns: undefined }
       slugify: { Args: { txt: string }; Returns: string }
+      sold_in_month: {
+        Args: { p_month: string; p_user: string }
+        Returns: number
+      }
       stock_summary: { Args: { p_idle_days?: number }; Returns: Json }
       today_br: { Args: Record<PropertyKey, never>; Returns: string }
       undo_payment: { Args: { p_receivable: string }; Returns: undefined }

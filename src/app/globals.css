@@ -136,6 +136,10 @@
   @keyframes grow-x {
     from { transform: scaleX(0); }
   }
+  --animate-grow-y: grow-y 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s backwards;
+  @keyframes grow-y {
+    from { transform: scaleY(0); }
+  }
   /* Quadrados da marca que saltam quando uma venda é fechada (posições em --x/--y/--r). */
   --animate-confetti: confetti 2s cubic-bezier(0.3, 0.2, 0.6, 1) both;
   @keyframes confetti {
