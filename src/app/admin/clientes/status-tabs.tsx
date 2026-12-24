@@ -21,7 +21,7 @@ export function StatusTabs({ active, counts, q }: { active: CustomerStatus; coun
   const index = TABS.findIndex((t) => t.key === selected);
 
   return (
-    <nav aria-label="Situação do cadastro" className="relative grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-4">
+    <nav aria-label="Situação do cadastro" className="lift relative grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-4">
       {TABS.map(({ key, label, icon: Icon, tone }) => {
         const on = key === selected;
         return (

@@ -13,7 +13,7 @@ const variants: Record<Variant, string> = {
   primary: "btn-shine bg-accent-500 text-navy-950 font-semibold hover:bg-accent-400 shadow-sm shadow-accent-500/20",
   secondary: "bg-navy-900 text-white hover:bg-navy-800",
   outline: "border border-neutral-300 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50",
-  outlineInverted: "border border-navy-600 bg-transparent text-white hover:border-navy-500 hover:bg-navy-900",
+  outlineInverted: "bg-white/10 text-white ring-1 ring-inset ring-white/15 backdrop-blur-sm hover:bg-white/20",
   ghost: "text-neutral-700 hover:bg-neutral-100",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
@@ -76,7 +76,7 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
 
 export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   function Select({ className, ...props }, ref) {
-    return <select ref={ref} className={cn(inputClass, "pr-8", className)} {...props} />;
+    return <select ref={ref} className={cn(inputClass, "select-arrow truncate pr-9", className)} {...props} />;
   },
 );
 
@@ -163,6 +163,7 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badg
 }
 
 export { FloatingSquares } from "./floating-squares";
+export { HeroArt } from "./hero-art";
 export { Logo, LogoMark } from "./logo";
 export { RollingNumber } from "./rolling-number";
 export { StoreScene } from "./store-scene";

@@ -20,8 +20,8 @@ export default async function EditCustomerPage({ params }: { params: Promise<{ i
   if (!c) notFound();
   const options = await leadOptions({ segment: c.segment_id, owner: c.assigned_seller_id });
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href={`/admin/clientes/${id}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para o cliente</Link>
+    <div className="lg:max-w-4xl space-y-6">
+      <Link href={`/admin/clientes/${id}`} className="back-link">Voltar para o cliente</Link>
       <PageHeader title={`Editar ${c.trade_name || c.legal_name}`} />
       <CustomerForm id={id} person={c.person_type} {...options} initial={{
         customer_type: c.customer_type, legal_name: c.legal_name, trade_name: c.trade_name ?? "", contact_name: c.contact_name,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CircleDollarSign, Hourglass, PackageX, TrendingDown, type LucideIcon } from "lucide-react";
-import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
+import { ButtonLink, Card, HeroArt, RollingNumber } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { ShelfScene } from "@/components/ui/shelf-scene";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -64,8 +64,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -85,7 +85,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       </section>
 
       {total.products > 0 && (
-        <div className="stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="lift stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile icon={CircleDollarSign} label="Valor em estoque, pelo custo" note={total.without_cost ? `${total.without_cost} sem custo, fora da conta` : undefined}><span className="text-xl sm:text-2xl">{formatBRL(total.value)}</span></Tile>
           <Tile icon={TrendingDown} label="Estoque baixo" href={`${PATH}?mostrar=baixo`} on={show === "baixo"} alert={total.low > 0}><RollingNumber value={total.low} /></Tile>
           <Tile icon={PackageX} label="Sem estoque" href={`${PATH}?mostrar=zerado`} on={show === "zerado"} alert={total.out > 0}><RollingNumber value={total.out} /></Tile>

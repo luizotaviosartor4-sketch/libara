@@ -46,8 +46,8 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const pageHref = (n: number) => `${PATH}?${new URLSearchParams({ ...(kind && { tipo: kind }), ...(period && { periodo: period }), ...(product && { produto: product }), pagina: String(n) })}`;
   return (
-    <div className="max-w-4xl space-y-5">
-      <Link href={product ? `/admin/estoque/${product}` : "/admin/estoque"} className="block w-fit text-sm font-medium text-accent-700 hover:underline">{product ? "Voltar para o produto" : "Voltar para o estoque"}</Link>
+    <div className="lg:max-w-4xl space-y-5">
+      <Link href={product ? `/admin/estoque/${product}` : "/admin/estoque"} className="back-link">{product ? "Voltar para o produto" : "Voltar para o estoque"}</Link>
       <PageHeader title="Histórico do estoque" description={chosen?.data?.name ?? "Tudo o que entrou, saiu ou foi acertado."} />
       <div className="grid max-w-md grid-cols-2 gap-3">
         <FilterSelect light path={PATH} name="tipo" label="Tipo" all="Todos" value={kind} options={KINDS} />

@@ -59,7 +59,7 @@ export default async function CustomersIntelPage({ searchParams }: { searchParam
         </Nothing>
       ) : (
         <>
-          <div className="stagger-list grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="lift stagger-list grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Pick icon={TrendingDown} label="Comprando menos" note={d.lost > 0 ? `${shortBRL(d.lost)} a menos` : undefined} href={href("caindo")} on={list === "caindo"} alert={d.falling > 0}><RollingNumber value={d.falling} /></Pick>
             <Pick icon={UserRoundX} label="Pararam de comprar" note={`${d.inactive} dias ou mais`} href={href("parados")} on={list === "parados"} alert={d.stopped > 0}><RollingNumber value={d.stopped} /></Pick>
             <div className="col-span-2 sm:col-span-1"><Pick wide icon={Crown} label="Compraram em 12 meses" note={`${shortBRL(d.year)} no total`} href={href("maiores")} on={list === "maiores"}><RollingNumber value={d.buyers} /></Pick></div>

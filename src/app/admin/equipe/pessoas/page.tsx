@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, ButtonLink, Card } from "@/components/ui";
+import { Badge, buttonClass, ButtonLink } from "@/components/ui";
+import { Avatar } from "../../clientes/parts";
 import { TeamTabs } from "../team-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_ROLE_DESCRIPTION, STAFF_ROLE_LABEL, STAFF_ROLES, type StaffRole } from "@/lib/auth/permissions";
@@ -27,36 +28,28 @@ export default async function TeamPage() {
 
   return (
     <div className="space-y-6">
-      <TeamTabs active="pessoas" />
       <PageHeader title="Equipe" description="Quem tem acesso ao LIBARA OS e com qual perfil.">
-        {manages && <ButtonLink href="/admin/equipe/novo">Novo acesso</ButtonLink>}
+        <TeamTabs active="pessoas" />
+        {manages && <ButtonLink href="/admin/equipe/novo" className="mt-4">Novo acesso</ButtonLink>}
       </PageHeader>
-      <Card>
-        <ul className="stagger-list divide-y divide-neutral-100">
-          {members.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
-              <div className="min-w-0 flex-1 basis-64 text-sm">
-                <p className="flex flex-wrap items-center gap-2 font-medium text-neutral-900">
-                  {m.full_name || m.email}
-                  {m.id === session.userId && <span className="font-normal text-neutral-500">(você)</span>}
-                  {!m.is_active && <Badge tone="red">Desativado</Badge>}
-                </p>
-                <p className="mt-0.5 break-words text-neutral-600">{m.email}{m.phone && ` · ${formatPhone(m.phone)}`}</p>
-              </div>
-              <div className="basis-64 text-sm">
-                <p className="font-medium text-neutral-900">{STAFF_ROLE_LABEL[m.staff_role]}</p>
-                <p className="text-neutral-600">{STAFF_ROLE_DESCRIPTION[m.staff_role]}</p>
-              </div>
-              {manages && (
-                <Link href={`/admin/equipe/${m.id}`} aria-label={`Gerenciar ${m.full_name || m.email}`}
-                  className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50">
-                  Gerenciar
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <ul className="stagger-list grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {members.map((m) => (
+          <li key={m.id} className="flex items-start gap-3.5 rounded-2xl border border-neutral-200/80 bg-white p-4 text-sm shadow-card">
+            <Avatar name={m.full_name || m.email || "?"} />
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold leading-snug text-navy-950">
+                <span className="min-w-0 break-words">{m.full_name || m.email}</span>
+                {m.id === session.userId && <span className="text-sm font-normal text-neutral-600">(você)</span>}
+                {!m.is_active && <Badge tone="red">Desativado</Badge>}
+              </p>
+              <p className="mt-0.5 break-words text-neutral-600">{m.email}{m.phone && ` · ${formatPhone(m.phone)}`}</p>
+              <p className="mt-3 font-medium text-navy-950">{STAFF_ROLE_LABEL[m.staff_role]}</p>
+              <p className="text-neutral-600">{STAFF_ROLE_DESCRIPTION[m.staff_role]}</p>
+              {manages && <Link href={`/admin/equipe/${m.id}`} aria-label={`Gerenciar ${m.full_name || m.email}`} className={buttonClass("outline", "sm", "mt-3")}>Gerenciar</Link>}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

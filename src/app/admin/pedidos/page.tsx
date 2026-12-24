@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ClipboardCheck, PackageX, Receipt, TrendingUp, type LucideIcon } from "lucide-react";
-import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
+import { ButtonLink, Card, HeroArt, RollingNumber } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { TruckScene } from "@/components/ui/truck-scene";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -60,8 +60,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -82,7 +82,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       </section>
 
       {s.total > 0 && (
-        <div className="stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="lift stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile icon={TrendingUp} label="Vendido neste mês" value={s.sales_month_value} money note={`${s.sales_month} ${s.sales_month === 1 ? "venda" : "vendas"}`} />
           <Tile icon={ClipboardCheck} label="Aguardando confirmação" value={s.stages.pending ?? 0} note={s.pending_value ? formatBRL(s.pending_value) : undefined} href="situacao=pending" active={situation === "pending"} alert={Boolean(s.stages.pending)} />
           <Tile icon={Receipt} label="A receber" value={s.open_value} money note={s.overdue ? `${formatBRL(s.overdue_value)} em atraso` : undefined} href={s.overdue ? "pagamento=overdue" : "pagamento=open"} active={Boolean(payment) && payment !== "paid"} alert={s.overdue > 0} />

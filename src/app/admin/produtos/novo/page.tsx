@@ -14,8 +14,8 @@ export default async function NewProductPage() {
   const supabase = await createClient();
   const [categories, suppliers] = await Promise.all([categoryTree(supabase), can(session, "suppliers.write") ? supplierOptions(supabase) : undefined]);
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href="/admin/produtos" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para os produtos</Link>
+    <div className="lg:max-w-4xl space-y-6">
+      <Link href="/admin/produtos" className="back-link">Voltar para os produtos</Link>
       <PageHeader title="Novo produto" description="Só nome e preço de venda são obrigatórios. As fotos entram no próximo passo." />
       <ProductForm categories={categoryOptions(categories)} suppliers={suppliers} cost={seesCost(session) ? "edit" : "hidden"} back="/admin/produtos" />
     </div>

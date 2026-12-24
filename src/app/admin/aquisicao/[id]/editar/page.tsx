@@ -23,8 +23,8 @@ export default async function EditLeadPage({ params }: { params: Promise<{ id: s
   const potential = lead.purchase_potential === null ? ""
     : Number(lead.purchase_potential).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href={`/admin/aquisicao/${id}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para o lead</Link>
+    <div className="lg:max-w-4xl space-y-6">
+      <Link href={`/admin/aquisicao/${id}`} className="back-link">Voltar para o lead</Link>
       <PageHeader title={`Editar ${lead.company_name}`} />
       <LeadForm id={id} {...options} initial={{
         company_name: lead.company_name, contact_name: lead.contact_name ?? "", email: String(lead.email ?? ""),

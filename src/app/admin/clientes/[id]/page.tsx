@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, Badge, buttonClass, Card, FloatingSquares } from "@/components/ui";
+import { Alert, Badge, buttonClass, Card, HeroArt } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { ACTIVITY_LABEL, contactsFromHistory } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
@@ -80,9 +80,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-5">
-      <Link href={`/admin/clientes?status=${c.status}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para os clientes</Link>
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <Link href={`/admin/clientes?status=${c.status}`} className="back-link">Voltar para os clientes</Link>
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <div className="flex items-start gap-4">
             <Avatar name={name} large />

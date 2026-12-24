@@ -39,7 +39,7 @@ export default async function EditProposalPage({ params }: { params: Promise<{ i
   });
   return (
     <div className="space-y-6">
-      <Link href={`/admin/negociacoes/${id}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para a proposta</Link>
+      <Link href={`/admin/negociacoes/${id}`} className="back-link">Voltar para a proposta</Link>
       <PageHeader title={`Editar ${p.number}`} />
       {removed.length > 0 && <Alert tone="warning">Saíram desta proposta por não estarem mais ativos: {removed.join(", ")}.</Alert>}
       <ProposalEditor id={id} target={`o:${p.opportunity_id ?? id}`} party={p.party_name ?? "Cliente"} targets={[]} lines={lines} limit={settings.max_discount} canApprove={can(session, "pricing.write")} back={`/admin/negociacoes/${id}`}

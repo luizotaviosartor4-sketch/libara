@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Badge, ButtonLink, Card, FloatingSquares, StoreScene } from "@/components/ui";
+import { Badge, ButtonLink, Card, HeroArt, StoreScene } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff, type CustomerStatus } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -92,8 +92,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Clientes</h1>
           <p className="mt-1.5 text-sm text-navy-100">{summary}</p>

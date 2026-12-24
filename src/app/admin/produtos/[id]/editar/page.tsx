@@ -23,8 +23,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!p) notFound();
   const categories = await categoryTree(supabase, p.category_id);
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href={`/admin/produtos/${id}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para o produto</Link>
+    <div className="lg:max-w-4xl space-y-6">
+      <Link href={`/admin/produtos/${id}`} className="back-link">Voltar para o produto</Link>
       <PageHeader title={`Editar ${p.name}`} />
       <ProductForm id={id} back={`/admin/produtos/${id}`} categories={categoryOptions(categories)} cost={!seesCost(session) ? "hidden" : p.cost_from_purchases ? "locked" : "edit"}
         initial={{

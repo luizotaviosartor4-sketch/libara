@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, Badge, buttonClass, Card, FloatingSquares } from "@/components/ui";
+import { Alert, Badge, buttonClass, Card, HeroArt } from "@/components/ui";
 import { ActiveToggle } from "@/components/ui/active-toggle";
 import { can, requireStaff } from "@/lib/auth/session";
 import { formatPercent, formatQty, grossMargin, unitLabel, UNITS } from "@/lib/products";
@@ -64,9 +64,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-5">
-      <Link href="/admin/produtos" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para os produtos</Link>
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <Link href="/admin/produtos" className="back-link">Voltar para os produtos</Link>
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <p className="text-sm text-navy-100">{[p.sku, p.category_name].filter(Boolean).join(" · ")}</p>
           <h1 className="mt-1 break-words text-2xl font-bold leading-tight sm:text-3xl">{name}</h1>

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Handshake, ListChecks, PackageX, Target, Truck, Users, type LucideIcon } from "lucide-react";
-import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
+import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Handshake, ListChecks, PackageX, Target, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
+import { Card, HeroArt, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { PERIODS } from "@/lib/crm/dashboard";
-import type { OrdersSummary } from "@/lib/orders";
+import { monthName } from "@/lib/intel";
+import { shortBRL, type OrdersSummary } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils/format";
+import { cn, formatBRL } from "@/lib/utils/format";
 import { MonthGoal } from "./month-goal";
 import { Performance } from "./performance";
 import { DashboardFilters, Sales } from "./sales";
@@ -60,6 +61,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const goods = stock?.data as { products: number; low: number; out: number } | undefined;
   const restock = goods?.products ? goods.low + goods.out : null;
 
+  const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+  const stats = [
+    ...(leads !== null ? [{ icon: Target, label: "Leads em aberto", value: leads, href: "/admin/aquisicao" }] : []),
+    ...(approved !== null ? [{ icon: Building2, label: "Clientes ativos", value: approved, href: "/admin/clientes?status=approved" }] : []),
+    ...(offers ? [{ icon: Handshake, label: "Propostas sem resposta", value: offers.open, href: "/admin/negociacoes?situacao=sent" }] : []),
+    ...(deals ? [{ icon: Truck, label: "Pedidos em andamento", value: moving, href: "/admin/distribuicao" }] : []),
+  ];
+  const issues = deals?.stages.issue ?? 0;
+  // Só o que pede uma atitude. O que está em zero não ocupa a tela.
+  const todo = [
+    { icon: TriangleAlert, count: issues, text: plural(issues, "entrega com problema", "entregas com problema"), href: "/admin/distribuicao?etapa=issue", urgent: true },
+    { icon: CalendarClock, count: overdue ?? 0, text: plural(overdue ?? 0, "contato atrasado na prospecção", "contatos atrasados na prospecção"), href: "/admin/aquisicao?contato=overdue", urgent: true },
+    { icon: ClipboardCheck, count: pending ?? 0, text: plural(pending ?? 0, "cadastro de cliente para aprovar", "cadastros de clientes para aprovar"), href: "/admin/clientes?status=pending", urgent: true },
+    { icon: PackageX, count: restock ?? 0, text: plural(restock ?? 0, "produto para repor no estoque", "produtos para repor no estoque"), href: "/admin/estoque", urgent: false },
+    { icon: ListChecks, count: tasks, text: plural(tasks, "tarefa sua em aberto", "tarefas suas em aberto"), href: "/admin/equipe", urgent: false },
+  ].filter((x) => x.count > 0);
+
   const companyFilled = Boolean((company?.data?.value as { legal_name?: string } | null)?.legal_name);
   const steps = manages
     ? [
@@ -75,38 +93,51 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <p className="text-sm text-navy-200">{today}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{firstName ? `Olá, ${firstName}` : "Dashboard"}</h1>
-          <p className="mt-2 max-w-xl text-sm text-navy-100">
-            {overdue === null ? "Situação atual dos cadastros da LIBARA."
-              : overdue > 0 ? `Você tem ${overdue} ${overdue === 1 ? "contato atrasado" : "contatos atrasados"} na prospecção.`
-              : "Nenhum contato atrasado na prospecção."}
-          </p>
-          {seesLeads && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {can(session, "crm.write") && <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>}
-              <ButtonLink href={overdue ? "/admin/aquisicao?contato=overdue" : "/admin/aquisicao"} variant="outlineInverted">
-                {overdue ? "Ver atrasados" : "Ver leads"}
-              </ButtonLink>
+          <h1 className="mt-0.5 pr-16 text-2xl font-bold leading-tight sm:text-3xl">{firstName ? `Olá, ${firstName}` : "Dashboard"}</h1>
+          {seesSales && deals ? (
+            <div className="mt-6">
+              <p className="text-sm text-navy-100">Vendido em {monthName(new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }))}</p>
+              <p className="mt-1 font-brand text-[2.5rem] font-semibold leading-none tracking-tight tabular-nums sm:text-6xl"><RollingNumber value={deals.sales_month_value} format={shortBRL} /></p>
+              <p className="mt-2.5 text-sm text-navy-100">
+                {deals.sales_month ? `${deals.sales_month} ${deals.sales_month === 1 ? "venda confirmada" : "vendas confirmadas"}` : "Nenhuma venda confirmada ainda"}
+                {deals.open_value > 0 && ` · ${formatBRL(deals.open_value)} a receber`}
+              </p>
             </div>
-          )}
+          ) : <p className="mt-2 max-w-xl text-sm text-navy-100">O que está acontecendo na LIBARA hoje.</p>}
         </div>
       </section>
 
-      <div className="stagger-list grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        {leads !== null && <Stat icon={Target} label="Leads em aberto" value={leads} href="/admin/aquisicao" />}
-        {overdue !== null && <Stat icon={CalendarClock} label="Contatos atrasados" value={overdue} href="/admin/aquisicao?contato=overdue" highlight={overdue > 0} />}
-        {approved !== null && <Stat icon={Building2} label="Clientes ativos" value={approved} href="/admin/clientes?status=approved" />}
-        {pending !== null && <Stat icon={ClipboardCheck} label="Cadastros para aprovar" value={pending} href="/admin/clientes?status=pending" highlight={pending > 0} />}
-        {offers && offers.total > 0 && <Stat icon={Handshake} label="Propostas aguardando resposta" value={offers.open} href="/admin/negociacoes?situacao=sent" />}
-        {deals && deals.total > 0 && <Stat icon={Truck} label="Pedidos em andamento" value={moving} href="/admin/distribuicao" highlight={Boolean(deals.stages.issue)} />}
-        {restock !== null && <Stat icon={PackageX} label="Produtos para repor" value={restock} href="/admin/estoque" highlight={restock > 0} />}
-        <Stat icon={Users} label="Pessoas na equipe" value={team} href="/admin/equipe/pessoas" />
-        <Stat icon={ListChecks} label="Minhas tarefas em aberto" value={tasks} href="/admin/equipe" />
-      </div>
+      {stats.length > 0 && (
+        <div className={cn("lift stagger-list grid grid-cols-2 gap-3", stats.length > 2 && "lg:grid-cols-4")}>
+          {stats.map((x) => <Stat key={x.label} {...x} />)}
+        </div>
+      )}
+
+      <section aria-labelledby="resolver">
+        <h2 id="resolver" className="pb-3 pt-1 text-xl font-semibold text-navy-950">Para resolver</h2>
+        {todo.length ? (
+          <ul className="stagger-list grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            {todo.map(({ icon: Icon, count, text, href, urgent }) => (
+              <li key={href}>
+                <Link href={href} className="group flex items-center gap-3.5 rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]">
+                  <span aria-hidden className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-12", urgent ? "bg-accent-500 text-navy-950" : "bg-navy-950 text-white")}><Icon className="h-5 w-5" /></span>
+                  <span className="min-w-0 flex-1 text-sm font-medium leading-snug text-navy-950"><span className="font-semibold tabular-nums">{count.toLocaleString("pt-BR")}</span> {text}</span>
+                  <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Card className="flex items-center gap-4 p-4">
+            <span aria-hidden className="animate-pop grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-100 text-accent-700"><Check className="h-5 w-5" strokeWidth={2.5} /></span>
+            <p className="text-sm text-neutral-700"><span className="block font-semibold text-navy-950">Tudo em dia</span>Nada atrasado nem esperando por você.</p>
+          </Card>
+        )}
+      </section>
 
       {seesSales && can(session, "reports.view") && <MonthGoal userId={session.userId} />}
       {(seesLeads || seesSales) && <DashboardFilters period={period} owner={id("responsavel")} segment={id("segmento")} />}
@@ -141,15 +172,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   );
 }
 
-function Stat({ icon: Icon, label, value, href, highlight }: { icon: LucideIcon; label: string; value: number; href?: string; highlight?: boolean }) {
-  const body = (
-    <Card className={cn("h-full p-4 sm:p-5", href && "group transition duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[0.97]")}>
-      <span aria-hidden className={cn("grid h-9 w-9 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110", highlight ? "bg-accent-500 text-navy-950" : "bg-neutral-100 text-neutral-700")}>
-        <Icon className="h-[1.125rem] w-[1.125rem]" />
-      </span>
-      <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-navy-950"><RollingNumber value={value} /></p>
-      <p className="mt-0.5 text-sm text-neutral-600">{label}</p>
-    </Card>
+function Stat({ icon: Icon, label, value, href }: { icon: LucideIcon; label: string; value: number; href: string }) {
+  return (
+    <Link href={href} className="block h-full rounded-[var(--radius-card)]">
+      <Card className="group h-full p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]">
+        <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-neutral-100 text-neutral-700 transition-transform duration-300 group-hover:-rotate-12"><Icon className="h-[1.125rem] w-[1.125rem]" /></span>
+        <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-navy-950"><RollingNumber value={value} /></p>
+        <p className="mt-0.5 text-sm leading-snug text-neutral-600">{label}</p>
+      </Card>
+    </Link>
   );
-  return href ? <Link href={href} className="block h-full rounded-[var(--radius-card)]">{body}</Link> : body;
 }

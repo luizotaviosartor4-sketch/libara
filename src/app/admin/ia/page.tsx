@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Settings2 } from "lucide-react";
-import { ButtonLink, Card, FloatingSquares } from "@/components/ui";
+import { ButtonLink, Card, HeroArt } from "@/components/ui";
 import { isAiConfigured } from "@/lib/ai/claude";
 import type { AiStatus, Turn } from "@/lib/ai/text";
 import type { Permission } from "@/lib/auth/permissions";
@@ -41,8 +41,8 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<R
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">LIBARA Intelligence</h1>
           <p className="mt-1.5 max-w-xl text-sm text-navy-100">Pergunte em português. A resposta usa os dados do sistema que você pode ver e mostra de onde veio.</p>

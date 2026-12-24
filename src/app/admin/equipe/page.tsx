@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FloatingSquares } from "@/components/ui";
+import { HeroArt } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { taskGroup } from "@/lib/tasks";
 import { leadOptions } from "../aquisicao/options";
@@ -27,14 +27,14 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
-      <TeamTabs active="tarefas" />
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Tarefas</h1>
           <p className="mt-1.5 text-sm text-navy-100">{summary}</p>
+          <div className="mt-5"><TeamTabs active="tarefas" /></div>
           {manages && (
-            <div className="mt-5 max-w-xs">
+            <div className="mt-3 max-w-sm">
               <FilterSelect path="/admin/equipe" name="responsavel" label="Mostrar" all="Minhas tarefas" value={who}
                 options={[{ id: "todas", name: "Toda a equipe" }, ...team.filter((p) => p.id !== session.userId)]} />
             </div>

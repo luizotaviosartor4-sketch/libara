@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, ButtonLink, Card, Field, Input, RollingNumber, Select } from "@/components/ui";
-import { PageHeader } from "@/components/ui/page-header";
+import { CalendarClock, CalendarPlus, CalendarX, ChevronDown, SlidersHorizontal, Target, type LucideIcon } from "lucide-react";
+import { ButtonLink, Card, HeroArt, RollingNumber, StoreScene } from "@/components/ui";
+import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff } from "@/lib/auth/session";
 import { CONTACT_FILTERS, endOfToday, LEAD_RATINGS, searchTerm, type ContactFilter } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
-import { formatBRL, formatPhone } from "@/lib/utils/format";
+import { cn, formatBRL, formatPhone } from "@/lib/utils/format";
 import { UF } from "@/lib/validation/uf";
+import { Avatar } from "../clientes/parts";
+import { FilterSelect } from "../funil/filter-select";
 import { NextContact, RatingBadge, StageBadge } from "./badges";
-import { leadOptions, type Option } from "./options";
+import { leadOptions } from "./options";
 
 export const metadata: Metadata = { title: "Aquisição de lojistas" };
 
-const PAGE_SIZE = 25;
+const PATH = "/admin/aquisicao";
+const PAGE_SIZE = 24;
 const FILTERS = ["q", "etapa", "classe", "segmento", "responsavel", "estado", "contato"] as const;
 type Filters = Record<(typeof FILTERS)[number], string>;
 const isUuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
@@ -61,112 +65,114 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const count = list.count ?? 0;
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
   const filtered = FILTERS.some((k) => f[k]);
-  const pageHref = (n: number) => `/admin/aquisicao?${new URLSearchParams([...FILTERS.filter((k) => f[k]).map((k): [string, string] => [k, f[k]]), ["pagina", String(n)]])}`;
+  const pageHref = (n: number) => `${PATH}?${new URLSearchParams([...FILTERS.filter((k) => f[k]).map((k): [string, string] => [k, f[k]]), ["pagina", String(n)]])}`;
+
+  const params = Object.fromEntries(FILTERS.filter((k) => k !== "q" && f[k]).map((k) => [k, f[k]]));
+  const more = (["segmento", "responsavel", "estado", "contato"] as const).filter((k) => f[k]).length;
+  const shortcut = (k: ContactFilter) => `${PATH}?contato=${k}`;
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Aquisição de lojistas" description="Lojas em prospecção, com classificação e controle de contatos.">
-        {writes && (
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href="/admin/aquisicao/importar" variant="outline">Importar planilha</ButtonLink>
-            <ButtonLink href="/admin/aquisicao/novo">Novo lead</ButtonLink>
+    <div className="space-y-5">
+      <section className="hero">
+        <HeroArt />
+        <div className="stagger-list relative">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="max-w-[17rem] text-3xl font-bold leading-tight sm:max-w-none sm:text-4xl">Aquisição de lojistas</h1>
+              <p className="mt-1.5 text-sm text-navy-100">
+                {filtered ? `${count.toLocaleString("pt-BR")} ${count === 1 ? "lead encontrado" : "leads encontrados"}` : "Lojas em prospecção e os próximos contatos."}
+              </p>
+            </div>
+            {writes && (
+              <div className="flex flex-wrap gap-2">
+                <ButtonLink href={`${PATH}/novo`}>Novo lead</ButtonLink>
+                <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar planilha</ButtonLink>
+              </div>
+            )}
           </div>
-        )}
-      </PageHeader>
+          <div className="mt-5 grid max-w-4xl grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="col-span-2 lg:col-span-1"><SearchBox path={PATH} params={params} q={f.q} label="Buscar leads" placeholder="Loja, telefone, cidade ou produto" /></div>
+            <FilterSelect path={PATH} name="etapa" label="Etapa" all="Em aberto" value={f.etapa} options={[{ id: "todas", name: "Todas" }, ...stages.data!.map((s) => ({ id: s.code, name: s.name }))]} />
+            <FilterSelect path={PATH} name="classe" label="Classificação" all="Todas" value={f.classe} options={[...LEAD_RATINGS.map((r) => ({ id: r, name: `Classe ${r}` })), { id: "sem", name: "Sem classificação" }]} />
+          </div>
+          <details open={more > 0} className="group mt-3 max-w-4xl">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-xl py-2 text-sm font-medium text-navy-100 hover:text-white [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontal aria-hidden className="h-4 w-4 text-accent-500" />Mais filtros{more > 0 && ` (${more})`}
+              <ChevronDown aria-hidden className="h-4 w-4 transition duration-300 group-open:rotate-180" />
+            </summary>
+            <div className="mt-2 grid grid-cols-2 gap-3 group-open:animate-enter lg:grid-cols-4">
+              <FilterSelect path={PATH} name="segmento" label="Segmento" all="Todos" value={f.segmento} options={options.segments} />
+              <FilterSelect path={PATH} name="responsavel" label="Responsável" all="Todos" value={f.responsavel} options={[...options.team, { id: "sem", name: "Sem responsável" }]} />
+              <FilterSelect path={PATH} name="estado" label="Estado" all="Todos" value={f.estado} options={UF.map((u) => ({ id: u, name: u }))} />
+              <FilterSelect path={PATH} name="contato" label="Próximo contato" all="Qualquer" value={f.contato} options={(Object.keys(CONTACT_FILTERS) as ContactFilter[]).map((k) => ({ id: k, name: CONTACT_FILTERS[k] }))} />
+            </div>
+          </details>
+        </div>
+      </section>
 
-      <div className="stagger-list grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Stat label="Leads em aberto" value={total.count!} href="/admin/aquisicao" />
-        <Stat label="Contatos atrasados" value={overdue.count!} href="/admin/aquisicao?contato=overdue" alert />
-        <Stat label="Ainda para hoje" value={due.count!} href="/admin/aquisicao?contato=today" />
-        <Stat label="Sem próximo contato" value={unset.count!} href="/admin/aquisicao?contato=none" />
+      <div className="lift stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Target} label="Leads em aberto" value={total.count!} href={PATH} on={!filtered} />
+        <Stat icon={CalendarX} label="Contatos atrasados" value={overdue.count!} href={shortcut("overdue")} on={f.contato === "overdue"} alert />
+        <Stat icon={CalendarClock} label="Ainda para hoje" value={due.count!} href={shortcut("today")} on={f.contato === "today"} />
+        <Stat icon={CalendarPlus} label="Sem próximo contato" value={unset.count!} href={shortcut("none")} on={f.contato === "none"} />
       </div>
 
-      <Card className="p-4 sm:p-5">
-        <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Buscar" htmlFor="q" className="sm:col-span-2">
-            <Input id="q" name="q" key={f.q} defaultValue={f.q} placeholder="Loja, contato, telefone, cidade ou produto" />
-          </Field>
-          <Filter name="etapa" label="Etapa" value={f.etapa} empty="Em aberto"
-            options={[{ id: "todas", name: "Todas" }, ...stages.data!.map((s) => ({ id: s.code, name: s.name }))]} />
-          <Filter name="classe" label="Classificação" value={f.classe} empty="Todas"
-            options={[...LEAD_RATINGS.map((r) => ({ id: r, name: `Classe ${r}` })), { id: "sem", name: "Sem classificação" }]} />
-          <Filter name="segmento" label="Segmento" value={f.segmento} empty="Todos" options={options.segments} />
-          <Filter name="responsavel" label="Responsável" value={f.responsavel} empty="Todos"
-            options={[...options.team, { id: "sem", name: "Sem responsável" }]} />
-          <Filter name="estado" label="Estado" value={f.estado} empty="Todos" options={UF.map((u) => ({ id: u, name: u }))} />
-          <Filter name="contato" label="Próximo contato" value={f.contato} empty="Qualquer"
-            options={(Object.keys(CONTACT_FILTERS) as ContactFilter[]).map((k) => ({ id: k, name: CONTACT_FILTERS[k] }))} />
-          <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-            <Button variant="secondary">Filtrar</Button>
-            {filtered && <ButtonLink href="/admin/aquisicao" variant="ghost">Limpar</ButtonLink>}
-          </div>
-        </form>
-      </Card>
-
       {!leads.length ? (
-        <Card className="p-10 text-center text-sm text-neutral-600">
-          <p>{filtered || page > 1 ? "Nenhum lead encontrado com esses filtros." : "Nenhum lead em aberto."}</p>
-          {!filtered && writes && <ButtonLink href="/admin/aquisicao/novo" className="mt-4">Cadastrar o primeiro lead</ButtonLink>}
-          {!filtered && writes && <p className="mt-3">Já tem uma lista? <Link href="/admin/aquisicao/importar" className="font-medium text-accent-700 hover:underline">Importe da planilha</Link>.</p>}
+        <Card key={`vazio-${filtered}`} className="overflow-hidden px-6 pb-9 pt-7 text-center">
+          <StoreScene className="mx-auto w-52" />
+          <div className="stagger-list">
+            <h2 className="mt-4 text-lg font-semibold text-navy-950">{filtered || page > 1 ? "Nenhum lead com esses filtros" : "Nenhum lead em aberto"}</h2>
+            <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-neutral-600">{filtered || page > 1 ? "Mude a busca ou os filtros." : "Cadastre uma loja ou traga sua lista de uma planilha."}</p>
+            {filtered || page > 1 ? <ButtonLink href={PATH} variant="outline" className="mt-5">Limpar filtros</ButtonLink> : writes && (
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <ButtonLink href={`${PATH}/novo`}>Cadastrar lead</ButtonLink>
+                <ButtonLink href={`${PATH}/importar`} variant="outline">Importar planilha</ButtonLink>
+              </div>
+            )}
+          </div>
         </Card>
       ) : (
-        <Card>
-          <ul className="stagger-list divide-y divide-neutral-100">
+        <>
+          <ul key={`${new URLSearchParams(f)}-${page}`} className="stagger-list grid grid-cols-1 gap-3 lg:grid-cols-2">
             {leads.map((l) => (
               <li key={l.id}>
-                <Link href={`/admin/aquisicao/${l.id}`} className="grid gap-x-6 gap-y-2 px-4 py-4 text-sm hover:bg-neutral-50 sm:px-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
-                  <div className="min-w-0">
-                    <p className="break-words font-medium text-neutral-900">{l.company_name}</p>
-                    <p className="break-words text-neutral-600">
-                      {[l.contact_name, l.whatsapp || l.phone ? formatPhone((l.whatsapp ?? l.phone)!) : null].filter(Boolean).join(" · ") || "Sem contato informado"}
-                    </p>
-                    <p className="break-words text-neutral-600">{[[l.city, l.state].filter(Boolean).join(" / "), l.segment_name].filter(Boolean).join(" · ")}</p>
-                  </div>
-                  <div className="space-y-1.5">
-                    <p className="flex flex-wrap gap-1.5"><StageBadge code={l.stage_code} name={l.stage_name} /><RatingBadge rating={l.rating} /></p>
-                    {l.purchase_potential !== null && <p className="text-neutral-700">{formatBRL(l.purchase_potential)} por mês</p>}
-                  </div>
-                  <div>
-                    <p><span className="text-neutral-600">Próximo contato: </span><NextContact at={l.next_contact_at} /></p>
-                    <p className="text-neutral-600">{l.owner_name ? `Responsável: ${l.owner_name}` : "Sem responsável"}</p>
+                <Link href={`${PATH}/${l.id}`} className="group flex h-full items-start gap-3.5 rounded-2xl border border-neutral-200/80 bg-white p-4 text-sm shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]">
+                  <Avatar name={l.company_name ?? ""} />
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-base font-semibold leading-snug text-navy-950">{l.company_name}</p>
+                    <p className="mt-0.5 break-words text-neutral-600">{[[l.city, l.state].filter(Boolean).join(" / "), l.segment_name].filter(Boolean).join(" · ") || "Cidade não informada"}</p>
+                    <p className="break-words text-neutral-600">{[l.contact_name, l.whatsapp || l.phone ? formatPhone((l.whatsapp ?? l.phone)!) : null].filter(Boolean).join(" · ") || "Sem contato informado"}</p>
+                    <p className="mt-2.5 flex flex-wrap items-center gap-1.5"><StageBadge code={l.stage_code} name={l.stage_name} />{l.rating && <RatingBadge rating={l.rating} />}</p>
+                    <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-neutral-100 pt-3">
+                      <p><span className="block text-xs text-neutral-600">Próximo contato</span><NextContact at={l.next_contact_at} /></p>
+                      {l.purchase_potential !== null && <p className="font-semibold tabular-nums text-navy-950">{formatBRL(l.purchase_potential)}<span className="text-xs font-normal text-neutral-600"> por mês</span></p>}
+                    </div>
+                    <p className="mt-1.5 text-xs text-neutral-600">{l.owner_name ? `Responsável: ${l.owner_name}` : "Sem responsável"}</p>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 px-4 py-3 text-sm text-neutral-600 sm:px-5">
-            <span>{count} {count === 1 ? "lead" : "leads"}</span>
-            {pages > 1 && (
-              <span className="flex items-center gap-2">
-                {page > 1 && <ButtonLink href={pageHref(page - 1)} variant="outline" size="sm">Anterior</ButtonLink>}
-                Página {page} de {pages}
-                {page < pages && <ButtonLink href={pageHref(page + 1)} variant="outline" size="sm">Próxima</ButtonLink>}
-              </span>
-            )}
-          </div>
-        </Card>
+          {pages > 1 && (
+            <nav aria-label="Páginas" className="flex items-center justify-center gap-3 text-sm text-neutral-600">
+              {page > 1 && <ButtonLink href={pageHref(page - 1)} variant="outline" size="sm">Anterior</ButtonLink>}
+              Página {page} de {pages}
+              {page < pages && <ButtonLink href={pageHref(page + 1)} variant="outline" size="sm">Próxima</ButtonLink>}
+            </nav>
+          )}
+        </>
       )}
     </div>
   );
 }
 
-function Filter({ name, label, value, empty, options }: { name: string; label: string; value: string; empty: string; options: Option[] }) {
-  return (
-    <Field label={label} htmlFor={name}>
-      <Select id={name} name={name} key={value} defaultValue={value}>
-        <option value="">{empty}</option>
-        {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-      </Select>
-    </Field>
-  );
-}
-
-function Stat({ label, value, href, alert }: { label: string; value: number; href: string; alert?: boolean }) {
+function Stat({ icon: Icon, label, value, href, on, alert }: { icon: LucideIcon; label: string; value: number; href: string; on?: boolean; alert?: boolean }) {
   return (
     <Link href={href} className="block h-full rounded-[var(--radius-card)]">
-      <Card className="h-full p-4 transition duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[0.97] sm:p-5">
-        <p className="text-sm text-neutral-600">{label}</p>
-        <p className={`mt-2 text-3xl font-semibold tabular-nums ${alert && value > 0 ? "text-red-700" : "text-navy-950"}`}><RollingNumber value={value} /></p>
+      <Card className={cn("group h-full p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]", on && "ring-2 ring-accent-600")}>
+        <span aria-hidden className={cn("grid h-9 w-9 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-12", alert && value > 0 ? "bg-accent-500 text-navy-950" : "bg-neutral-100 text-neutral-700")}><Icon className="h-[1.125rem] w-[1.125rem]" /></span>
+        <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-navy-950"><RollingNumber value={value} /></p>
+        <p className="mt-0.5 text-sm text-neutral-600">{label}</p>
       </Card>
     </Link>
   );

@@ -11,8 +11,8 @@ export default async function NewLeadPage() {
   const session = await requireStaff("crm.write");
   const options = await leadOptions();
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href="/admin/aquisicao" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para os leads</Link>
+    <div className="lg:max-w-4xl space-y-6">
+      <Link href="/admin/aquisicao" className="back-link">Voltar para os leads</Link>
       <PageHeader title="Novo lead" description="Só o nome da loja é obrigatório. O lead entra no funil em “Lead identificado”." />
       <LeadForm initial={{ owner_id: session.userId }} {...options} />
     </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BarList } from "@/components/charts/bar-list";
 import { EvolutionChart } from "@/components/charts/evolution-chart";
-import { Card, FloatingSquares, RollingNumber, StoreScene } from "@/components/ui";
+import { Card, HeroArt, RollingNumber, StoreScene } from "@/components/ui";
 import { ShelfScene } from "@/components/ui/shelf-scene";
 import { requireStaff } from "@/lib/auth/session";
 import { change } from "@/lib/crm/dashboard";
@@ -46,8 +46,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <div className="space-y-5 print:hidden">
-        <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-          <FloatingSquares />
+        <section className="hero">
+          <HeroArt />
           <div className="stagger-list relative">
             <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Relatórios</h1>
             <p className="mt-1.5 max-w-xl text-sm text-navy-100">Escolha o período, confira na tela e leve em planilha ou PDF.</p>

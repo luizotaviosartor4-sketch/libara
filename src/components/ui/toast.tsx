@@ -25,7 +25,7 @@ export function Toast({ notice, onClose, children }: { notice: Notice | null; on
   // eslint-disable-next-line react-hooks/exhaustive-deps -- só importa qual aviso está aberto
   }, [key]);
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-5 z-40 flex justify-center">
+    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 lg:bottom-5 flex justify-center">
       {notice && (
         <div key={notice.key} className={cn("animate-enter pointer-events-auto w-full max-w-md rounded-2xl p-4 text-white shadow-2xl", notice.error ? "bg-red-700" : "brand-surface")}>
           <div className="flex items-start gap-3">

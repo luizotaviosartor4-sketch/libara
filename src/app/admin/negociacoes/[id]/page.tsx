@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, Card, FloatingSquares } from "@/components/ui";
+import { Alert, Card, HeroArt } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { whatsappUrl } from "@/lib/crm/leads";
 import { formatPercent, formatQty, grossMargin } from "@/lib/products";
@@ -70,9 +70,9 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <div className="space-y-5 print:hidden">
-        <Link href="/admin/negociacoes" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para as negociações</Link>
-        <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-          <FloatingSquares />
+        <Link href="/admin/negociacoes" className="back-link">Voltar para as negociações</Link>
+        <section className="hero">
+          <HeroArt />
           <div className="stagger-list relative">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5"><p className="text-sm text-navy-100">Proposta {p.number}</p><SituationBadge value={situation} /></div>
             <h1 className="mt-1.5 break-words text-2xl font-bold leading-tight sm:text-3xl">{profile ? <Link href={profile} className="hover:underline">{party}</Link> : party}</h1>

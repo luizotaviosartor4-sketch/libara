@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Card, FloatingSquares, StoreScene } from "@/components/ui";
+import { ButtonLink, Card, HeroArt, StoreScene } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff } from "@/lib/auth/session";
 import type { Deal } from "@/lib/crm/pipeline";
@@ -44,8 +44,8 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Funil comercial</h1>
           <p className="mt-1.5 text-sm text-navy-100">

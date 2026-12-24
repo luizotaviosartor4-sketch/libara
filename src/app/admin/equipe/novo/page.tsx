@@ -11,7 +11,7 @@ export default async function NewStaffPage() {
   await requireStaff("staff.manage");
   return (
     <div className="space-y-6">
-      <Link href="/admin/equipe/pessoas" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para a equipe</Link>
+      <Link href="/admin/equipe/pessoas" className="back-link">Voltar para a equipe</Link>
       <PageHeader title="Novo acesso" description="A pessoa entra com uma senha provisória, gerada aqui, e pode trocá-la no menu." />
       <NewStaffForm roles={await assignableRoles()} />
     </div>
