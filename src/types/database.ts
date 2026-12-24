@@ -4638,6 +4638,39 @@ export type Database = {
         }[]
       }
       reopen_proposal: { Args: { p_id: string }; Returns: undefined }
+      report_finance: {
+        Args: {
+          p_from: string
+          p_limit?: number
+          p_show?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      report_guard: {
+        Args: { p_from: string; p_needs: string[]; p_to: string }
+        Returns: undefined
+      }
+      report_sales: {
+        Args: {
+          p_from: string
+          p_group?: string
+          p_limit?: number
+          p_owner?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      report_stock: {
+        Args: {
+          p_from: string
+          p_limit?: number
+          p_show?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      report_team: { Args: { p_from: string; p_to: string }; Returns: Json }
       reserve_order: { Args: { p_id: string }; Returns: number }
       reserve_stock: {
         Args: {

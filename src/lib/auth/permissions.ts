@@ -74,7 +74,7 @@ export type NavItem = {
 };
 
 /** Fase atual concluída. Ao entregar uma fase, aumente este número. */
-export const CURRENT_PHASE = 5;
+export const CURRENT_PHASE = 6;
 
 export const SETTINGS_PERMISSIONS = ["settings.write", "segments.write", "products.write"] as const;
 

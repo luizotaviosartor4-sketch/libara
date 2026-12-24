@@ -163,3 +163,13 @@ Nada é enviado para fora do sistema.
 - Testada com respostas simuladas. Falta conferir com a chave real, depois de criada a conta.
 
 ## ☐ Fase 6 — Relatórios, testes e melhorias
+
+**Parte 1 — Relatórios (construída).** Em `/admin/relatorios`: Vendas (por data, venda, cliente, produto, vendedor,
+categoria ou segmento), Estoque, Financeiro e Equipe, com período de até 2 anos.
+- As contas ficam no banco (`report_sales`, `report_stock`, `report_finance`, `report_team`) e respeitam o RLS de quem abre.
+  Venda conta na confirmação; pedido cancelado não conta. Cada aba só aparece para quem tem a permissão dela.
+- A mesma estrutura (`src/lib/reports/build.ts`) monta a tela, a planilha e o PDF, então os três mostram os mesmos números.
+- Planilha `.xlsx` em `/api/relatorios`, até 5.000 linhas; tela e PDF, até 1.000. Quando corta, avisa; o total considera tudo.
+- O PDF é a impressão do próprio aparelho ("Salvar como PDF").
+
+**Parte 2 — Testes e melhorias.** Segurança, velocidade e revisão do sistema inteiro no celular.
