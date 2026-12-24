@@ -35,3 +35,8 @@ export const staffSchema = z.object({
 export const newStaffSchema = staffSchema.extend({
   email: z.string().trim().toLowerCase().email("E-mail inválido"),
 });
+
+const perDay = (max: number) => z.string().trim().regex(/^\d{1,4}$/, `De 1 a ${max}`).transform(Number).pipe(z.number().min(1, `De 1 a ${max}`).max(max, `De 1 a ${max}`));
+/** Limites de perguntas à IA. Os mesmos tetos valem no banco (ai_status). */
+export const aiSettingsSchema = z.object({ on: z.string().optional().transform((v) => v === "on"), person: perDay(500), company: perDay(5000) })
+  .refine((v) => v.company >= v.person, { path: ["company"], message: "Precisa ser igual ou maior que o de cada pessoa" });

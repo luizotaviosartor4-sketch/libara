@@ -9,9 +9,9 @@ variáveis que faltam.
 | Supabase | 1 ✔ | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | O site mostra `/configuracao-pendente` |
 | Cobrança automática (PIX, cartão, boleto) | 6 | `PAYMENT_PROVIDER`, `PAYMENT_API_KEY`, `PAYMENT_WEBHOOK_SECRET` | As parcelas são registradas no pedido e a baixa é manual, feita pelo financeiro |
 | Transferência bancária | 6 | `BANK_TRANSFER_INFO` | Opção oculta no checkout |
-| E-mail transacional | 5 | `EMAIL_PROVIDER` + `RESEND_API_KEY` ou `SMTP_*`, `EMAIL_FROM` | As notificações ficam só no sistema; a fila marca os itens como `skipped` |
-| WhatsApp Business (Meta Cloud API) | 5 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` | Idem |
-| Claude (Anthropic) | 5 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | O assistente de IA mostra "não configurado" |
+| E-mail transacional | 6 | `EMAIL_PROVIDER` + `RESEND_API_KEY` ou `SMTP_*`, `EMAIL_FROM` | As notificações ficam só no sistema; a fila marca os itens como `skipped` |
+| WhatsApp Business (Meta Cloud API) | 6 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` | Idem |
+| Claude (Anthropic) | 5 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | O assistente de IA mostra "Falta ligar a IA" |
 | Frete | 6 | a definir (tabela própria ou API como Melhor Envio) | O valor do frete é digitado na proposta |
 | CEP (ViaCEP) | 1 ✔ | — (serviço público) | Endereço digitado manualmente |
 

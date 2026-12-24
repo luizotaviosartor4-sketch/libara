@@ -151,7 +151,15 @@ Nada é enviado para fora do sistema.
 - Metas (`goals_overview`, `save_goals`): por mês, da empresa e de cada pessoa. Mês encerrado não muda. A venda que bate a
   meta avisa no sino uma vez. Definir metas exige `crm.manage_goals`; ver exige `reports.view`.
 
-**Parte 3 — IA.** Assistente com Claude (Anthropic) limitado aos dados que a pessoa já pode ver, com a fonte dos números.
-Escreve mensagens, mas não envia. Requer `ANTHROPIC_API_KEY`.
+**Parte 3 — IA (construída).** Assistente em `/admin/ia`, com Claude (Anthropic). Só lê, pela sessão de quem pergunta.
+- As consultas ficam em `src/lib/ai/tools.ts`; cada uma só é oferecida a quem tem a permissão. A lista "De onde vieram os
+  dados" é montada pelo sistema, não pela IA, e link que não veio de uma consulta vira texto.
+- Telefone, e-mail e documentos são retirados da pergunta e das consultas antes de sair (`src/lib/ai/text.ts`).
+- Escreve mensagens, mas não envia: a pessoa copia ou abre o WhatsApp.
+- Limites por pessoa e da empresa, liga/desliga e consumo em Configurações → IA. Pergunta que falha não gasta o limite.
+- Requer `ANTHROPIC_API_KEY` na Vercel; `ANTHROPIC_MODEL` troca o modelo. O provedor está só em `src/lib/ai/claude.ts`.
+- O padrão é o Claude Haiku, o mais barato. Com um modelo maior, se ele recusar por engano, a própria Anthropic tenta com
+  outro (`fallbacks`), cobrado na mesma conta.
+- Testada com respostas simuladas. Falta conferir com a chave real, depois de criada a conta.
 
 ## ☐ Fase 6 — Relatórios, testes e melhorias
