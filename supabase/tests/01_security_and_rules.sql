@@ -240,6 +240,10 @@ select tests.logout();
 
 -- Vitrine pública
 set role anon;
+select tests.ok((select count(*) from public.v_catalog) = 0 and not public.store_is_open(), 'loja fechada: visitante não vê produto nenhum');
+reset role;
+update public.settings set value='true' where key='store_open';
+set role anon;
 select tests.ok((select public_price is null and availability = 'in_stock' from public.v_catalog where sku='LB-CB-001'),
   'vitrine pública sem preço por padrão, com disponibilidade');
 reset role;
@@ -247,7 +251,7 @@ update public.settings set value='true' where key='show_prices_public';
 set role anon;
 select tests.ok((select public_price from public.v_catalog where sku='LB-CB-001') = 20.00, 'preço público quando configurado');
 reset role;
-update public.settings set value='false' where key='show_prices_public';
+update public.settings set value='false' where key in ('show_prices_public', 'store_open');
 
 -- Busca
 select tests.ok((select count(*) from public.products where search @@ websearch_to_tsquery('portuguese', public.f_unaccent('cabo'))) = 1,

@@ -12,7 +12,7 @@ import { ProposalDocument } from "../../negociacoes/[id]/document";
 import { seesCost } from "../../produtos/access";
 import { ProductPhoto } from "../../produtos/parts";
 import { OrderBadge, OrderPath, PaymentBadge } from "../parts";
-import { DeliveryCard, NoteForm, OrderControls, PaymentCard, ReserveButton } from "./controls";
+import { DeliveryCard, NoteForm, OrderControls, PaymentCard, ReserveButton, ShippingCard } from "./controls";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 /** O navegador usa o título como nome do PDF. */
@@ -55,7 +55,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const cancelled = status === "cancelled";
   const issue = o.situation === "issue";
   const person = new Map(team.data!.map((t) => [t.id, t.full_name || String(t.email)]));
-  const who = (user: string | null) => person.get(user ?? "") ?? "Sistema";
+  // Pedido sem proposta foi feito pelo lojista na loja.
+  const fromStore = !o.proposal_id;
+  const who = (user: string | null) => person.get(user ?? "") ?? (user && fromStore ? "Cliente" : "Sistema");
   const cover = new Map(covers.data!.map((x) => [x.id, x.cover]));
   const held = new Map<string, number>();
   for (const r of reserved.data!) held.set(r.product_id, (held.get(r.product_id) ?? 0) + r.quantity);
@@ -97,7 +99,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         {issue && <Alert tone="error" title="Ocorrência em aberto">{o.issue_reason}</Alert>}
         {cancelled && <Alert tone="warning" title="Pedido cancelado">{o.cancel_reason}{Number(o.paid_total) > 0 && ` O cliente já tinha pago ${formatBRL(o.paid_total)}: combine a devolução com ele.`}</Alert>}
         {status === "pending" && pendingCustomer && <Alert tone="warning" title="Cadastro aguardando aprovação">Aprove o cliente em CRM para poder confirmar a venda. <Link href={`/admin/clientes/${o.customer_id}`} className="font-medium underline">Abrir cliente</Link></Alert>}
-        {status === "pending" && !pendingCustomer && <Alert tone="info" title="Ainda não é venda">Só entra no faturamento quando você confirma. O estoque disponível já está reservado.</Alert>}
+        {status === "pending" && !pendingCustomer && <Alert tone="info" title={fromStore ? "Pedido feito na loja" : "Ainda não é venda"}>{fromStore ? "Combine o frete e o pagamento com o lojista e confirme a venda. O estoque já está reservado." : "Só entra no faturamento quando você confirma. O estoque disponível já está reservado."}</Alert>}
         {o.missing_count > 0 && <Alert tone="warning" title={`Falta mercadoria de ${o.missing_count} ${o.missing_count === 1 ? "produto" : "produtos"}`}><span className="block">Quando a mercadoria entrar no estoque, reserve para este pedido.</span>{(canSell || canMove) && <ReserveButton id={id} />}</Alert>}
 
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
@@ -129,6 +131,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <div className="space-y-5 lg:row-span-2">
             <PaymentCard installments={installments} method={o.payment_method && PAYMENT_METHODS[o.payment_method]} terms={o.payment_terms} canReceive={can(session, "finance.write") && !cancelled} confirmed={Boolean(o.confirmed_at)} />
             <DeliveryCard id={id} pickup={o.pickup} address={address} lines={addressLines(address)} contact={o.contact_name ?? ""} terms={o.delivery_terms} carrier={o.carrier} tracking={o.tracking_code} canEdit={waiting && (canSell || canMove)} />
+            {fromStore && status === "pending" && canSell && !o.pickup && <ShippingCard id={id} amount={o.shipping_total ?? 0} />}
           </div>
             <Card className="min-w-0 p-5">
               <h2 className="font-semibold text-navy-950">Histórico</h2>

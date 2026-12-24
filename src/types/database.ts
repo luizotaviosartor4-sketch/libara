@@ -3825,6 +3825,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          images: string[] | null
           is_featured: boolean
           launched_at: string | null
           min_order_qty: number
@@ -3833,6 +3834,7 @@ export type Database = {
           public_price: number | null
           public_suggested_retail_price: number | null
           search: unknown
+          search_text: string | null
           short_description: string | null
           sku: string
           slug: string
@@ -4328,6 +4330,7 @@ export type Database = {
         Args: { p_role: Database["public"]["Enums"]["staff_role"] }
         Returns: boolean
       }
+      cancel_my_order: { Args: { p_id: string }; Returns: undefined }
       cancel_order: {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
@@ -4397,6 +4400,7 @@ export type Database = {
         Returns: undefined
       }
       format_brl: { Args: { p: number }; Returns: string }
+      format_qty: { Args: { p: number }; Returns: string }
       goals_overview: { Args: { p_month?: string }; Returns: Json }
       has_permission: { Args: { p_code: string }; Returns: boolean }
       has_permission_for: {
@@ -4496,6 +4500,7 @@ export type Database = {
         Returns: undefined
       }
       min_order_amount_for: { Args: { p_customer: string }; Returns: number }
+      my_cart: { Args: Record<PropertyKey, never>; Returns: Json }
       my_min_order_amount: { Args: Record<PropertyKey, never>; Returns: number }
       my_permissions: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_price: {
@@ -4576,6 +4581,15 @@ export type Database = {
           title: string
         }[]
       }
+      place_order: {
+        Args: {
+          p_address?: string
+          p_expected: number
+          p_notes?: string
+          p_pickup: boolean
+        }
+        Returns: string
+      }
       proposal_discount_limit: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4638,6 +4652,7 @@ export type Database = {
         }[]
       }
       reopen_proposal: { Args: { p_id: string }; Returns: undefined }
+      repeat_order: { Args: { p_id: string }; Returns: Json }
       report_finance: {
         Args: {
           p_from: string
@@ -4710,6 +4725,10 @@ export type Database = {
         Returns: string
       }
       send_proposal: { Args: { p_id: string }; Returns: string }
+      set_cart_item: {
+        Args: { p_product: string; p_quantity: number }
+        Returns: undefined
+      }
       set_customer_status: {
         Args: {
           p_customer: string
@@ -4755,6 +4774,10 @@ export type Database = {
         Args: { p_address?: Json; p_id: string; p_pickup: boolean }
         Returns: undefined
       }
+      set_order_shipping: {
+        Args: { p_amount: number; p_id: string }
+        Returns: undefined
+      }
       set_product_cost: {
         Args: { p_cost: number; p_product: string }
         Returns: undefined
@@ -4767,6 +4790,29 @@ export type Database = {
         Returns: number
       }
       stock_summary: { Args: { p_idle_days?: number }; Returns: Json }
+      store_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          parent_id: string
+          products: number
+          slug: string
+        }[]
+      }
+      store_customer: { Args: Record<PropertyKey, never>; Returns: string }
+      store_is_open: { Args: Record<PropertyKey, never>; Returns: boolean }
+      store_problem: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["products"]["Row"],
+            Database["public"]["Tables"]["products"]["ComputedFields"]
+          >
+          p_price: number
+          p_quantity: number
+        }
+        Returns: string
+      }
       today_br: { Args: Record<PropertyKey, never>; Returns: string }
       undo_payment: { Args: { p_receivable: string }; Returns: undefined }
       undo_stock_movement: { Args: { p_id: number }; Returns: number }

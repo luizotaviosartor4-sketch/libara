@@ -57,7 +57,8 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     await supabase.rpc("log_action", { p_action: "staff.login", p_entity: "profiles", p_entity_id: data.user.id });
   }
 
-  redirect(safeNextPath(parsed.data.next, isStaff ? "/admin" : "/conta"));
+  const home = isStaff ? "/admin" : (await supabase.rpc("store_is_open")).data ? "/loja" : "/conta";
+  redirect(safeNextPath(parsed.data.next, home));
 }
 
 /* -------------------------------------------------------------------------- */

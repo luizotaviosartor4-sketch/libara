@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/ui";
+import { cn } from "@/lib/utils/format";
 
 /**
  * Barra no topo enquanto a próxima tela carrega: o toque tem resposta imediata.
@@ -10,7 +11,7 @@ import { LogoMark } from "@/components/ui";
  * Preferida ao loading.tsx porque o React mantém a tela provisória por ~300 ms,
  * mais do que a maioria das telas leva para chegar.
  */
-export function NavigationProgress() {
+export function NavigationProgress({ full }: { /** Tela sem o menu lateral. */ full?: boolean }) {
   const path = usePathname();
   const current = `${path}?${useSearchParams()}`;
   const [pending, setPending] = useState(false);
@@ -57,7 +58,7 @@ export function NavigationProgress() {
           <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 overflow-hidden">
             <div className="animate-progress h-full origin-left bg-accent-500" />
           </div>
-          <div aria-hidden className="animate-late-in pointer-events-none fixed inset-0 z-40 grid place-items-center bg-neutral-50/60 lg:left-[272px]">
+          <div aria-hidden className={cn("animate-late-in pointer-events-none fixed inset-0 z-40 grid place-items-center bg-neutral-50/60", !full && "lg:left-[272px]")}>
             <span className="brand-surface grid h-20 w-20 place-items-center rounded-3xl shadow-xl">
               <LogoMark className="h-9" />
             </span>

@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { BadgeCheck, CircleAlert, FileDown, MapPin, MessageCircle, Store, Undo2, X } from "lucide-react";
 import { Alert, Badge, Button, Card, Field, Input, inputClass, Select } from "@/components/ui";
+import { Confetti } from "@/components/ui/confetti";
 import { Sheet } from "@/components/ui/sheet";
 import { Toast, type Notice } from "@/components/ui/toast";
 import type { ActionState } from "@/lib/actions/result";
@@ -11,7 +12,7 @@ import { ORDER_SITUATIONS, PAYMENT_METHODS, previousStep, readTerms, splitInstal
 import { dayText, moneyText, todayBR } from "@/lib/proposals";
 import { cn, formatBRL, formatCEP, formatDate } from "@/lib/utils/format";
 import { UF } from "@/lib/validation/uf";
-import { addNoteAction, advanceOrderAction, cancelOrderAction, confirmOrderAction, receiveAction, reserveOrderAction, setDeliveryAction, undoPaymentAction } from "../actions";
+import { addNoteAction, advanceOrderAction, cancelOrderAction, confirmOrderAction, receiveAction, reserveOrderAction, setDeliveryAction, setShippingAction, undoPaymentAction } from "../actions";
 import { chip, IssueSheet, offline, StepButton, type Moved, type StepOrder } from "../step";
 
 /** Uma ação por vez, com o aviso e os erros dela. */
@@ -65,18 +66,6 @@ export function OrderControls({ order: o, total, terms, canSell, canMove, blocke
         {notice?.undo && <Button type="button" size="sm" disabled={pending} onClick={() => act(notice.undo!, (r) => (r.error ? fail(r.error) : say({ text: r.message! })))}>Desfazer</Button>}
       </Toast>
     </>
-  );
-}
-
-/** Comemoração curta ao fechar a venda. Quem prefere menos movimento não vê. */
-function Confetti({ onEnd }: { onEnd: () => void }) {
-  return (
-    <span aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden motion-reduce:hidden" onAnimationEnd={(e) => { if ((e.target as HTMLElement).dataset.last) onEnd(); }}>
-      {Array.from({ length: 28 }, (_, i) => (
-        <span key={i} data-last={i === 27 || undefined} className={cn("animate-confetti absolute -top-6 rounded-[22%]", i % 3 ? "bg-accent-500" : i % 2 ? "bg-navy-950" : "bg-accent-300")}
-          style={{ left: `${(i * 37) % 100}%`, width: 8 + (i % 4) * 3, height: 8 + (i % 4) * 3, animationDelay: `${i * 28}ms`, animationDuration: `${1.6 + (i % 5) * 0.2}s` }} />
-      ))}
-    </span>
   );
 }
 
@@ -243,6 +232,24 @@ export function DeliveryCard({ id, pickup, address, lines, contact, terms, carri
           </form>
         </Sheet>
       )}
+      <Toast notice={notice} onClose={() => setNotice(null)} />
+    </Card>
+  );
+}
+
+/** Frete do pedido feito na loja, combinado antes de confirmar a venda. */
+export function ShippingCard({ id, amount }: { id: string; amount: number }) {
+  const [value, setValue] = useState(amount > 0 ? moneyText(amount) : "");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [pending, act] = useAct();
+  return (
+    <Card className="p-5">
+      <form noValidate className="space-y-2" onSubmit={(e) => { e.preventDefault(); act(() => setShippingAction(id, value), (r) => { setError(r.error ?? ""); if (r.ok) setNotice({ key: Date.now(), text: r.message! }); }); }}>
+        <Field label="Frete combinado (R$)" htmlFor="frete" error={error || undefined} hint="Soma no total do pedido. Depois de confirmar a venda, não muda mais.">
+          <div className="flex gap-2"><Input id="frete" inputMode="decimal" autoComplete="off" placeholder="0,00" value={value} onChange={(e) => { setValue(e.target.value); setError(""); }} aria-invalid={Boolean(error)} /><Button variant="outline" className="h-[2.625rem]" disabled={pending}>{pending ? "…" : "Salvar"}</Button></div>
+        </Field>
+      </form>
       <Toast notice={notice} onClose={() => setNotice(null)} />
     </Card>
   );
