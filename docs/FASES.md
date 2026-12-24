@@ -158,7 +158,8 @@ Nada é enviado para fora do sistema.
 - Escreve mensagens, mas não envia: a pessoa copia ou abre o WhatsApp.
 - Limites por pessoa e da empresa, liga/desliga e consumo em Configurações → IA. Pergunta que falha não gasta o limite.
 - Requer `ANTHROPIC_API_KEY` na Vercel; `ANTHROPIC_MODEL` troca o modelo. O provedor está só em `src/lib/ai/claude.ts`.
-- Se o modelo recusar por engano, a própria Anthropic tenta com outro (`fallbacks`), cobrado na mesma conta.
+- O padrão é o Claude Haiku, o mais barato. Com um modelo maior, se ele recusar por engano, a própria Anthropic tenta com
+  outro (`fallbacks`), cobrado na mesma conta.
 - Testada com respostas simuladas. Falta conferir com a chave real, depois de criada a conta.
 
 ## ☐ Fase 6 — Relatórios, testes e melhorias

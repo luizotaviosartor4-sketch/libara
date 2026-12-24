@@ -7,7 +7,7 @@ import { ToolError, type AiTool, type ToolContext } from "./tools";
 
 /** Único arquivo que conhece o provedor. Para trocar, basta outro com a mesma função `answer`. */
 export const isAiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
-export const aiModel = () => process.env.ANTHROPIC_MODEL || "claude-sonnet-5-6";
+export const aiModel = () => process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
 
 const MAX_ROUNDS = 6; // rodadas de consulta antes de ter que responder
 const MAX_RESULT = 24_000; // letras por consulta
@@ -17,7 +17,8 @@ export type Answer = { status: "done" | "refused" | "failed"; text: string; sour
 type Input = { question: string; context: string; history: { question: string; answer: string }[]; tools: AiTool[]; ctx: ToolContext; signal: AbortSignal; emit: (e: AnswerEvent) => void };
 
 /** Dólares por milhão de tokens (entrada, saída, leitura e gravação do cache). Só para mostrar o consumo; a conta oficial é a da Anthropic. */
-const PRICES: [RegExp, { in: number; out: number; read: number; write: number }][] = [
+const PRICES: [RegExp, { in: number; out: number; read: number; write: number; /** quantas vezes custa mais acima de 100 mil tokens */ long?: number }][] = [
+  [/haiku/, { in: 0.1, out: 0.5, read: 0.01, write: 0.125, long: 5 }],
   [/sonnet/, { in: 2, out: 10, read: 0.1, write: 2.5 }],
   [/opus/, { in: 4, out: 20, read: 0.2, write: 5 }],
 ];
@@ -31,7 +32,7 @@ class Meter {
     const read = u.cache_read_input_tokens ?? 0, write = u.cache_creation_input_tokens ?? 0, price = PRICES.find(([re]) => re.test(this.model))?.[1];
     this.tokensIn += u.input_tokens + read + write;
     this.tokensOut += u.output_tokens;
-    this.cost = price && this.cost !== null ? this.cost + (u.input_tokens * price.in + u.output_tokens * price.out + read * price.read + write * price.write) / 1e6 : null;
+    this.cost = price && this.cost !== null ? this.cost + ((u.input_tokens * price.in + u.output_tokens * price.out + read * price.read + write * price.write) * (u.input_tokens + read + write > 100_000 ? (price.long ?? 1) : 1)) / 1e6 : null;
   }
 }
 
@@ -98,8 +99,8 @@ export async function answer(input: Input): Promise<Answer> {
         cache_control: { type: "ephemeral" },
         thinking: { type: "adaptive" }, output_config: { effort: "medium" },
         ...(round === MAX_ROUNDS && { tool_choice: { type: "none" as const } }),
-        // Se o modelo recusar por engano, a própria Anthropic tenta com outro da mesma família.
-        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+        // Se o modelo recusar por engano, a própria Anthropic tenta com outro. O Haiku não tem essa reserva.
+        ...(!/haiku/.test(model) && { betas: ["server-side-fallback-2026-07-01" as const], fallbacks: "default" as const }),
       }, { signal: input.signal });
       stream.on("text", (v: string) => input.emit({ t: "text", v }));
       let message: Anthropic.Beta.BetaMessage;
