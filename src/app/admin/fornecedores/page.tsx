@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MapPin, Truck } from "lucide-react";
-import { Badge, ButtonLink, Card, FloatingSquares } from "@/components/ui";
+import { Badge, ButtonLink, Card, HeroArt } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { SupplyScene } from "@/components/ui/supply-scene";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -58,8 +58,8 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>

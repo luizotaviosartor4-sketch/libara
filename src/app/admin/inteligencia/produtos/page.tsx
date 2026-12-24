@@ -49,7 +49,7 @@ export default async function ProductsIntelPage({ searchParams }: { searchParams
         <div className="mt-4 max-w-[13rem]"><FilterSelect path={PATH} name="dias" label="Vendas dos últimos" value={String(days)} options={WINDOWS} /></div>
       </Hero>
       {stock && (
-        <div className="stagger-list grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="lift stagger-list grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Pick icon={PackageX} label="Acabando" note="no ritmo atual" href={href("acabando")} on={list === "acabando"} alert={d.ending > 0}><RollingNumber value={d.ending} /></Pick>
           <Pick icon={Hourglass} label={`Parados há ${days} dias`} note={d.idle_value ? `${shortBRL(d.idle_value)} em custo` : undefined} href={href("parados")} on={list === "parados"} alert={d.idle > 0}><RollingNumber value={d.idle} /></Pick>
           <div className="col-span-2 sm:col-span-1"><Pick wide icon={Trophy} label="Com venda no período" note={`${shortBRL(d.value)} em mercadoria`} href={href("vendidos")} on={list === "vendidos"}><RollingNumber value={d.sold} /></Pick></div>

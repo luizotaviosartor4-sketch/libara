@@ -22,7 +22,7 @@ export default async function ConvertLeadPage({ params, searchParams }: {
     .select("id, company_name, contact_name, email, phone, whatsapp, document, status, converted_customer_id").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   if (!lead) notFound();
-  const back = <Link href={`/admin/aquisicao/${id}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para o lead</Link>;
+  const back = <Link href={`/admin/aquisicao/${id}`} className="back-link">Voltar para o lead</Link>;
 
   if (lead.converted_customer_id) {
     const { data: customer, error: failed } = await supabase.from("customers")
@@ -51,7 +51,7 @@ export default async function ConvertLeadPage({ params, searchParams }: {
 
   const allowed = can(session, "crm.write") && can(session, "customers.write");
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="lg:max-w-3xl space-y-6">
       {back}
       <PageHeader title="Transformar em cliente" description={`Complete os dados de ${lead.company_name}. O histórico de contatos vai junto.`} />
       {!allowed ? <Alert tone="warning">Seu perfil não permite cadastrar clientes. Peça a quem cuida do comercial.</Alert>

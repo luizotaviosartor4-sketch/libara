@@ -25,8 +25,8 @@ export default async function EditSupplierPage({ params }: { params: Promise<{ i
   if (!s) notFound();
   const chosen = s.segment_ids ?? [];
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href={`/admin/fornecedores/${id}`} className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para o fornecedor</Link>
+    <div className="lg:max-w-4xl space-y-6">
+      <Link href={`/admin/fornecedores/${id}`} className="back-link">Voltar para o fornecedor</Link>
       <PageHeader title={`Editar ${s.name}`} />
       <SupplierForm id={id} back={`/admin/fornecedores/${id}`} chosen={chosen}
         // Segmento desativado continua na lista se já estiver marcado.

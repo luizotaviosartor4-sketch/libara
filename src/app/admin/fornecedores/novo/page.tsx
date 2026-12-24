@@ -11,8 +11,8 @@ export default async function NewSupplierPage() {
   await requireStaff("suppliers.write");
   const { segments } = await leadOptions();
   return (
-    <div className="max-w-4xl space-y-6">
-      <Link href="/admin/fornecedores" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para os fornecedores</Link>
+    <div className="lg:max-w-4xl space-y-6">
+      <Link href="/admin/fornecedores" className="back-link">Voltar para os fornecedores</Link>
       <PageHeader title="Novo fornecedor" description="Só o nome da empresa é obrigatório. O resto pode ser completado depois." />
       <SupplierForm segments={segments} back="/admin/fornecedores" />
     </div>

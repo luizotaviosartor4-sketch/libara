@@ -50,7 +50,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/equipe/pessoas" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para a equipe</Link>
+      <Link href="/admin/equipe/pessoas" className="back-link">Voltar para a equipe</Link>
       <PageHeader title={m.full_name || String(m.email)} description={`${m.email} · ${STAFF_ROLE_LABEL[role]}`} />
       <ProfileForm
         member={{ id: m.id, full_name: m.full_name, phone: formatPhone(m.phone ?? ""), role, active: m.is_active }}

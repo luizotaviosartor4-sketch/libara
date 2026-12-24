@@ -131,7 +131,7 @@ export function Chat({ conversation: initialId, turns: initial, left: initialLef
         </ol>
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); void ask(text); }} className="sticky bottom-3 z-10 mt-6">
+      <form onSubmit={(e) => { e.preventDefault(); void ask(text); }} className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 mt-6 lg:bottom-3">
         <div className="flex items-end gap-2 rounded-3xl border border-neutral-200 bg-white p-2 shadow-xl transition focus-within:border-accent-600 focus-within:ring-2 focus-within:ring-accent-200">
           <textarea ref={box} rows={1} value={text} maxLength={MAX} disabled={left < 1 && !busy} aria-label="Sua pergunta" enterKeyHint="send"
             placeholder={left < 1 && !busy ? "As perguntas de hoje acabaram" : "Escreva sua pergunta"}
@@ -142,7 +142,7 @@ export function Chat({ conversation: initialId, turns: initial, left: initialLef
         </div>
         <p className="mt-1.5 rounded-lg bg-neutral-50/90 px-2 text-center text-xs text-neutral-600">{left < 1 ? "Amanhã você pode perguntar de novo." : `${left === 1 ? "Resta 1 pergunta" : `Restam ${left} perguntas`} hoje, de ${limit}.`} A IA pode errar.</p>
       </form>
-      <div ref={end} className="h-px scroll-mb-8" />
+      <div ref={end} className="h-px scroll-mb-28 lg:scroll-mb-8" />
       <p role="status" className="sr-only">{busy ? "Respondendo" : turns.at(-1)?.status === "done" ? "Resposta pronta" : ""}</p>
       {sheet && <Conversations current={conversation} busy={busy} onClose={() => setSheet(false)} onOpen={(id) => { setSheet(false); if (id !== conversation) router.push(`/admin/ia?conversa=${id}`); }} onForgot={(id, m) => { say(m, false); if (id === conversation) { setSheet(false); fresh(); } }} />}
       <Toast notice={notice} onClose={() => setNotice(null)} />

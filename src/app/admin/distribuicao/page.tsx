@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleAlert, ClipboardList, House, PackageCheck, PackageOpen, Truck } from "lucide-react";
-import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
+import { ButtonLink, Card, HeroArt, RollingNumber } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { TruckScene } from "@/components/ui/truck-scene";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -56,8 +56,8 @@ export default async function DistributionPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Distribuição</h1>
           <p className="mt-1.5 text-sm text-navy-100">{active ? `${active} ${active === 1 ? "pedido em andamento" : "pedidos em andamento"}` : "Nenhum pedido em andamento"}</p>

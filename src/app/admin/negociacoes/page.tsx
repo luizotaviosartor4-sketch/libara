@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Handshake, Hourglass, ShieldCheck, Timer, type LucideIcon } from "lucide-react";
-import { ButtonLink, Card, FloatingSquares, RollingNumber } from "@/components/ui";
+import { ButtonLink, Card, HeroArt, RollingNumber } from "@/components/ui";
 import { DealScene } from "@/components/ui/deal-scene";
 import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -56,8 +56,8 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-5">
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -77,7 +77,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
       </section>
 
       {s.total > 0 && (
-        <div className="stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="lift stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile icon={Hourglass} label="Aguardando resposta" value={s.open} note={s.open ? formatBRL(s.open_value) : undefined} filter="sent" current={situation} />
           <Tile icon={ShieldCheck} label="Aguardando aprovação" value={s.pending} filter="pending" current={situation} alert={s.pending > 0} />
           <Tile icon={Timer} label="Vencidas sem resposta" value={s.expired} note={s.expiring ? `${s.expiring} ${s.expiring === 1 ? "vence" : "vencem"} em até 2 dias` : undefined} filter="expired" current={situation} alert={s.expired > 0} />

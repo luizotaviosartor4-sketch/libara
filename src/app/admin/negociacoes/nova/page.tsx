@@ -41,7 +41,7 @@ export default async function NewProposalPage({ searchParams }: { searchParams: 
   const back = asOrder ? "/admin/pedidos" : "/admin/negociacoes";
   return (
     <div className="space-y-6">
-      <Link href={back} className="block w-fit text-sm font-medium text-accent-700 hover:underline">{asOrder ? "Voltar para os pedidos" : "Voltar para as negociações"}</Link>
+      <Link href={back} className="back-link">{asOrder ? "Voltar para os pedidos" : "Voltar para as negociações"}</Link>
       <PageHeader title={asOrder ? "Novo pedido" : "Nova proposta"} description={targets.length ? (asOrder ? "O estoque é reservado na hora. Vira venda quando você confirmar." : undefined) : asOrder ? "Cadastre um cliente antes: em CRM, ou transformando um lead em cliente." : "Cadastre um lead ou um cliente antes: toda proposta é para alguém."} />
       <ProposalEditor target={chosen} targets={targets} lines={[]} limit={settings.max_discount} canApprove={can(session, "pricing.write")} back={back} asOrder={asOrder}
         terms={{ valid_until: addDays(todayBR(), settings.valid_days), payment_terms: "", delivery_terms: "", conditions: "", shipping_amount: "" }} />

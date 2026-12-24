@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ButtonLink, Card, FloatingSquares } from "@/components/ui";
+import { ButtonLink, Card, HeroArt } from "@/components/ui";
 import { can, type requireStaff } from "@/lib/auth/session";
 import { cn } from "@/lib/utils/format";
 
@@ -20,8 +20,8 @@ export function intelTabs(session: Session) {
 export function Hero({ session, active, text, children }: { session: Session; active: string; text: string; children?: React.ReactNode }) {
   const tabs = intelTabs(session);
   return (
-    <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-      <FloatingSquares />
+    <section className="hero">
+      <HeroArt />
       <div className="stagger-list relative">
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Inteligência comercial</h1>
         <p className="mt-1.5 max-w-xl text-sm text-navy-100">{text}</p>

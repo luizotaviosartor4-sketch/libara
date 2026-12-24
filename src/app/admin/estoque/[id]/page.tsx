@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bookmark } from "lucide-react";
-import { Badge, Card, FloatingSquares, RollingNumber } from "@/components/ui";
+import { Badge, Card, HeroArt, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { formatQty, unitLabel } from "@/lib/products";
 import { daysSince } from "@/lib/stock";
@@ -60,9 +60,9 @@ export default async function StockProductPage({ params }: { params: Promise<{ i
 
   return (
     <div className="space-y-5">
-      <Link href="/admin/estoque" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para o estoque</Link>
-      <section className="brand-surface relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8">
-        <FloatingSquares />
+      <Link href="/admin/estoque" className="back-link">Voltar para o estoque</Link>
+      <section className="hero">
+        <HeroArt />
         <div className="stagger-list relative">
           <div className="flex items-start gap-4">
             <ProductPhoto path={s.cover} alt="" className="w-16 shrink-0 rounded-2xl" />

@@ -9,8 +9,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const tabs = SETTINGS_SECTIONS.filter((s) => session.permissions.includes(s.permission));
   return (
     <div className="space-y-6">
-      <PageHeader title="Configurações" />
-      <SettingsTabs tabs={tabs.map(({ href, label }) => ({ href, label }))} />
+      <PageHeader title="Configurações"><SettingsTabs tabs={tabs.map(({ href, label }) => ({ href, label }))} /></PageHeader>
       {children}
     </div>
   );

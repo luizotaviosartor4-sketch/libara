@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alert, ButtonLink, buttonClass, Card } from "@/components/ui";
+import { Alert, Badge, ButtonLink, buttonClass, Card } from "@/components/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { can, requireStaff } from "@/lib/auth/session";
 import { ACTIVITY_LABEL, whatsappUrl } from "@/lib/crm/leads";
@@ -74,19 +74,19 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/aquisicao" className="block w-fit text-sm font-medium text-accent-700 hover:underline">Voltar para os leads</Link>
+      <Link href="/admin/aquisicao" className="back-link">Voltar para os leads</Link>
       <PageHeader title={lead.company_name ?? "Lead"}>
+        <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2">
+          <StageBadge code={lead.stage_code} name={lead.stage_name} />{lead.rating ? <RatingBadge rating={lead.rating} /> : <Badge>Sem classificação</Badge>}
+        </div>
         <div className="flex flex-wrap gap-2">
           {/* Só abre o aplicativo: a mensagem é escrita e enviada pela pessoa. */}
-          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>Abrir WhatsApp</a>}
-          {call && <a href={`tel:+55${call}`} className={buttonClass("outline")}>Ligar</a>}
-          {writes && <ButtonLink href={`/admin/aquisicao/${id}/editar`} variant={converts ? "outline" : "primary"}>Editar</ButtonLink>}
+          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("outlineInverted")}>Abrir WhatsApp</a>}
+          {call && <a href={`tel:+55${call}`} className={buttonClass("outlineInverted")}>Ligar</a>}
+          {writes && <ButtonLink href={`/admin/aquisicao/${id}/editar`} variant={converts ? "outlineInverted" : "primary"}>Editar</ButtonLink>}
           {converts && <ButtonLink href={`/admin/aquisicao/${id}/converter`}>Transformar em cliente</ButtonLink>}
         </div>
       </PageHeader>
-      <div className="flex flex-wrap items-center gap-2">
-        <StageBadge code={lead.stage_code} name={lead.stage_name} /><RatingBadge rating={lead.rating} />
-      </div>
       {lead.status === "converted" && (
         <Alert tone="success" title="Este lead já é cliente"><Link href={`/admin/clientes/${lead.converted_customer_id}`} className="font-medium underline">Abrir a ficha do cliente</Link></Alert>
       )}
