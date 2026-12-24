@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Bell, KeyRound, LogOut, X } from "lucide-react";
+import { ArrowUpRight, Bell, KeyRound, LogOut, Store, X } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/ui";
 import { cn } from "@/lib/utils/format";
@@ -87,6 +87,9 @@ function Sidebar({ items, user, onClose }: Pick<Props, "items" | "user"> & { onC
         )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto"><AdminNav items={items} /></div>
+      <Link href="/loja" className="group mx-3 mb-2 flex shrink-0 items-center gap-2.5 rounded-xl bg-white/5 px-3 py-2.5 text-sm font-medium text-white ring-1 ring-inset ring-white/10 transition hover:bg-white/10 active:scale-[0.97] lg:py-2">
+        <Store aria-hidden className="h-4 w-4 text-accent-500" /><span className="flex-1">Ver a loja</span><ArrowUpRight aria-hidden className="h-4 w-4 text-navy-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </Link>
       <div className="flex shrink-0 items-center gap-1 border-t border-navy-800 py-3 pl-6 pr-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-white">{user.name}</p>

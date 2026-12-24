@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ClipboardCheck, PackageX, Receipt, TrendingUp, type LucideIcon } from "lucide-react";
-import { ButtonLink, Card, HeroArt, RollingNumber } from "@/components/ui";
+import { Badge, ButtonLink, Card, HeroArt, RollingNumber } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { TruckScene } from "@/components/ui/truck-scene";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -33,7 +33,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const page = Math.max(1, Math.trunc(Number(one("pagina"))) || 1);
   const writes = can(session, "crm.write");
   const supabase = await createClient();
-  let list = supabase.from("v_orders").select("id, number, customer_name, situation, status, pickup, payment, total, items_count, missing_count, created_at, confirmed_at, seller_id", { count: "exact" });
+  let list = supabase.from("v_orders").select("id, number, customer_name, situation, status, pickup, payment, total, items_count, missing_count, created_at, confirmed_at, seller_id, proposal_id", { count: "exact" });
   if (situation) list = list.eq("situation", situation);
   if (payment) list = list.eq("payment", payment);
   if (seller) list = list.eq("seller_id", seller);
@@ -108,7 +108,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 <span className="min-w-0 flex-1">
                   <span className="flex items-start justify-between gap-2"><h2 className="line-clamp-2 min-w-0 break-words text-sm font-semibold leading-snug text-navy-950">{o.customer_name}</h2><ArrowRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5" /></span>
                   <span className="mt-1 block text-lg font-semibold tabular-nums tracking-tight text-navy-950">{formatBRL(o.total)}</span>
-                  <span className="mt-1.5 flex flex-wrap gap-1.5"><OrderBadge value={o.situation} pickup={o.pickup} /><PaymentBadge value={o.payment} /></span>
+                  <span className="mt-1.5 flex flex-wrap gap-1.5"><OrderBadge value={o.situation} pickup={o.pickup} /><PaymentBadge value={o.payment} />{!o.proposal_id && <Badge tone="blue">Loja</Badge>}</span>
                   <span className="mt-1.5 block text-xs text-neutral-600">{o.number} · {o.items_count} {o.items_count === 1 ? "produto" : "produtos"}</span>
                   <span className="block text-xs text-neutral-600">{o.confirmed_at ? `Venda em ${formatDate(o.confirmed_at)}` : `Criado em ${formatDate(o.created_at)}`} · {person.get(o.seller_id ?? "") ?? "Sem vendedor"}</span>
                   {o.missing_count > 0 && <span className="mt-0.5 block text-xs font-medium text-amber-800">Falta estoque de {o.missing_count} {o.missing_count === 1 ? "produto" : "produtos"}</span>}

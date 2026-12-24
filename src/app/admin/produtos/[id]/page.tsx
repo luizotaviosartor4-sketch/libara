@@ -74,6 +74,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <span className="text-2xl font-semibold tabular-nums">{formatBRL(price)}</span>
             <Badge tone={p.active ? "green" : "neutral"}>{p.active ? "Ativo" : "Inativo"}</Badge>
             {costs && p.margin !== null && <Badge tone={marginTone(p.margin)}>{marginText(p.margin)}</Badge>}
+            {p.active && <Link href={`/loja?q=${encodeURIComponent(p.sku!)}`} className="text-sm font-medium text-accent-500 underline-offset-2 hover:underline">Ver na loja</Link>}
           </p>
         </div>
       </section>

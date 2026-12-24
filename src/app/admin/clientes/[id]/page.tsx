@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Badge, buttonClass, Card, HeroArt } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
-import { ACTIVITY_LABEL, contactsFromHistory } from "@/lib/crm/leads";
+import { ACTIVITY_LABEL, contactsFromHistory, whatsappUrl } from "@/lib/crm/leads";
+import { formatPercent } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 import { formatDocument } from "@/lib/validation/documents";
 import { CUSTOMER_STATUS_LABEL, CUSTOMER_TYPE_LABEL, formatBRL, formatCEP, formatDate, formatDateTime, formatPhone } from "@/lib/utils/format";
@@ -16,7 +17,9 @@ import { loadTasks } from "../../equipe/task-data";
 import { Tasks } from "../../equipe/tasks";
 import { Avatar, ContactShortcuts } from "../parts";
 import { StatusActions } from "../status-actions";
+import { StoreAccess } from "./access";
 import { Deals } from "./deals";
+import { TierSelect } from "./tier";
 
 export const metadata: Metadata = { title: "Cliente" };
 
@@ -30,16 +33,18 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const writesCrm = can(session, "crm.write");
   const supabase = await createClient();
 
-  const [customer, addresses, activities, deals, stages, team, { tasks }] = await Promise.all([
+  const [customer, addresses, activities, deals, stages, team, logins, tiers, { tasks }] = await Promise.all([
     supabase.from("customers").select("*, tier:customer_tiers(name), segment:segments(name)").eq("id", id).maybeSingle(),
     supabase.from("customer_addresses").select("id, label, street, number, complement, district, city, state, zip_code").eq("customer_id", id).order("is_default_shipping", { ascending: false }),
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id").eq("customer_id", id).order("occurred_at", { ascending: false }).limit(100),
     supabase.from("opportunities").select("id, title, estimated_value, stage_id, opportunity_stage_history(id, from_stage_id, to_stage_id, changed_by, created_at)").eq("customer_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("pipeline_stages").select("id, code, name, is_won, is_lost").order("sort_order"),
     supabase.from("profiles").select("id, full_name, email, is_active").eq("kind", "staff").order("full_name"),
+    supabase.from("customer_users").select("user_id, profiles(full_name, email)").eq("customer_id", id).order("created_at"),
+    supabase.from("customer_tiers").select("id, name, discount_percent").eq("active", true).order("sort_order"),
     loadTasks({ related: { type: "customer", id } }),
   ]);
-  const failed = [customer, addresses, activities, deals, stages, team].find((r) => r.error)?.error;
+  const failed = [customer, addresses, activities, deals, stages, team, logins, tiers].find((r) => r.error)?.error;
   if (failed) throw new Error(failed.message);
   const c = customer.data;
   if (!c) notFound();
@@ -133,6 +138,13 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               <div><dt className="text-neutral-600">Cadastrado em</dt><dd className="text-neutral-900">{formatDate(c.created_at)}</dd></div>
             </dl>
           </Card>
+          {can(session, "pricing.write") && can(session, "customers.write") && (
+            <TierSelect customerId={id} value={c.tier_id ?? ""} tiers={tiers.data!.map((t) => ({ id: t.id, label: t.discount_percent > 0 ? `${t.name}, ${formatPercent(t.discount_percent)} de desconto` : `${t.name}, preço de tabela` }))} />
+          )}
+          {can(session, "customers.write") && (
+            <StoreAccess customerId={id} approved={c.status === "approved"} contact={c.contact_name} email={String(c.email)} whatsapp={whatsappUrl(c.phone)}
+              people={logins.data!.map((l) => ({ id: l.user_id, name: l.profiles?.full_name ?? "", email: String(l.profiles?.email ?? "") }))} />
+          )}
           {can(session, "customers.approve") && (
             <Card className="p-5">
               <h2 className="mb-3 font-semibold text-navy-950">Situação do cadastro</h2>

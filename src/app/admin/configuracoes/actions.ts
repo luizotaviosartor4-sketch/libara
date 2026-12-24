@@ -7,6 +7,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { aiSettingsSchema, categorySchema, companySchema, segmentSchema } from "@/lib/validation/admin";
 import { remindersFromForm } from "@/lib/reminders";
+import { money } from "@/lib/validation/leads";
 import { proposalSettingsSchema } from "@/lib/validation/proposals";
 import { fieldErrors } from "@/lib/validation/schemas";
 
@@ -41,6 +42,44 @@ export async function saveProposalSettingsAction(_prev: ActionState, formData: F
   if (!data.length) return { error: DENIED, values };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Regras das propostas salvas.", values };
+}
+
+/* -------------------------------- Loja --------------------------------- */
+export async function saveStoreAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("settings.write");
+  const values = textValues(formData);
+  const min = money.safeParse(values.min_order_amount ?? "");
+  if (!min.success) return { fields: { min_order_amount: min.error.issues[0]!.message }, values };
+  const supabase = await createClient();
+  const open = values.store_open === "on";
+  const saved = await Promise.all(([["show_prices_public", values.show_prices_public === "on"], ["min_order_amount", min.data ?? 0], ["store_open", open]] as const)
+    .map(([key, value]) => supabase.from("settings").update({ value }).eq("key", key).select("key")));
+  const error = saved.find((r) => r.error)?.error;
+  if (error) return { error: dbErrorMessage(error), values };
+  if (saved.some((r) => !r.data?.length)) return { error: DENIED, values };
+  revalidatePath("/", "layout");
+  return { ok: true, message: open ? "Salvo. A loja está aberta." : "Salvo. A loja está fechada: só a equipe vê.", values };
+}
+
+const tierSchema = z.object({
+  id,
+  discount: z.string().transform((v) => Number(v.replace("%", "").replace(",", ".").trim() || 0)).refine((v) => v >= 0 && v <= 90, "De 0 a 90"),
+  min: money,
+  days: z.string().transform((v) => Number(v.trim() || 0)).refine((v) => Number.isInteger(v) && v >= 0 && v <= 365, "De 0 a 365"),
+});
+export type TierInput = { id: string; name: string; discount: string; min: string; days: string };
+export async function saveTiersAction(input: TierInput[]): Promise<ActionState> {
+  await requireStaff("pricing.write");
+  const parsed = z.array(tierSchema).min(1).max(20).safeParse(input);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error) };
+  const supabase = await createClient();
+  const saved = await Promise.all(parsed.data.map((t) => supabase.from("customer_tiers")
+    .update({ discount_percent: t.discount, min_order_amount: t.min, payment_terms_days: t.days }).eq("id", t.id).select("id")));
+  const error = saved.find((r) => r.error)?.error;
+  if (error) return { error: dbErrorMessage(error) };
+  if (saved.some((r) => !r.data?.length)) return { error: DENIED };
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Níveis salvos. Os preços da loja já mudaram." };
 }
 
 /* ------------------------------ Lembretes ------------------------------ */

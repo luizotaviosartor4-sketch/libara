@@ -69,3 +69,14 @@ export async function createDealAction(_prev: ActionState, formData: FormData): 
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Negociação criada. Ela já está no funil." };
 }
+
+/** Muda o preço que o cliente vê: exige a permissão de preços, além da de clientes (conferida no banco). */
+export async function setTierAction(customer: string, tier: string): Promise<ActionState> {
+  await requireStaff("pricing.write");
+  if (!z.string().uuid().safeParse(customer).success || !z.string().uuid().safeParse(tier).success) return { error: DENIED };
+  const { data, error } = await (await createClient()).from("customers").update({ tier_id: tier }).eq("id", customer).select("id");
+  if (error) return { error: dbErrorMessage(error) };
+  if (!data.length) return { error: DENIED };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Nível salvo. O preço dele na loja já mudou." };
+}

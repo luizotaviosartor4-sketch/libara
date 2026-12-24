@@ -6,6 +6,7 @@ import { dbErrorMessage, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
 import type { OrderStatus } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
+import { money } from "@/lib/validation/leads";
 import { addressSchema, confirmSchema, receiveSchema, type ConfirmInput } from "@/lib/validation/orders";
 
 const uuid = z.string().uuid();
@@ -49,6 +50,11 @@ export async function setDeliveryAction(id: string, pickup: boolean, address: Re
   const parsed = addressSchema.safeParse(address);
   if (!parsed.success) return { fields: issues(parsed.error) };
   return run(id, (db) => db.rpc("set_order_delivery", { p_id: id, p_pickup: false, p_address: parsed.data }), "Endereço salvo.");
+}
+export async function setShippingAction(id: string, amount: string): Promise<ActionState> {
+  const parsed = money.safeParse(String(amount));
+  if (!parsed.success) return { error: parsed.error.issues[0]!.message };
+  return run(id, (db) => db.rpc("set_order_shipping", { p_id: id, p_amount: parsed.data ?? 0 }), "Frete salvo. O total foi atualizado.");
 }
 export async function addNoteAction(id: string, note: string): Promise<ActionState> {
   return run(id, (db) => db.rpc("add_order_note", { p_id: id, p_note: String(note).slice(0, 1000) }), "Anotação salva.");
