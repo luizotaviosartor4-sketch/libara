@@ -56,7 +56,7 @@ export async function updateCustomerAction(_prev: ActionState, formData: FormDat
 
 /** Nova negociação de um cliente: entra no funil na etapa escolhida. */
 export async function createDealAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const session = await requireStaff("crm.write");
+  const session = await requireStaff("sales.write");
   const values = textValues(formData);
   const parsed = dealSchema.safeParse(values);
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values };

@@ -16,10 +16,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
   ]);
 
-  const sells = can(session, "crm.write");
   const create = [
-    ...(sells ? [
-      { id: "lead", label: "Novo lead", note: "Loja para prospectar", href: "/admin/aquisicao/novo" },
+    ...(can(session, "crm.write") ? [{ id: "lead", label: "Novo lead", note: "Loja para prospectar", href: "/admin/aquisicao/novo" }] : []),
+    ...(can(session, "sales.write") ? [
       { id: "proposal", label: "Nova proposta", note: "Preços e condições", href: "/admin/negociacoes/nova" },
       { id: "order", label: "Novo pedido", note: "Já reserva o estoque", href: "/admin/negociacoes/nova?pedido=1" },
     ] : []),

@@ -18,7 +18,7 @@ export type PickedProduct = { id: string; name: string; sku: string; unit: strin
 
 /** Produtos ativos para colocar na proposta. Custo só para quem pode ver custo. */
 export async function searchProductsAction(q: string): Promise<PickedProduct[]> {
-  const session = await requireStaff("crm.write");
+  const session = await requireStaff("sales.write");
   const supabase = await createClient();
   let list = supabase.from("v_products").select("id, name, sku, unit, cover, available_quantity, base_price, min_order_qty, cost").eq("active", true);
   for (const word of searchTerm(String(q).slice(0, 80)).split("%").filter(Boolean).slice(0, 8)) list = list.like("search", `%${word}%`);
@@ -31,7 +31,7 @@ export async function searchProductsAction(q: string): Promise<PickedProduct[]> 
 const quoteSchema = z.array(z.object({ product_id: uuid, quantity: z.number().positive().max(99_999_999) })).max(200);
 /** Preço de cada produto para este cliente nesta quantidade. */
 export async function quoteAction(target: string, items: { product_id: string; quantity: number }[]): Promise<Record<string, number>> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   const parsed = quoteSchema.safeParse(items);
   if (!parsed.success) return {};
   const [, kind, id] = TARGET.exec(String(target)) ?? [];
@@ -54,7 +54,7 @@ async function makeOrder(db: Awaited<ReturnType<typeof createClient>>, id: strin
   return order.error ? { error: dbErrorMessage(order.error) } : { order: order.data };
 }
 export async function createOrderAction(id: string): Promise<ActionState> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   if (!uuid.safeParse(id).success) return { error: NOT_FOUND };
   const made = await makeOrder(await createClient(), id);
   revalidatePath("/admin", "layout");
@@ -65,7 +65,7 @@ export async function createOrderAction(id: string): Promise<ActionState> {
 
 /** "order": Novo pedido. Salva a proposta e já gera o pedido dela. */
 export async function saveProposalAction(_prev: ActionState, input: ProposalInput & { id?: string; order?: boolean }): Promise<ActionState> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   const parsed = proposalSchema.safeParse(input);
   if (!parsed.success) return { fields: Object.fromEntries(parsed.error.issues.map((i) => [i.path.join("."), i.message]).reverse()) };
   if (input.id !== undefined && !uuid.safeParse(input.id).success) return { error: NOT_FOUND };
@@ -90,7 +90,7 @@ async function run(id: string, call: (supabase: Awaited<ReturnType<typeof create
 }
 
 export async function sendProposalAction(id: string): Promise<ActionState> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   let pending = false;
   const result = await run(id, async (db) => { const r = await db.rpc("send_proposal", { p_id: id }); pending = r.data === "pending"; return r; }, "");
   return result.ok ? { ok: true, message: pending ? "Pedido de aprovação enviado." : "Proposta marcada como enviada." } : result;
@@ -100,22 +100,22 @@ export async function reviewProposalAction(id: string, approve: boolean, note: s
   return run(id, (db) => db.rpc("review_proposal", { p_id: id, p_approve: approve === true, p_note: String(note).slice(0, 500) }), approve ? "Desconto aprovado." : "Desconto recusado. Quem montou a proposta foi avisado.");
 }
 export async function closeProposalAction(id: string, accepted: boolean, reason: string): Promise<ActionState> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   return run(id, (db) => db.rpc("close_proposal", { p_id: id, p_accepted: accepted === true, p_reason: String(reason).slice(0, 300) }), accepted ? "Proposta aceita." : "Recusa registrada.");
 }
 export async function reopenProposalAction(id: string): Promise<ActionState> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   return run(id, (db) => db.rpc("reopen_proposal", { p_id: id }), "A proposta voltou a aguardar resposta.");
 }
 export async function reviseProposalAction(id: string): Promise<ActionState> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   let next: string | null = null;
   const result = await run(id, async (db) => { const r = await db.rpc("revise_proposal", { p_id: id }); next = r.data; return r; }, "");
   if (!result.ok) return result;
   redirect(`/admin/negociacoes/${next}/editar`);
 }
 export async function deleteProposalAction(id: string): Promise<ActionState> {
-  await requireStaff("crm.write");
+  await requireStaff("sales.write");
   const result = await run(id, (db) => db.rpc("delete_proposal", { p_id: id }), "");
   if (!result.ok) return result;
   redirect("/admin/negociacoes");

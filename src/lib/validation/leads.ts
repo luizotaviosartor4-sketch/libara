@@ -58,6 +58,10 @@ export const stageSchema = z.object({
   lost_reason: optionalText(300),
 });
 
+const handoffNote = (missing: string) => z.string().trim().min(5, missing).max(1000, "Máximo de 1.000 caracteres");
+export const passSchema = z.object({ opportunity_id: z.string().uuid(), closer_id: z.string("Escolha o closer").uuid("Escolha o closer"), note: handoffNote("Escreva um resumo para o closer") });
+export const returnSchema = z.object({ opportunity_id: z.string().uuid(), note: handoffNote("Escreva o motivo da devolução") });
+
 export const convertSchema = z.object({
   customer_type: z.enum(["retailer", "reseller", "company"], "Escolha o perfil"),
   person_type: z.enum(["PJ", "PF"], "Escolha o tipo de pessoa"),

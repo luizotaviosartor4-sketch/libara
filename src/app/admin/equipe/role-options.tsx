@@ -2,7 +2,7 @@ import { STAFF_ROLE_LABEL, type StaffRole } from "@/lib/auth/permissions";
 
 const GROUPS: { label: string; roles: StaffRole[] }[] = [
   { label: "Diretoria", roles: ["ceo", "coo", "cco"] },
-  { label: "Equipe", roles: ["manager", "sales", "inventory", "finance"] },
+  { label: "Equipe", roles: ["manager", "sales", "sdr", "closer", "inventory", "finance"] },
   { label: "Sistema", roles: ["admin"] },
 ];
 

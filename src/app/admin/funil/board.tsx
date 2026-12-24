@@ -2,30 +2,39 @@
 
 import Link from "next/link";
 import { startTransition, useEffect, useMemo, useOptimistic, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, CircleX, Trophy } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleX, Handshake, Trophy, Undo2 } from "lucide-react";
 import { Badge, Button, buttonClass, ButtonLink, Field, Input, RollingNumber } from "@/components/ui";
 import { Sheet } from "@/components/ui/sheet";
 import { Toast, type Notice as BaseNotice } from "@/components/ui/toast";
 import { prefersCalm, useSlide } from "@/components/ui/use-slide";
-import { buildColumns, daysIn, nextStage, type Deal, type Move, type Stage } from "@/lib/crm/pipeline";
+import { buildColumns, daysIn, needsPass, nextStage, wasPassed, type BoardStage as Stage, type Deal, type Move, type Phase } from "@/lib/crm/pipeline";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { NextContact } from "../aquisicao/badges";
 import { moveStageAction } from "../aquisicao/actions";
+import { HandoffSheet, type Closer, type HandoffMode } from "./handoff";
 
 type Notice = BaseNotice & { deal?: Deal; to?: Stage };
 type Props = {
   stages: Stage[]; deals: Deal[]; totals: Record<string, { count: number; value: number }>;
-  limit: number; canWrite: boolean; canConvert: boolean;
+  limit: number; filtered: boolean; start: Phase; closers: Closer[]; canWrite: boolean; sells: boolean; canConvert: boolean;
 };
+const PHASES = [{ id: "prospecting", name: "Prospecção", who: "SDR" }, { id: "closing", name: "Fechamento", who: "Closer" }] as const;
 
 /** Celular: etapas empilhadas que abrem no toque. Computador: colunas, com arrastar e soltar. */
-export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Props) {
+export function Board({ stages, deals, totals, limit, filtered, start, closers, canWrite, sells, canConvert }: Props) {
   const [moves, addMove] = useOptimistic<Move[], Move>([], (list, m) => [...list, m]);
   const columns = useMemo(() => buildColumns(stages, deals, totals, moves), [stages, deals, totals, moves]);
-  const max = Math.max(1, ...columns.map((c) => c.count));
+  // Em aberto; com filtro, tudo o que foi encontrado naquela parte.
+  const total = (p: Phase) => columns.reduce((n, c) => (c.stage.phase === p && (filtered || (!c.stage.is_won && !c.stage.is_lost)) ? n + c.count : n), 0);
+  const [chosen, setPhase] = useState<Phase>(start);
+  const other = chosen === "closing" ? "prospecting" : "closing";
+  const phase = filtered && !total(chosen) && total(other) ? other : chosen;
+  const shown = columns.filter((c) => c.stage.phase === phase);
+  const max = Math.max(1, ...shown.map((c) => c.count));
 
-  const [open, setOpen] = useState<string | null>(() => (columns.find((c) => c.count) ?? columns[0])?.stage.id ?? null);
+  const [open, setOpen] = useState<string | null>(() => first(columns, start));
   const [choosing, setChoosing] = useState<{ deal: Deal; losing: boolean } | null>(null);
+  const [handing, setHanding] = useState<{ deal: Deal; mode: HandoffMode } | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [target, setTarget] = useState<{ id: string } | null>(null);
   const [party, setParty] = useState(0);
@@ -54,6 +63,9 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
 
   function move(deal: Deal, to: Stage, reason = "", undo = false) {
     if (to.id === deal.stage_id) return;
+    if (!sells && deal.closing) return;
+    if (to.phase === "closing" && needsPass(deal, sells)) { setChoosing(null); setHanding({ deal, mode: "pass" }); return; }
+    if (to.phase === "prospecting" && wasPassed(deal)) { setChoosing(null); setHanding({ deal, mode: "return" }); return; }
     if (to.is_lost && !reason) { setChoosing({ deal, losing: true }); return; }
     setChoosing(null);
     setNotice(null);
@@ -62,7 +74,7 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
       addMove({ id: deal.id, to: to.id });
       const data = new FormData();
       data.set("opportunity_id", deal.id);
-      data.set("stage_id", to.id);
+      data.set("stage_id", to.real);
       data.set("lost_reason", reason);
       const result = await moveStageAction({}, data).catch(() => ({ ok: false, error: "Sem conexão. A etapa não foi alterada.", fields: undefined }));
       startTransition(() => {
@@ -77,6 +89,7 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
   }
 
   function reveal(stage: Stage) {
+    setPhase(stage.phase);
     setOpen(stage.id);
     setNotice(null);
     setTarget({ id: stage.id });
@@ -84,8 +97,20 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
 
   return (
     <div ref={root}>
-      <div className="stagger-list grid grid-cols-1 gap-3 lg:-mx-2 lg:flex lg:items-start lg:overflow-x-auto lg:px-2 lg:pb-6">
-        {columns.map(({ stage, deals: cards, count, value }) => {
+      <div role="group" aria-label="Parte do funil" className="mb-4 grid max-w-xl grid-cols-2 gap-1.5 rounded-2xl bg-neutral-200/70 p-1.5">
+        {PHASES.map((p) => {
+          const on = p.id === phase, n = total(p.id);
+          return (
+            <button key={p.id} type="button" aria-pressed={on} onClick={() => { if (!on) { setPhase(p.id); setOpen(first(columns, p.id)); } }}
+              className={cn("flex min-w-0 items-center gap-2 rounded-xl px-3 py-2.5 text-left transition duration-200 active:scale-[0.98]", on ? "bg-navy-950 text-white shadow-card" : "text-neutral-700 hover:bg-white/70")}>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[0.9375rem] font-semibold">{p.name}</span><span className={cn("block text-xs", on ? "text-navy-100" : "text-neutral-600")}>{p.who}</span></span>
+              <span className={cn("text-xl font-semibold tabular-nums", on && "text-accent-500")}><RollingNumber value={n} /></span>
+            </button>
+          );
+        })}
+      </div>
+      <div key={phase} className="stagger-list grid grid-cols-1 gap-3 lg:-mx-2 lg:flex lg:items-start lg:overflow-x-auto lg:px-2 lg:pb-6">
+        {shown.map(({ stage, deals: cards, count, value }) => {
           const expanded = open === stage.id;
           const next = nextStage(stages, stage.id);
           return (
@@ -115,12 +140,12 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
               <div id={`cartoes-${stage.id}`} className={cn("px-3 pb-3 lg:block", !expanded && "hidden")}>
                 <ul className={cn("grid grid-cols-1 gap-2.5", expanded && "max-lg:stagger-list")}>
                   {cards.map((d) => (
-                    <li key={d.id} data-slide={d.id} draggable={canWrite}
+                    <li key={d.id} data-slide={d.id} draggable={canWrite && (sells || !d.closing)}
                       onDragStart={(e) => { dragged.current = d; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", d.company_name); }}
                       onDragEnd={() => { dragged.current = null; setOver(null); }}
-                      className={cn("rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md", canWrite && "lg:cursor-grab lg:active:cursor-grabbing")}>
-                      <DealCard deal={d} stage={stage} next={next} canWrite={canWrite} canConvert={canConvert}
-                        saving={moves.some((m) => m.id === d.id)} onMove={(to) => move(d, to)} onChoose={() => setChoosing({ deal: d, losing: false })} />
+                      className={cn("rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md", canWrite && (sells || !d.closing) && "lg:cursor-grab lg:active:cursor-grabbing")}>
+                      <DealCard deal={d} stage={stage} next={next} canWrite={canWrite && (sells || !d.closing)} mustPass={needsPass(d, sells)} canConvert={canConvert}
+                        saving={moves.some((m) => m.id === d.id)} onMove={(to) => move(d, to)} onChoose={() => setChoosing({ deal: d, losing: false })} onPass={() => setHanding({ deal: d, mode: "pass" })} />
                     </li>
                   ))}
                 </ul>
@@ -132,7 +157,9 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
         })}
       </div>
 
-      {choosing && <StageDialog key={choosing.deal.id + choosing.losing} {...choosing} stages={stages} onClose={() => setChoosing(null)} onPick={(to, reason) => move(choosing.deal, to, reason)} />}
+      {choosing && <StageDialog key={choosing.deal.id + choosing.losing} {...choosing} stages={stages} sells={sells} onHand={(mode) => { setHanding({ deal: choosing.deal, mode }); setChoosing(null); }} onClose={() => setChoosing(null)} onPick={(to, reason) => move(choosing.deal, to, reason)} />}
+      {handing && <HandoffSheet key={handing.deal.id + handing.mode} mode={handing.mode} opportunityId={handing.deal.id} name={handing.deal.company_name} ownerId={handing.deal.owner_id} sdr={handing.deal.sdr_name} closers={closers}
+        onClose={() => setHanding(null)} onDone={(text) => { setHanding(null); setNotice({ key: Date.now(), text }); }} />}
       {party > 0 && <Burst key={party} />}
 
       <Toast notice={notice} onClose={() => setNotice(null)}>
@@ -140,10 +167,10 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
           <>
             {notice.to.is_won && canConvert && notice.deal.lead_id && !notice.deal.customer_id &&
               <ButtonLink size="sm" href={`/admin/aquisicao/${notice.deal.lead_id}/converter`}>Transformar em cliente</ButtonLink>}
-            <Button size="sm" variant="outlineInverted" className="lg:hidden" onClick={() => reveal(notice.to!)}>Ver etapa</Button>
+            <Button size="sm" variant="outlineInverted" className={notice.to.phase === phase ? "lg:hidden" : ""} onClick={() => reveal(notice.to!)}>Ver etapa</Button>
             <Button size="sm" variant="outlineInverted" onClick={() => {
               const from = stages.find((s) => s.id === notice.deal!.stage_id)!;
-              move({ ...notice.deal!, stage_id: notice.to!.id }, from, notice.deal!.lost_reason ?? "", true);
+              move({ ...notice.deal!, stage_id: notice.to!.id, closing: notice.to!.phase === "closing" }, from, notice.deal!.lost_reason ?? "", true);
             }}>Desfazer</Button>
           </>
         )}
@@ -152,12 +179,20 @@ export function Board({ stages, deals, totals, limit, canWrite, canConvert }: Pr
   );
 }
 
-function DealCard({ deal: d, stage, next, canWrite, canConvert, saving, onMove, onChoose }: {
-  deal: Deal; stage: Stage; next: Stage | null; canWrite: boolean; canConvert: boolean; saving: boolean; onMove: (to: Stage) => void; onChoose: () => void;
+/** Etapa que já abre: a primeira com lojas naquela parte do funil. */
+function first(columns: { stage: Stage; count: number }[], phase: Phase) {
+  const own = columns.filter((c) => c.stage.phase === phase);
+  return (own.find((c) => c.count) ?? own[0])?.stage.id ?? null;
+}
+
+function DealCard({ deal: d, stage, next, canWrite, mustPass, canConvert, saving, onMove, onChoose, onPass }: {
+  deal: Deal; stage: Stage; next: Stage | null; canWrite: boolean; mustPass: boolean; onPass: () => void; canConvert: boolean; saving: boolean; onMove: (to: Stage) => void; onChoose: () => void;
 }) {
   const place = [d.city, d.state].filter(Boolean).join(" / ");
   const href = d.customer_id ? `/admin/clientes/${d.customer_id}` : d.lead_id ? `/admin/aquisicao/${d.lead_id}` : null;
   const closed = stage.is_won || stage.is_lost;
+  const passed = wasPassed(d);
+  const passing = next?.phase === "closing" && mustPass;
   return (
     <div className={cn("transition-opacity", saving && "opacity-60")}>
       <div className="flex items-start gap-2">
@@ -173,9 +208,13 @@ function DealCard({ deal: d, stage, next, canWrite, canConvert, saving, onMove, 
       <dl className="mt-2.5 space-y-1 text-sm">
         {d.estimated_value !== null && <Row label="Potencial">{formatBRL(d.estimated_value)}/mês</Row>}
         {!closed && !d.customer_id && <Row label="Contato"><NextContact at={d.next_contact_at} /></Row>}
-        {d.owner_name && <Row label="Responsável">{d.owner_name}</Row>}
+        {passed && <Row label="SDR">{d.sdr_name}</Row>}
+        {d.owner_name && <Row label={passed ? "Closer" : "Responsável"}>{d.owner_name}</Row>}
         {stage.is_lost && d.lost_reason && <Row label="Motivo">{d.lost_reason}</Row>}
       </dl>
+      {d.handoff_note && !closed && (
+        <p className="mt-2.5 line-clamp-4 whitespace-pre-line break-words rounded-xl bg-neutral-100 px-3 py-2 text-sm text-neutral-800"><span className="font-medium text-navy-950">{passed ? "Resumo" : "Devolvida"}: </span>{d.handoff_note}</p>
+      )}
       {/* O tempo é calculado no servidor e no navegador: a virada de um dia não é erro. */}
       <p suppressHydrationWarning className="mt-2 text-xs text-neutral-500">{daysIn(d.stage_changed_at)}</p>
       {d.customer_id
@@ -184,7 +223,11 @@ function DealCard({ deal: d, stage, next, canWrite, canConvert, saving, onMove, 
           <Link href={`/admin/aquisicao/${d.lead_id}/converter`} draggable={false} className={buttonClass("primary", "md", "mt-3 w-full")}>Transformar em cliente</Link>}
       {canWrite && (
         <div className="mt-3 flex gap-2">
-          {next && (
+          {passing ? (
+            <Button className="min-w-0 flex-1" disabled={saving} onClick={onPass} aria-label={`Passar ${d.company_name} para o closer`}>
+              <Handshake aria-hidden className="h-4 w-4 shrink-0" /><span className="truncate">Passar para o closer</span>
+            </Button>
+          ) : next && (
             <Button className="min-w-0 flex-1" disabled={saving} onClick={() => onMove(next)} aria-label={`Avançar ${d.company_name} para ${next.name}`}>
               <span className="truncate">{next.is_won ? "Fechar venda" : next.name}</span><ArrowRight aria-hidden className="h-4 w-4 shrink-0" />
             </Button>
@@ -200,12 +243,17 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return <div className="flex gap-2"><dt className="shrink-0 text-neutral-600">{label}</dt><dd className="min-w-0 flex-1 break-words text-right text-neutral-900">{children}</dd></div>;
 }
 
-function StageDialog({ deal, losing, stages, onClose, onPick }: {
-  deal: Deal; losing: boolean; stages: Stage[]; onClose: () => void; onPick: (to: Stage, reason: string) => void;
+function StageDialog({ deal, losing, stages, sells, onHand, onClose, onPick }: {
+  deal: Deal; losing: boolean; stages: Stage[]; sells: boolean; onHand: (mode: HandoffMode) => void; onClose: () => void; onPick: (to: Stage, reason: string) => void;
 }) {
   const [asking, setAsking] = useState(losing);
   const [error, setError] = useState("");
-  const lost = stages.find((s) => s.is_lost)!;
+  const own: Phase = deal.closing ? "closing" : "prospecting";
+  const lost = stages.find((s) => s.is_lost && s.phase === own)!;
+  const locked = needsPass(deal, sells) || wasPassed(deal);
+  const options = [...stages.filter((s) => !s.is_lost && (!locked || s.phase === own)), lost];
+  const closed = stages.find((s) => s.id === deal.stage_id);
+  const hand = closed?.is_lost || closed?.is_won ? null : deal.closing ? (wasPassed(deal) ? "return" : null) : "pass";
 
   return (
     <Sheet title={asking ? "Por que a venda foi perdida?" : "Mudar etapa"} subtitle={deal.company_name} onClose={onClose}>
@@ -225,7 +273,7 @@ function StageDialog({ deal, losing, stages, onClose, onPick }: {
           </form>
         ) : (
           <ul className="stagger-list space-y-1.5">
-            {stages.map((s) => {
+            {options.map((s) => {
               const here = s.id === deal.stage_id;
               return (
                 <li key={s.id}>
@@ -238,6 +286,13 @@ function StageDialog({ deal, losing, stages, onClose, onPick }: {
                 </li>
               );
             })}
+            {hand && (
+              <li>
+                <button type="button" onClick={() => onHand(hand)} className={cn("flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 text-left font-semibold text-navy-950 transition active:scale-[0.98]", hand === "pass" ? "bg-accent-500 hover:bg-accent-400" : "border border-neutral-300 hover:bg-neutral-100")}>
+                  {hand === "pass" ? <Handshake aria-hidden className="h-4 w-4" /> : <Undo2 aria-hidden className="h-4 w-4" />}{hand === "pass" ? "Passar para o closer" : "Devolver para o SDR"}
+                </button>
+              </li>
+            )}
           </ul>
         )}
     </Sheet>

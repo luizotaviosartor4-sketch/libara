@@ -10,7 +10,7 @@ import { formatDocument } from "@/lib/validation/documents";
 import { CUSTOMER_STATUS_LABEL, CUSTOMER_TYPE_LABEL, formatBRL, formatCEP, formatDate, formatDateTime, formatPhone } from "@/lib/utils/format";
 import { ActivityForm } from "../../aquisicao/[id]/panels";
 import { NextContact } from "../../aquisicao/badges";
-import { Timeline, type TimelineEvent } from "../../aquisicao/timeline";
+import { handoffEvent, Timeline, type TimelineEvent } from "../../aquisicao/timeline";
 import { ProposalsCard } from "../../negociacoes/parts";
 import { OrdersCard } from "../../pedidos/parts";
 import { loadTasks } from "../../equipe/task-data";
@@ -31,13 +31,14 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const seesCrm = can(session, "crm.read");
   const writesCrm = can(session, "crm.write");
+  const sells = can(session, "sales.write");
   const supabase = await createClient();
 
   const [customer, addresses, activities, deals, stages, team, logins, tiers, { tasks }] = await Promise.all([
     supabase.from("customers").select("*, tier:customer_tiers(name), segment:segments(name)").eq("id", id).maybeSingle(),
     supabase.from("customer_addresses").select("id, label, street, number, complement, district, city, state, zip_code").eq("customer_id", id).order("is_default_shipping", { ascending: false }),
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id").eq("customer_id", id).order("occurred_at", { ascending: false }).limit(100),
-    supabase.from("opportunities").select("id, title, estimated_value, stage_id, opportunity_stage_history(id, from_stage_id, to_stage_id, changed_by, created_at)").eq("customer_id", id).order("created_at", { ascending: false }).limit(50),
+    supabase.from("opportunities").select("id, title, estimated_value, stage_id, owner_id, sdr_id, opportunity_handoffs(id, kind, sdr_id, closer_id, note, created_by, created_at), opportunity_stage_history(id, from_stage_id, to_stage_id, changed_by, created_at)").eq("customer_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("pipeline_stages").select("id, code, name, is_won, is_lost").order("sort_order"),
     supabase.from("profiles").select("id, full_name, email, is_active").eq("kind", "staff").order("full_name"),
     supabase.from("customer_users").select("user_id, profiles(full_name, email)").eq("customer_id", id).order("created_at"),
@@ -58,11 +59,12 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       key: a.id, kind: a.type, at: a.occurred_at, who: person.get(a.user_id ?? "") ?? "Sistema",
       title: ACTIVITY_LABEL[a.type] ?? a.type, text: a.description, next: a.next_action_at,
     })),
-    ...deals.data!.flatMap((d) => d.opportunity_stage_history.map((h) => ({
+    ...deals.data!.flatMap((d) => d.opportunity_stage_history.filter((h) => !d.opportunity_handoffs.some((p) => p.created_at === h.created_at)).map((h) => ({
       key: `h${h.id}`, kind: "stage_change", at: h.created_at, who: person.get(h.changed_by ?? "") ?? "Sistema",
       title: h.from_stage_id ? `${stage.get(h.from_stage_id)?.name} → ${stage.get(h.to_stage_id)?.name}` : `Entrou no funil em “${stage.get(h.to_stage_id)?.name}”`,
       text: d.title === name ? undefined : d.title,
     }))),
+    ...deals.data!.flatMap((d) => d.opportunity_handoffs.map((h) => handoffEvent(h, person))),
     ...(c.approved_at ? [{ key: "approved", kind: "approved", at: c.approved_at, who: person.get(c.approved_by ?? "") ?? "Sistema", title: "Cadastro aprovado" }] : []),
     { key: "created", kind: "created", at: c.created_at, title: "Cadastro criado" },
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
@@ -116,11 +118,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           )}
           {writesCrm && <ActivityForm target={{ customer_id: id }} open />}
           {seesCrm && (
-            <Deals customerId={id} name={name} canWrite={writesCrm} stages={stages.data!.filter((s) => !s.is_lost)}
-              deals={deals.data!.map((d) => ({ id: d.id, title: d.title, value: d.estimated_value, code: stage.get(d.stage_id)!.code, stage: stage.get(d.stage_id)!.name }))} />
+            <Deals customerId={id} name={name} canWrite={sells} stages={stages.data!.filter((s) => !s.is_lost)}
+              deals={deals.data!.map((d) => ({ id: d.id, title: d.title, value: d.estimated_value, code: stage.get(d.stage_id)!.code, stage: stage.get(d.stage_id)!.name, people: d.sdr_id ? `SDR: ${person.get(d.sdr_id) ?? "sem nome"} · Closer: ${person.get(d.owner_id ?? "") ?? "sem responsável"}` : null }))} />
           )}
           {can(session, "orders.read") && <OrdersCard customerId={id} />}
-          {seesCrm && <ProposalsCard column="customer_id" id={id} newHref={writesCrm && (c.status === "approved" || c.status === "pending") ? `/admin/negociacoes/nova?cliente=${id}` : null} />}
+          {sells && <ProposalsCard column="customer_id" id={id} newHref={c.status === "approved" || c.status === "pending" ? `/admin/negociacoes/nova?cliente=${id}` : null} />}
           <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "customer", id }}
             team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: p.full_name || String(p.email) }))} />
           <Timeline events={events} />

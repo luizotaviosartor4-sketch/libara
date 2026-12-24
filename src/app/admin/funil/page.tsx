@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink, Card, HeroArt, StoreScene } from "@/components/ui";
 import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff } from "@/lib/auth/session";
-import type { Deal } from "@/lib/crm/pipeline";
+import { splitBoard } from "@/lib/crm/pipeline";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL } from "@/lib/utils/format";
 import { leadOptions } from "../aquisicao/options";
@@ -24,19 +24,19 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
   const q = one("q").slice(0, 80);
 
   const supabase = await createClient();
-  const [stages, board, options] = await Promise.all([
-    supabase.from("pipeline_stages").select("id, code, name, is_won, is_lost").order("sort_order"),
+  const [stages, board, options, closers] = await Promise.all([
+    supabase.from("pipeline_stages").select("id, code, name, is_won, is_lost, closing").order("sort_order"),
     supabase.rpc("pipeline_board", {
       p_limit: PER_STAGE, ...(owner && { p_owner: owner }), ...(segment && { p_segment: segment }), ...(q && { p_search: q }),
     }),
     leadOptions({ owner, segment }),
+    supabase.rpc("closers"),
   ]);
-  const failed = stages.error ?? board.error;
+  const failed = stages.error ?? board.error ?? closers.error;
   if (failed) throw new Error(failed.message);
 
-  const totals: Record<string, { count: number; value: number }> = {};
-  for (const row of board.data!) totals[row.stage_id] ??= { count: Number(row.stage_count), value: Number(row.stage_value) };
-  const open = stages.data!.filter((s) => !s.is_won && !s.is_lost).map((s) => totals[s.id]).filter((t) => t !== undefined);
+  const split = splitBoard(stages.data!, board.data! as Parameters<typeof splitBoard>[1]);
+  const open = split.stages.filter((s) => !s.is_won && !s.is_lost).map((s) => split.totals[s.id]).filter((t) => t !== undefined);
   const openCount = open.reduce((n, t) => n + t.count, 0);
   const openValue = open.reduce((n, t) => n + t.value, 0);
   const filtered = Boolean(owner || segment || q);
@@ -64,8 +64,8 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
 
       {board.data!.length ? (
         <Board
-          stages={stages.data!} deals={board.data! as Deal[]} totals={totals} limit={PER_STAGE}
-          canWrite={can(session, "crm.write")} canConvert={can(session, "crm.write") && can(session, "customers.write")}
+          {...split} limit={PER_STAGE} filtered={filtered} start={session.profile.staff_role === "closer" ? "closing" : "prospecting"} closers={closers.data!}
+          canWrite={can(session, "crm.write")} sells={can(session, "sales.write")} canConvert={can(session, "crm.write") && can(session, "customers.write")}
         />
       ) : (
         <Card className="overflow-hidden px-6 pb-9 pt-7 text-center">

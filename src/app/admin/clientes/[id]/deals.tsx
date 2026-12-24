@@ -10,7 +10,7 @@ import { formatBRL } from "@/lib/utils/format";
 import { StageBadge } from "../../aquisicao/badges";
 import { createDealAction } from "../actions";
 
-export type CustomerDeal = { id: string; title: string; value: number | null; code: string; stage: string };
+export type CustomerDeal = { id: string; title: string; value: number | null; code: string; stage: string; people: string | null };
 
 export function Deals({ customerId, name, deals, stages, canWrite }: {
   customerId: string; name: string; deals: CustomerDeal[]; stages: { id: string; name: string; code: string }[]; canWrite: boolean;
@@ -26,7 +26,7 @@ export function Deals({ customerId, name, deals, stages, canWrite }: {
         <ul className="mt-3 divide-y divide-neutral-100">
           {deals.map((d) => (
             <li key={d.id} className="animate-enter flex items-center justify-between gap-3 py-3 text-sm">
-              <div className="min-w-0"><p className="break-words font-medium text-neutral-900">{d.title}</p>{d.value !== null && <p className="text-neutral-600">{formatBRL(d.value)} por mês</p>}</div>
+              <div className="min-w-0"><p className="break-words font-medium text-neutral-900">{d.title}</p>{d.value !== null && <p className="text-neutral-600">{formatBRL(d.value)} por mês</p>}{d.people && <p className="break-words text-neutral-600">{d.people}</p>}</div>
               <span className="shrink-0"><StageBadge code={d.code} name={d.stage} /></span>
             </li>
           ))}

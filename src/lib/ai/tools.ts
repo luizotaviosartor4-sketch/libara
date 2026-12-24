@@ -101,7 +101,7 @@ export const TOOLS: AiTool[] = [
       if (!c.data) throw new ToolError("Cliente não encontrado. Procure pelo nome com buscar_clientes.");
       const [orders, proposals, contacts] = await Promise.all([
         can("orders.read") ? db.from("v_orders").select("id, number, situation, payment, total, open_total, overdue_total, confirmed_at, created_at", { count: "exact" }).eq("customer_id", id).order("created_at", { ascending: false }).limit(6) : null,
-        can("crm.read") ? db.from("v_proposals").select("id, number, situation, total, valid_until").eq("customer_id", id).order("created_at", { ascending: false }).limit(4) : null,
+        can("sales.write") ? db.from("v_proposals").select("id, number, situation, total, valid_until").eq("customer_id", id).order("created_at", { ascending: false }).limit(4) : null,
         can("crm.read") ? db.from("crm_activities").select("type, description, occurred_at, next_action_at").eq("customer_id", id).order("occurred_at", { ascending: false }).limit(5) : null,
       ]);
       const last = orders && check(orders);
@@ -114,7 +114,7 @@ export const TOOLS: AiTool[] = [
             itens: items.filter((x) => x.order_id === o.id).map((x) => `${x.quantity} x ${x.product_name}`) })),
           ultimas_propostas: proposals && check(proposals).map((p) => ({ numero: p.number, link: `/admin/negociacoes/${p.id}`, situacao: label(SITUATIONS, p.situation), total: p.total, vale_ate: p.valid_until })),
           ultimos_contatos: contacts && check(contacts).map((a) => ({ tipo: ACTIVITY_LABEL[a.type] ?? a.type, dia: day(a.occurred_at), anotacao: a.description.slice(0, 300), proximo_contato: day(a.next_action_at) })),
-          sem_acesso_a: [...(orders ? [] : ["pedidos"]), ...(proposals ? [] : ["propostas", "contatos"])],
+          sem_acesso_a: [...(orders ? [] : ["pedidos"]), ...(proposals ? [] : ["propostas"]), ...(contacts ? [] : ["contatos"])],
         },
       };
     },
@@ -181,7 +181,7 @@ export const TOOLS: AiTool[] = [
       return {
         source: { label: `Resultado comercial de ${PERIOD[i.periodo]}`, href: `/admin?periodo=${i.periodo}` },
         data: { de: d.first, ate: d.last, leads_novos: d.leads, contatos_feitos: d.contacts, negociacoes_ganhas: d.won, negociacoes_perdidas: d.lost, observacao: "now = período, before = período anterior", etapas_do_funil: d.stages.map((s) => ({ etapa: s.name, quantidade: s.count })), motivos_de_perda: d.lost_reasons,
-          equipe: d.people.map((p) => ({ nome: p.name, leads: p.leads, contatos: p.contacts, ganhas: p.won })) },
+          equipe: d.people.map((p) => ({ nome: p.name, leads: p.leads, contatos: p.contacts, passou_ao_closer: p.passed, recebeu_do_sdr: p.received, ganhas: p.won, perdidas: p.lost })) },
       };
     },
   }),
@@ -222,7 +222,7 @@ export const TOOLS: AiTool[] = [
     },
   }),
   tool({
-    name: "propostas", step: "Olhando as propostas", needs: ["crm.read"],
+    name: "propostas", step: "Olhando as propostas", needs: ["sales.write"],
     description: "Propostas por situação, das que vencem primeiro para as últimas: rascunho, aguardando aprovação, aguardando resposta do cliente, vencida, aceita ou recusada.",
     schema: z.object({ situacao: z.enum(["draft", "pending", "sent", "expired", "accepted", "rejected"]).default("sent").describe("sent = aguardando resposta do cliente; pending = aguardando aprovação interna"), texto: text.describe("Nome da loja ou número"), limite: limit }),
     async run(i, { db }) {

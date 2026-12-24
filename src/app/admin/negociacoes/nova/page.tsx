@@ -10,7 +10,7 @@ import { proposalSettings } from "../settings";
 export const metadata: Metadata = { title: "Nova proposta" };
 
 export default async function NewProposalPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const session = await requireStaff("crm.write");
+  const session = await requireStaff("sales.write");
   const sp = await searchParams;
   const asOrder = sp.pedido === "1";
   const supabase = await createClient();

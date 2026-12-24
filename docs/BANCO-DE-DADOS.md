@@ -17,7 +17,7 @@ testes ficam em `supabase/tests/`.
 | Fornecedores | `suppliers`, `supplier_segments`, `supplier_products`, `supplier_negotiations`, `supplier_evaluations`, `purchase_orders`, `purchase_order_items` |
 | Financeiro | `finance_categories`, `bank_accounts`, `receivables`, `payables`, `cash_transactions` |
 | Equipe | `tasks` |
-| CRM | `pipeline_stages`, `leads`, `opportunities`, `opportunity_stage_history`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals`, visão `v_leads` |
+| CRM | `pipeline_stages`, `leads`, `opportunities`, `opportunity_stage_history`, `opportunity_handoffs`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals`, visão `v_leads` |
 
 ## Relacionamentos principais
 
@@ -76,6 +76,19 @@ com 10% na categoria e uma regra geral de 3%:
 | Situação do cliente muda só por `set_customer_status`; nível, tabela e crédito exigem `customers.approve` ou `pricing.write` | `customers_approval_guard` |
 | Lead vira cliente uma única vez, só pela função própria; exige `crm.write` e `customers.write` | `convert_lead`, `leads_conversion_guard` |
 | Tarefa só para pessoa ativa; responsável é notificado | `tasks_guard`, `tasks_notify` |
+
+## SDR e closer
+
+O funil tem duas partes (`pipeline_stages.closing`): prospecção, etapas 1 a 3, e fechamento, etapas 4 a 6. "Perdido" guarda
+a parte em que a loja estava (`opportunities.closing`).
+
+- `crm.write` prospecta (leads, contatos, etapas 1 a 3). `sales.write` vende (propostas, pedidos, frete, etapas 4 a 6). O perfil
+  SDR tem só a primeira; Comercial, Closer, Gestor e CCO têm as duas.
+- A loja passa por `pass_to_closer` (resumo obrigatório) e volta por `return_to_sdr` (motivo obrigatório). As duas trocam o
+  responsável da oportunidade e do lead, gravam `opportunity_handoffs` e avisam no sino. Direto na tabela, o gatilho
+  `opportunities_handoff_guard` recusa.
+- Se o closer envia a proposta antes da passagem, ele assume e o SDR continua registrado.
+- `v_handoffs` traz as passagens que valeram: loja devolvida não conta.
 
 ## Permissões dos perfis executivos
 
