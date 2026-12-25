@@ -22,14 +22,14 @@ const FILTERS = Object.entries(SITUATIONS).map(([id, s]) => ({ id, name: s.label
 type Summary = { total: number; open: number; open_value: number; pending: number; expired: number; expiring: number; accepted_month: number; accepted_value: number };
 
 export default async function ProposalsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const session = await requireStaff("crm.read");
+  const session = await requireStaff("sales.write");
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).trim() : "");
   const q = one("q").slice(0, 80);
   const situation = FILTERS.find((f) => f.id === one("situacao"))?.id ?? "";
   const owner = /^[0-9a-f-]{36}$/i.test(one("autor")) ? one("autor") : "";
   const page = Math.max(1, Math.trunc(Number(one("pagina"))) || 1);
-  const writes = can(session, "crm.write");
+  const writes = can(session, "sales.write");
   const supabase = await createClient();
   let list = supabase.from("v_proposals").select("id, number, party_name, opportunity_title, situation, total, items_count, max_discount, discount, valid_until, closed_at, created_at, created_by", { count: "exact" });
   if (situation) list = list.eq("situation", situation);

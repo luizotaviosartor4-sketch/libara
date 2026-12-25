@@ -49,7 +49,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     countOf(supabase.from("tasks").select("id", exact).eq("assignee_id", session.userId).in("status", ["todo", "in_progress"])),
     manages ? supabase.from("settings").select("value").eq("key", "company").maybeSingle() : null,
     can(session, "inventory.read") ? supabase.rpc("stock_summary") : null,
-    seesLeads ? supabase.rpc("proposals_summary") : null,
+    can(session, "sales.write") ? supabase.rpc("proposals_summary") : null,
     can(session, "orders.read") ? supabase.rpc("orders_summary") : null,
   ]);
   if (proposals?.error) throw new Error(proposals.error.message);
@@ -141,7 +141,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {seesSales && can(session, "reports.view") && <MonthGoal userId={session.userId} />}
       {(seesLeads || seesSales) && <DashboardFilters period={period} owner={id("responsavel")} segment={id("segmento")} />}
-      {seesSales && <Sales period={period} owner={id("responsavel")} segment={id("segmento")} canSell={can(session, "crm.write")} />}
+      {seesSales && <Sales period={period} owner={id("responsavel")} segment={id("segmento")} canSell={can(session, "sales.write")} />}
       {seesLeads && <Performance period={period} owner={id("responsavel")} segment={id("segmento")} canWrite={can(session, "crm.write")} />}
 
       {pendingSteps > 0 && (

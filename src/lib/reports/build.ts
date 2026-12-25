@@ -33,8 +33,8 @@ export type StockData = { count: number; value: number | null; totals: { product
   rows: { id: string; name: string; sku: string; category: string | null; unit: string; quantity: number; reserved: number; available: number; minimum: number; situation: "ok" | "low" | "out"; cost: number | null; value: number | null; qty_in: number; qty_out: number }[] };
 export type FinanceData = { count: number; overdue_all: number; totals: { amount: number; paid: number; open: number; overdue: number; late: number }; shown: { amount: number; paid: number; open: number };
   rows: { id: string; order_id: string | null; number: string | null; customer: string; installment: number; installments: number; due: string; amount: number; paid: number; open: number; paid_on: string | null; method: PaymentMethod | null; situation: "open" | "overdue" | "paid" }[] };
-export type TeamData = { count: number; sees_sales: boolean; totals: { leads: number; contacts: number; proposals: number; won: number; lost: number; sales: number; value: number }; lost_reasons: { name: string; count: number }[];
-  rows: { id: string | null; name: string; leads: number; contacts: number; proposals: number; won: number; lost: number; sales: number; value: number }[] };
+export type TeamData = { count: number; sees_sales: boolean; totals: { leads: number; contacts: number; passed: number; received: number; proposals: number; won: number; lost: number; sales: number; value: number }; lost_reasons: { name: string; count: number }[];
+  rows: { id: string | null; name: string; leads: number; contacts: number; passed: number; received: number; proposals: number; won: number; lost: number; sales: number; value: number }[] };
 /** O que a pessoa pode abrir a partir da linha. */
 export type Links = { customers: boolean; products: boolean };
 
@@ -134,10 +134,10 @@ export function teamReport(d: TeamData): Report {
       { label: "Contatos feitos", value: t.contacts, kind: "int", note: "Ligações, mensagens, visitas e reuniões" }, { label: "Leads novos", value: t.leads, kind: "int" }, { label: "Propostas enviadas", value: t.proposals, kind: "int" },
       { label: "Negócios ganhos", value: closed ? t.won / closed : null, kind: "percent", note: closed ? `${t.won.toLocaleString("pt-BR")} de ${plural(closed, "negociação encerrada", "negociações encerradas")}` : "Nenhuma negociação encerrada" },
     ],
-    columns: [{ label: "Pessoa", kind: "text" }, { label: "Leads novos", kind: "int" }, { label: "Contatos", kind: "int", main: !d.sees_sales }, { label: "Propostas", kind: "int" }, { label: "Ganhas", kind: "int" }, { label: "Perdidas", kind: "int" }, ...(d.sees_sales ? [{ label: "Vendas", kind: "int" } as Column, { label: "Faturamento", kind: "money", main: true } as Column] : [])],
-    rows: d.rows.map((r, i) => ({ id: r.id ?? `sem-${i}`, part: d.sees_sales && t.value > 0 ? r.value / t.value : undefined, cells: [r.name, r.leads, r.contacts, r.proposals, r.won, r.lost, ...(d.sees_sales ? [r.sales, r.value] : [])] })),
-    totals: d.rows.length ? ["Total", t.leads, t.contacts, t.proposals, t.won, t.lost, ...(d.sees_sales ? [t.sales, t.value] : [])] : null,
-    notes: ["Contato conta para quem fez. Lead, negociação e venda contam para o responsável; proposta, para quem criou."],
+    columns: [{ label: "Pessoa", kind: "text" }, { label: "Leads novos", kind: "int" }, { label: "Contatos", kind: "int", main: !d.sees_sales }, { label: "Passou ao closer", kind: "int" }, { label: "Recebeu do SDR", kind: "int" }, { label: "Propostas", kind: "int" }, { label: "Ganhas", kind: "int" }, { label: "Perdidas", kind: "int" }, ...(d.sees_sales ? [{ label: "Vendas", kind: "int" } as Column, { label: "Faturamento", kind: "money", main: true } as Column] : [])],
+    rows: d.rows.map((r, i) => ({ id: r.id ?? `sem-${i}`, part: d.sees_sales && t.value > 0 ? r.value / t.value : undefined, cells: [r.name, r.leads, r.contacts, r.passed, r.received, r.proposals, r.won, r.lost, ...(d.sees_sales ? [r.sales, r.value] : [])] })),
+    totals: d.rows.length ? ["Total", t.leads, t.contacts, t.passed, t.received, t.proposals, t.won, t.lost, ...(d.sees_sales ? [t.sales, t.value] : [])] : null,
+    notes: ["Contato conta para quem fez. Lead conta para quem encontrou a loja; negociação e venda, para quem fechou; proposta, para quem criou. Loja devolvida ao SDR não conta como passagem."],
   };
 }
 

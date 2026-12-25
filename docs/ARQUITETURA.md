@@ -107,7 +107,7 @@ libara/
   `app_metadata`, que só a service role consegue gravar. Tentar se cadastrar como "admin" pelo
   formulário resulta em um cliente comum (há um teste para isso).
 - Perfis: **CEO** (tudo), **COO** (operação), **CCO** (comercial e distribuição) e os operacionais
-  **Gestor**, **Comercial**, **Estoque** e **Financeiro**. **Administrador técnico** também tem acesso total.
+  **Gestor**, **Comercial** (funil inteiro), **SDR** (prospecção), **Closer** (fechamento), **Estoque** e **Financeiro**. **Administrador técnico** também tem acesso total.
   Exceções por pessoa (`user_permissions`) prevalecem sobre o padrão do perfil.
 - Quem gerencia equipe sem ter acesso total não altera o próprio acesso, não cria CEO/administrador e só
   concede perfis e permissões que também possui (`can_assign_role`, `profiles_guard`, `user_permissions_guard`).

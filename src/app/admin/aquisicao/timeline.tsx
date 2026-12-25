@@ -1,4 +1,4 @@
-import { ArrowRightLeft, BadgeCheck, CalendarClock, Mail, MapPin, MessageCircle, Phone, StickyNote, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, BadgeCheck, CalendarClock, Mail, MapPin, Handshake, MessageCircle, Phone, StickyNote, Undo2, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui";
 import { cn, formatDateTime } from "@/lib/utils/format";
 
@@ -6,8 +6,14 @@ export type TimelineEvent = { key: string; kind: string; at: string; who?: strin
 
 const ICON: Record<string, LucideIcon> = {
   whatsapp: MessageCircle, call: Phone, visit: MapPin, meeting: Users, email: Mail, note: StickyNote,
-  stage_change: ArrowRightLeft, created: UserPlus, approved: BadgeCheck,
+  stage_change: ArrowRightLeft, created: UserPlus, approved: BadgeCheck, passed: Handshake, returned: Undo2,
 };
+
+/** Passagem para o closer ou devolução para o SDR. */
+export function handoffEvent(h: { id: number; kind: string; sdr_id: string | null; closer_id: string | null; note: string; created_by: string | null; created_at: string }, person: Map<string, string>): TimelineEvent {
+  const passed = h.kind === "passed", to = person.get((passed ? h.closer_id : h.sdr_id) ?? "");
+  return { key: `p${h.id}`, kind: h.kind, at: h.created_at, who: person.get(h.created_by ?? "") || "Sistema", title: `${passed ? "Passou para o closer" : "Devolvida para o SDR"}${to ? `: ${to}` : ""}`, text: h.note };
+}
 
 /** Histórico do lead ou do cliente, do mais recente para o mais antigo. */
 export function Timeline({ events }: { events: TimelineEvent[] }) {

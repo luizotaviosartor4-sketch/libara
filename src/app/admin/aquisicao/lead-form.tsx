@@ -69,7 +69,7 @@ export function LeadForm({ initial, id, segments, team }: {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Origem" htmlFor="source" error={err.source}>{text("source", { list: "lead-sources", placeholder: "Indicação, visita, Instagram…" })}</Field>
             <datalist id="lead-sources">{LEAD_SOURCES.map((s) => <option key={s} value={s} />)}</datalist>
-            <Field label="Responsável pela prospecção" htmlFor="owner_id" error={err.owner_id}>{list("owner_id", "Sem responsável", team)}</Field>
+            <Field label="Responsável" htmlFor="owner_id" error={err.owner_id}>{list("owner_id", "Sem responsável", team)}</Field>
             {!id && (
               <Field label="Primeiro contato agendado para" htmlFor="next_contact_at" error={err.next_contact_at} hint="Opcional. Horário de Brasília.">
                 {text("next_contact_at", { type: "datetime-local" })}

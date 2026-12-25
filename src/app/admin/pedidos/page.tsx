@@ -31,7 +31,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const seller = /^[0-9a-f-]{36}$/i.test(one("vendedor")) ? one("vendedor") : "";
   const missing = one("falta") === "1";
   const page = Math.max(1, Math.trunc(Number(one("pagina"))) || 1);
-  const writes = can(session, "crm.write");
+  const writes = can(session, "sales.write");
   const supabase = await createClient();
   let list = supabase.from("v_orders").select("id, number, customer_name, situation, status, pickup, payment, total, items_count, missing_count, created_at, confirmed_at, seller_id, proposal_id", { count: "exact" });
   if (situation) list = list.eq("situation", situation);

@@ -173,3 +173,7 @@ categoria ou segmento), Estoque, Financeiro e Equipe, com período de até 2 ano
 - O PDF é a impressão do próprio aparelho ("Salvar como PDF").
 
 **Parte 2 — Testes e melhorias.** Segurança, velocidade e revisão do sistema inteiro no celular.
+
+**SDR e closer (construída).** Funil em duas abas, Prospecção e Fechamento, com "Passar para o closer" e "Devolver para o SDR"
+no quadro e na ficha do lead. Dashboard e relatório da equipe contam as duas partes em separado. Regras em
+`20261231000200_os_sdr_closer.sql`; testes em `supabase/tests/17_sdr_closer.sql`.

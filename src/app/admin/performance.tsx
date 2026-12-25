@@ -1,7 +1,7 @@
 import { BarList } from "@/components/charts/bar-list";
 import { EvolutionChart, type Metric } from "@/components/charts/evolution-chart";
 import { ButtonLink, Card, RollingNumber, StoreScene } from "@/components/ui";
-import { bucketLabel, change, winRate, type Dashboard } from "@/lib/crm/dashboard";
+import { bucketLabel, change, splitTeam, winRate, type Dashboard, type Person } from "@/lib/crm/dashboard";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { initials } from "./clientes/parts";
@@ -12,6 +12,7 @@ export async function Performance({ period, owner, segment, canWrite }: { period
   const { data, error } = await supabase.rpc("dashboard_commercial", { p_period: period, ...(owner && { p_owner: owner }), ...(segment && { p_segment: segment }) });
   if (error) throw new Error(error.message);
   const d = data as unknown as Dashboard;
+  const team = splitTeam(d.people);
   const empty = !d.leads.now && !d.contacts.now && !d.won.now && !d.lost.now && !d.stages.some((s) => s.count);
   const buckets = d.series.map((x, i) => ({
     label: bucketLabel(x.start, d.unit),
@@ -53,25 +54,11 @@ export async function Performance({ period, owner, segment, canWrite }: { period
               <Panel title="Funil agora" note="Lojas em aberto em cada etapa">
                 <BarList empty="Nenhuma loja em aberto." bars={d.stages.map((s) => ({ key: s.id, name: s.name, value: s.count, href: funnel(s.id) }))} />
               </Panel>
-              <Panel title="Resultado por pessoa" note="No período escolhido">
-                {d.people.length ? (
-                  <table className="mt-1 w-full text-sm">
-                    <thead><tr className="text-xs text-neutral-600">{["Pessoa", "Leads", "Contatos", "Ganhos"].map((h, i) => <th key={h} scope="col" className={cn("pb-2 font-normal", i ? "pl-3 text-right" : "text-left")}>{h}</th>)}</tr></thead>
-                    <tbody>
-                      {d.people.map((p) => (
-                        <tr key={p.id} className="border-t border-neutral-100">
-                          <th scope="row" className="py-3 text-left font-medium text-neutral-900">
-                            <span className="flex min-w-0 items-center gap-3">
-                              <span aria-hidden className="hidden h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy-950 text-xs font-semibold text-white min-[360px]:grid">{initials(p.name)}</span>
-                              <span className="min-w-0 break-words">{p.name}</span>
-                            </span>
-                          </th>
-                          {[p.leads, p.contacts, p.won].map((n, i) => <td key={i} className={cn("py-3 pl-3 text-right tabular-nums", n ? "text-neutral-900" : "text-neutral-500")}>{n.toLocaleString("pt-BR")}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : <p className="py-8 text-center text-sm text-neutral-600">Ninguém registrou atividade no período.</p>}
+              <Panel title="Prospecção" note="O que cada pessoa trouxe e passou para o closer">
+                <TeamTable rows={team.prospecting} columns={[["Leads", "leads"], ["Contatos", "contacts"], ["Passou", "passed"]]} empty="Ninguém prospectou no período." />
+              </Panel>
+              <Panel title="Fechamento" note="O que cada pessoa recebeu do SDR e o que fechou">
+                <TeamTable rows={team.closing} columns={[["Recebeu", "received"], ["Ganhou", "won"], ["Perdeu", "lost"]]} empty="Nenhuma loja recebida ou encerrada no período." />
               </Panel>
             </div>
             <div className="min-w-0 space-y-4">
@@ -95,6 +82,28 @@ export async function Performance({ period, owner, segment, canWrite }: { period
         </div>
       )}
     </section>
+  );
+}
+
+function TeamTable({ rows, columns, empty }: { rows: Person[]; columns: [string, "leads" | "contacts" | "passed" | "received" | "won" | "lost"][]; empty: string }) {
+  if (!rows.length) return <p className="py-8 text-center text-sm text-neutral-600">{empty}</p>;
+  return (
+    <table className="mt-1 w-full text-sm">
+      <thead><tr className="text-xs text-neutral-600">{["Pessoa", ...columns.map(([h]) => h)].map((h, i) => <th key={h} scope="col" className={cn("pb-2 font-normal", i ? "pl-3 text-right" : "text-left")}>{h}</th>)}</tr></thead>
+      <tbody>
+        {rows.map((p) => (
+          <tr key={p.id} className="border-t border-neutral-100">
+            <th scope="row" className="py-3 text-left font-medium text-neutral-900">
+              <span className="flex min-w-0 items-center gap-3">
+                <span aria-hidden className="hidden h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy-950 text-xs font-semibold text-white min-[360px]:grid">{initials(p.name)}</span>
+                <span className="min-w-0 break-words">{p.name}</span>
+              </span>
+            </th>
+            {columns.map(([h, k]) => <td key={h} className={cn("py-3 pl-3 text-right tabular-nums", p[k] ? "text-neutral-900" : "text-neutral-500")}>{p[k].toLocaleString("pt-BR")}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

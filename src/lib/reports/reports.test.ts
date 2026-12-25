@@ -44,7 +44,7 @@ describe("relatórios", () => {
     const list = [...(["periodo", "venda", "cliente", "produto", "vendedor", "categoria", "segmento"] as const).map((g) => salesReport(d, g, links)),
       stockReport({ count: 1, value: 10, totals: { products: 1, low: 0, out: 0, idle: 0, value: 10, uncosted: 0 }, rows: [{ id: "p", name: "A", sku: "1", category: null, unit: "un", quantity: 1, reserved: 0, available: 1, minimum: 0, situation: "ok", cost: 10, value: 10, qty_in: 0, qty_out: 0 }] }, "all"),
       financeReport({ count: 1, overdue_all: 5, totals: { amount: 5, paid: 0, open: 0, overdue: 5, late: 1 }, shown: { amount: 5, paid: 0, open: 5 }, rows: [{ id: "r", order_id: null, number: null, customer: "A", installment: 1, installments: 2, due: "2026-12-01", amount: 5, paid: 0, open: 5, paid_on: null, method: null, situation: "overdue" }] }, "all"),
-      teamReport({ count: 1, sees_sales: false, totals: { leads: 1, contacts: 0, proposals: 0, won: 1, lost: 3, sales: 0, value: 0 }, lost_reasons: [], rows: [{ id: null, name: "Sem responsável", leads: 1, contacts: 0, proposals: 0, won: 1, lost: 3, sales: 0, value: 0 }] })];
+      teamReport({ count: 1, sees_sales: false, totals: { leads: 1, contacts: 0, passed: 0, received: 0, proposals: 0, won: 1, lost: 3, sales: 0, value: 0 }, lost_reasons: [], rows: [{ id: null, name: "Sem responsável", leads: 1, contacts: 0, passed: 0, received: 0, proposals: 0, won: 1, lost: 3, sales: 0, value: 0 }] })];
     for (const r of list) {
       for (const line of r.rows) assert.equal(line.cells.length, r.columns.length);
       if (r.totals) assert.equal(r.totals.length, r.columns.length);

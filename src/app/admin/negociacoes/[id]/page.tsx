@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function ProposalPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await requireStaff("crm.read");
+  const session = await requireStaff("sales.write");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const supabase = await createClient();
@@ -79,14 +79,14 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
             <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight">{formatBRL(p.total)}</p>
             {open && <p className="mt-1 text-sm text-navy-100">{validityText(p.valid_until)}</p>}
             <Path situation={situation} />
-            <ProposalControls id={id} number={p.number!} party={party} situation={situation} needsApproval={p.needs_approval!} canWrite={can(session, "crm.write")} canApprove={can(session, "pricing.write")} whatsapp={whatsappUrl(p.phone)} message={message} order={order} isCustomer={Boolean(p.customer_id)} />
+            <ProposalControls id={id} number={p.number!} party={party} situation={situation} needsApproval={p.needs_approval!} canWrite={can(session, "sales.write")} canApprove={can(session, "pricing.write")} whatsapp={whatsappUrl(p.phone)} message={message} order={order} isCustomer={Boolean(p.customer_id)} />
           </div>
         </section>
 
         {situation === "draft" && p.approval === "refused" && <Alert tone="warning" title="Desconto recusado">{who(p.approval_by)}: {p.approval_note}</Alert>}
         {situation === "pending" && <Alert tone="info" title="Aguardando aprovação do desconto">O maior desconto é de {formatPercent(p.max_discount!)}. {can(session, "pricing.write") ? "Confira os itens e decida." : "Você será avisado quando houver resposta."}</Alert>}
         {situation === "rejected" && p.closed_reason && <Alert tone="warning" title="Motivo da recusa">{p.closed_reason}</Alert>}
-        {situation === "accepted" && <Alert tone="success" title={order ? `Virou o pedido ${order.number}` : "Proposta aceita"}>{order ? "O pagamento e a entrega continuam no pedido." : p.customer_id ? "Gere o pedido para reservar o estoque. Vira venda quando você confirmar." : <>Para gerar o pedido, este lead precisa virar cliente. {can(session, "crm.write") && can(session, "customers.write") && <Link href={`/admin/aquisicao/${p.lead_id}/converter`} className="font-medium underline">Transformar em cliente</Link>}</>}</Alert>}
+        {situation === "accepted" && <Alert tone="success" title={order ? `Virou o pedido ${order.number}` : "Proposta aceita"}>{order ? "O pagamento e a entrega continuam no pedido." : p.customer_id ? "Gere o pedido para reservar o estoque. Vira venda quando você confirmar." : <>Para gerar o pedido, este lead precisa virar cliente. {can(session, "sales.write") && can(session, "customers.write") && <Link href={`/admin/aquisicao/${p.lead_id}/converter`} className="font-medium underline">Transformar em cliente</Link>}</>}</Alert>}
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <Card className="min-w-0 p-5">

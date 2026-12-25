@@ -1305,16 +1305,20 @@ export type Database = {
       opportunities: {
         Row: {
           closed_at: string | null
+          closing: boolean
           created_at: string
           customer_id: string | null
           estimated_value: number | null
           expected_close_date: string | null
+          handed_at: string | null
+          handoff_note: string | null
           id: string
           lead_id: string | null
           lost: boolean
           lost_reason: string | null
           order_id: string | null
           owner_id: string | null
+          sdr_id: string | null
           stage_changed_at: string
           stage_id: string
           title: string
@@ -1323,16 +1327,20 @@ export type Database = {
         ComputedFields: never
         Insert: {
           closed_at?: string | null
+          closing?: boolean
           created_at?: string
           customer_id?: string | null
           estimated_value?: number | null
           expected_close_date?: string | null
+          handed_at?: string | null
+          handoff_note?: string | null
           id?: string
           lead_id?: string | null
           lost?: boolean
           lost_reason?: string | null
           order_id?: string | null
           owner_id?: string | null
+          sdr_id?: string | null
           stage_changed_at?: string
           stage_id: string
           title: string
@@ -1340,16 +1348,20 @@ export type Database = {
         }
         Update: {
           closed_at?: string | null
+          closing?: boolean
           created_at?: string
           customer_id?: string | null
           estimated_value?: number | null
           expected_close_date?: string | null
+          handed_at?: string | null
+          handoff_note?: string | null
           id?: string
           lead_id?: string | null
           lost?: boolean
           lost_reason?: string | null
           order_id?: string | null
           owner_id?: string | null
+          sdr_id?: string | null
           stage_changed_at?: string
           stage_id?: string
           title?: string
@@ -1399,10 +1411,87 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "opportunities_sdr_id_fkey"
+            columns: ["sdr_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "opportunities_stage_id_fkey"
             columns: ["stage_id"]
             isOneToOne: false
             referencedRelation: "pipeline_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_handoffs: {
+        Row: {
+          closer_id: string | null
+          created_at: string
+          created_by: string | null
+          id: number
+          kind: string
+          note: string
+          opportunity_id: string
+          sdr_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closer_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          kind: string
+          note: string
+          opportunity_id: string
+          sdr_id?: string | null
+        }
+        Update: {
+          closer_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          kind?: string
+          note?: string
+          opportunity_id?: string
+          sdr_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_handoffs_closer_id_fkey"
+            columns: ["closer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "v_leads"
+            referencedColumns: ["opportunity_id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_sdr_id_fkey"
+            columns: ["sdr_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2084,6 +2173,7 @@ export type Database = {
       }
       pipeline_stages: {
         Row: {
+          closing: boolean
           code: string
           id: string
           is_lost: boolean
@@ -2093,6 +2183,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          closing?: boolean
           code: string
           id?: string
           is_lost?: boolean
@@ -2101,6 +2192,7 @@ export type Database = {
           sort_order: number
         }
         Update: {
+          closing?: boolean
           code?: string
           id?: string
           is_lost?: boolean
@@ -3859,15 +3951,88 @@ export type Database = {
           },
         ]
       }
+      v_handoffs: {
+        Row: {
+          closer_id: string | null
+          created_at: string
+          created_by: string | null
+          id: number
+          kind: string
+          note: string
+          opportunity_id: string
+          sdr_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closer_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: number | null
+          kind?: string | null
+          note?: string | null
+          opportunity_id?: string | null
+          sdr_id?: string | null
+        }
+        Update: {
+          closer_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: number | null
+          kind?: string | null
+          note?: string | null
+          opportunity_id?: string | null
+          sdr_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_handoffs_closer_id_fkey"
+            columns: ["closer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "v_leads"
+            referencedColumns: ["opportunity_id"]
+          },
+          {
+            foreignKeyName: "opportunity_handoffs_sdr_id_fkey"
+            columns: ["sdr_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_leads: {
         Row: {
           city: string | null
+          closing: boolean | null
           company_name: string
           contact_name: string | null
           converted_customer_id: string | null
           created_at: string
           discard_reason: string | null
           email: string | null
+          handed_at: string | null
+          handoff_note: string | null
           id: string
           last_contact_at: string | null
           next_contact_at: string | null
@@ -3879,6 +4044,8 @@ export type Database = {
           products_sold: string | null
           purchase_potential: number | null
           rating: Database["public"]["Enums"]["lead_rating"] | null
+          sdr_id: string | null
+          sdr_name: string | null
           search: string | null
           segment_id: string | null
           segment_name: string | null
@@ -3913,6 +4080,13 @@ export type Database = {
             columns: ["segment_id"]
             isOneToOne: false
             referencedRelation: "segments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_sdr_id_fkey"
+            columns: ["sdr_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -4341,6 +4515,14 @@ export type Database = {
         Args: { p_accepted: boolean; p_id: string; p_reason?: string }
         Returns: undefined
       }
+      closers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          role: Database["public"]["Enums"]["staff_role"]
+        }[]
+      }
       compute_price: {
         Args: { p_customer: string; p_product: string; p_qty?: number }
         Returns: Database["public"]["CompositeTypes"]["price_quote"]
@@ -4552,6 +4734,10 @@ export type Database = {
         Returns: undefined
       }
       orders_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      pass_to_closer: {
+        Args: { p_closer: string; p_note: string; p_opportunity: string }
+        Returns: undefined
+      }
       pipeline_board: {
         Args: {
           p_limit?: number
@@ -4561,17 +4747,21 @@ export type Database = {
         }
         Returns: {
           city: string
+          closing: boolean
           company_name: string
           contact_name: string
           customer_id: string
           estimated_value: number
+          handoff_note: string
           id: string
           lead_id: string
           lost_reason: string
           next_contact_at: string
           owner_id: string
           owner_name: string
+          owner_sells: boolean
           rating: Database["public"]["Enums"]["lead_rating"]
+          sdr_name: string
           segment_name: string
           stage_changed_at: string
           stage_count: number
@@ -4701,6 +4891,10 @@ export type Database = {
         Args: { p_id: string; p_note: string; p_returned?: boolean }
         Returns: undefined
       }
+      return_to_sdr: {
+        Args: { p_opportunity: string; p_reason: string }
+        Returns: undefined
+      }
       review_proposal: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: undefined
@@ -4724,6 +4918,7 @@ export type Database = {
         Args: { p_data: Json; p_id: string; p_segments: string[] }
         Returns: string
       }
+      sells: { Args: { p_user: string }; Returns: boolean }
       send_proposal: { Args: { p_id: string }; Returns: string }
       set_cart_item: {
         Args: { p_product: string; p_quantity: number }
@@ -4876,6 +5071,8 @@ export type Database = {
         | "ceo"
         | "coo"
         | "cco"
+        | "sdr"
+        | "closer"
       stock_movement_type:
         | "purchase_in"
         | "return_in"
@@ -5085,6 +5282,8 @@ export const Constants = {
         "ceo",
         "coo",
         "cco",
+        "sdr",
+        "closer",
       ],
       stock_movement_type: [
         "purchase_in",

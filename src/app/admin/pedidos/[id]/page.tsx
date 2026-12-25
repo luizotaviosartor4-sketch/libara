@@ -45,10 +45,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (failed) throw new Error(failed.message);
   const o = order.data;
   if (!o) notFound();
-  const [covers, customer] = await Promise.all([
+  const [covers, customer, deal] = await Promise.all([
     can(session, "products.read") ? supabase.from("v_products").select("id, cover").in("id", items.data!.map((i) => i.product_id)) : { data: [], error: null },
     seesCustomer ? supabase.from("customers").select("status, document").eq("id", o.customer_id).maybeSingle() : { data: null, error: null },
+    o.opportunity_id ? supabase.from("opportunities").select("sdr_id").eq("id", o.opportunity_id).maybeSingle() : { data: null, error: null },
   ]);
+  if (deal.error) throw new Error(deal.error.message);
+  const sdr = deal.data?.sdr_id;
   if (covers.error ?? customer.error) throw new Error((covers.error ?? customer.error)!.message);
 
   const status = o.status as OrderStatus;
@@ -70,7 +73,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const address = (o.shipping_address ?? {}) as Address;
   const installments = parcels.data!.map((p) => ({ id: p.id, due_date: p.due_date, amount: p.amount, paid: p.paid_amount, open: p.status === "open" || p.status === "partial" ? p.amount - p.paid_amount : 0, status: p.status, label: p.installments > 1 ? `Parcela ${p.installment} de ${p.installments}` : "Parcela única", paidAt: p.paid_at }));
   const message = orderMessage({ number: o.number, contact: o.contact_name, company: info.name || "LIBARA", status, pickup: o.pickup, total: o.total, items: rows.map((r) => ({ name: r.name, quantity: formatQty(r.quantity, r.unit) })), carrier: o.carrier, tracking: o.tracking_code, installments });
-  const canSell = can(session, "crm.write");
+  const canSell = can(session, "sales.write");
   const canMove = can(session, "orders.write");
   const pendingCustomer = customer.data?.status === "pending";
   const events = [
@@ -89,7 +92,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5"><p className="text-sm text-navy-100">Pedido {o.number}</p><OrderBadge value={o.situation} pickup={o.pickup} /><PaymentBadge value={o.payment} /></div>
             <h1 className="mt-1.5 break-words text-2xl font-bold leading-tight sm:text-3xl">{seesCustomer ? <Link href={`/admin/clientes/${o.customer_id}`} className="hover:underline">{o.customer_name}</Link> : o.customer_name}</h1>
             <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight">{formatBRL(o.total)}</p>
-            <p className="mt-1 text-sm text-navy-100">{o.seller_id ? `Vendedor: ${who(o.seller_id)}` : "Sem vendedor"}{o.proposal_id && can(session, "crm.read") && <> · <Link href={`/admin/negociacoes/${o.proposal_id}`} className="whitespace-nowrap underline underline-offset-2">Proposta {o.proposal_number}</Link></>}</p>
+            <p className="mt-1 text-sm text-navy-100">{o.seller_id ? `${sdr ? "Closer" : "Vendedor"}: ${who(o.seller_id)}` : "Sem vendedor"}{sdr && ` · SDR: ${who(sdr)}`}{o.proposal_id && can(session, "sales.write") && <> · <Link href={`/admin/negociacoes/${o.proposal_id}`} className="whitespace-nowrap underline underline-offset-2">Proposta {o.proposal_number}</Link></>}</p>
             {!cancelled && <OrderPath status={status} pickup={o.pickup} issue={issue} />}
             <OrderControls order={{ id, number: o.number, party: o.customer_name, status, pickup: o.pickup, hasAddress: Boolean(address.street), issue: issue ? o.issue_reason ?? "Sem detalhes" : null, carrier: o.carrier, tracking: o.tracking_code }}
               total={o.total} terms={o.payment_terms} canSell={canSell} canMove={canMove} blocked={pendingCustomer} whatsapp={whatsappUrl(o.customer_phone)} message={message} />

@@ -13,7 +13,7 @@ import { proposalSettings } from "../../settings";
 export const metadata: Metadata = { title: "Editar proposta" };
 
 export default async function EditProposalPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await requireStaff("crm.write");
+  const session = await requireStaff("sales.write");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();

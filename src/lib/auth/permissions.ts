@@ -19,6 +19,7 @@ export const PERMISSIONS = [
   "finance.write",
   "crm.read",
   "crm.write",
+  "sales.write",
   "crm.manage_goals",
   "suppliers.read",
   "suppliers.write",
@@ -34,7 +35,7 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-export const STAFF_ROLES = ["ceo", "coo", "cco", "manager", "sales", "inventory", "finance", "admin"] as const;
+export const STAFF_ROLES = ["ceo", "coo", "cco", "manager", "sales", "sdr", "closer", "inventory", "finance", "admin"] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const STAFF_ROLE_LABEL: Record<StaffRole, string> = {
@@ -43,6 +44,8 @@ export const STAFF_ROLE_LABEL: Record<StaffRole, string> = {
   cco: "CCO",
   manager: "Gestor",
   sales: "Comercial",
+  sdr: "SDR",
+  closer: "Closer",
   inventory: "Estoque",
   finance: "Financeiro",
   admin: "Administrador técnico",
@@ -53,7 +56,9 @@ export const STAFF_ROLE_DESCRIPTION: Record<StaffRole, string> = {
   coo: "Operação, processos e eficiência.",
   cco: "Aquisição, comercial, distribuição e crescimento.",
   manager: "Acesso amplo, sem configurações, equipe e auditoria.",
-  sales: "Prospecção, clientes e negociações.",
+  sales: "Funil inteiro: prospecção, clientes e vendas.",
+  sdr: "Encontra e qualifica lojas, e passa as prontas para o closer.",
+  closer: "Recebe as lojas do SDR, negocia, envia proposta e fecha a venda.",
   inventory: "Produtos, estoque e separação de pedidos.",
   finance: "Contas, recebimentos e relatórios financeiros.",
   admin: "Manutenção do sistema. Acesso total.",
@@ -86,7 +91,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/fornecedores", label: "Fornecedores", icon: "Factory", group: "Mercadorias", permission: "suppliers.read", phase: 3 },
   { href: "/admin/produtos", label: "Produtos e categorias", icon: "Package", group: "Mercadorias", permission: "products.read", phase: 3 },
   { href: "/admin/estoque", label: "Estoque", icon: "Warehouse", group: "Mercadorias", permission: "inventory.read", phase: 3 },
-  { href: "/admin/negociacoes", label: "Negociações", icon: "Handshake", group: "Vendas", permission: "crm.read", phase: 3 },
+  { href: "/admin/negociacoes", label: "Negociações", icon: "Handshake", group: "Vendas", permission: "sales.write", phase: 3 },
   { href: "/admin/pedidos", label: "Pedidos e vendas", icon: "ShoppingCart", group: "Vendas", permission: "orders.read", phase: 4 },
   { href: "/admin/distribuicao", label: "Distribuição", icon: "Truck", group: "Vendas", permission: "orders.read", phase: 4 },
   { href: "/admin/inteligencia", label: "Inteligência comercial", icon: "TrendingUp", group: "Inteligência", permission: "reports.view", phase: 5 },

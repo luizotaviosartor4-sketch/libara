@@ -8,8 +8,19 @@ export type Dashboard = {
   stages: { id: string; name: string; count: number }[];
   segments: { id: string | null; name: string | null; count: number }[];
   lost_reasons: { name: string; count: number }[];
-  people: { id: string; name: string; leads: number; contacts: number; won: number }[];
+  people: Person[];
 };
+
+export type Person = { id: string; name: string; leads: number; contacts: number; passed: number; received: number; won: number; lost: number };
+
+/** Prospecção e fechamento têm contas separadas. Quem cuida do funil inteiro aparece nas duas. */
+export function splitTeam(people: Person[]) {
+  const closes = (p: Person) => p.received + p.won + p.lost > 0;
+  return {
+    prospecting: people.filter((p) => p.leads + p.passed > 0 || (p.contacts > 0 && !closes(p))).sort((a, b) => b.passed - a.passed || b.leads - a.leads || b.contacts - a.contacts),
+    closing: people.filter(closes).sort((a, b) => b.won - a.won || b.received - a.received),
+  };
+}
 
 export const PERIODS = [
   { id: "7d", name: "Últimos 7 dias" }, { id: "30d", name: "Últimos 30 dias" },
