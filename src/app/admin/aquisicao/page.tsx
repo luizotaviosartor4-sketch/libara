@@ -86,7 +86,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             {writes && (
               <div className="flex flex-wrap gap-2">
                 <ButtonLink href={`${PATH}/novo`}>Novo lead</ButtonLink>
-                <ButtonLink href={`${PATH}/prospectar`} variant="outlineInverted">Prospectar</ButtonLink>
                 <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar planilha</ButtonLink>
               </div>
             )}
