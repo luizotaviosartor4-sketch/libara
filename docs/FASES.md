@@ -174,6 +174,11 @@ categoria ou segmento), Estoque, Financeiro e Equipe, com período de até 2 ano
 
 **Parte 2 — Testes e melhorias.** Segurança, velocidade e revisão do sistema inteiro no celular.
 
+**Prospecção (construída; falta conferir com a chave real do Google).** Em Aquisição → Prospectar: busca lojas por tipo e cidade
+na API oficial do Google Maps, abre só a página inicial do site de cada uma e classifica em A, B ou C, com motivo, serviço, fontes
+e mensagem para revisar. Regras em `src/lib/prospecting/analyze.ts`: sem fato conferido, não recomenda serviço. Não envia nada;
+só entra no funil o que a pessoa aprovar, com a mesma checagem de repetidos da importação.
+
 **SDR e closer (construída).** Funil em duas abas, Prospecção e Fechamento, com "Passar para o closer" e "Devolver para o SDR"
 no quadro e na ficha do lead. Dashboard e relatório da equipe contam as duas partes em separado. Regras em
 `20261231000200_os_sdr_closer.sql`; testes em `supabase/tests/17_sdr_closer.sql`.
