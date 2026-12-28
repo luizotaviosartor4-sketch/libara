@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { formatPhone } from "@/lib/utils/format";
+import { formatDocument } from "@/lib/validation/documents";
 import { LeadForm } from "../../lead-form";
 import { leadOptions } from "../../options";
 
@@ -27,7 +28,7 @@ export default async function EditLeadPage({ params }: { params: Promise<{ id: s
       <Link href={`/admin/aquisicao/${id}`} className="back-link">Voltar para o lead</Link>
       <PageHeader title={`Editar ${lead.company_name}`} />
       <LeadForm id={id} {...options} initial={{
-        company_name: lead.company_name, contact_name: lead.contact_name ?? "", email: String(lead.email ?? ""),
+        company_name: lead.company_name, document: lead.document ? formatDocument(lead.document) : "", contact_name: lead.contact_name ?? "", email: String(lead.email ?? ""),
         phone: lead.phone ? formatPhone(lead.phone) : "", whatsapp: lead.whatsapp ? formatPhone(lead.whatsapp) : "",
         city: lead.city ?? "", state: lead.state ?? "", segment_id: lead.segment_id ?? "", products_sold: lead.products_sold ?? "",
         purchase_potential: potential, rating: lead.rating ?? "", source: lead.source ?? "", owner_id: lead.owner_id ?? "", notes: lead.notes ?? "",

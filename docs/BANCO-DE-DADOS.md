@@ -110,6 +110,13 @@ Lote é a mercadoria parada que um fornecedor quer vender. Não é estoque da LI
 - `market_prices`: preços anotados por lote. Não se altera: apaga e anota de novo. Apaga quem anotou ou quem tem `lots.write`.
 - `settings.lot_score`: pesos da nota.
 
+## KPIs
+
+- `marketing_spend`: gasto com captação por mês e origem. Lê quem tem `reports.view` e `crm.read`; anota e apaga quem tem `crm.manage_goals`.
+- `kpi_leads(de, até)` e `kpi_products(de, até)`: só leitura, `security definer` com a permissão conferida dentro. Estoque, custos, leads e
+  lotes só saem para quem já pode vê-los.
+- `settings.kpi_targets`: prazo do primeiro contato, dias de estoque parado, margem mínima, comissão e logística (nulo = não definido).
+
 ## Permissões dos perfis executivos
 
 O **CEO** tem todas. Os padrões abaixo podem ser ajustados por pessoa.

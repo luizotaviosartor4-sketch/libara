@@ -36,6 +36,7 @@ export function LeadForm({ initial, id, segments, team }: {
           <h2 className="font-semibold text-navy-950">Loja e contato</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nome da loja" htmlFor="company_name" error={err.company_name}>{text("company_name", { required: true })}</Field>
+            <Field label="CNPJ" htmlFor="document" error={err.document}>{text("document", { inputMode: "numeric", placeholder: "00.000.000/0000-00", autoComplete: "off" })}</Field>
             <Field label="Responsável pela compra" htmlFor="contact_name" error={err.contact_name}>{text("contact_name")}</Field>
             <Field label="WhatsApp" htmlFor="whatsapp" error={err.whatsapp}>{text("whatsapp", { type: "tel", placeholder: "(11) 99999-0000" })}</Field>
             <Field label="Telefone" htmlFor="phone" error={err.phone}>{text("phone", { type: "tel" })}</Field>
@@ -82,9 +83,9 @@ export function LeadForm({ initial, id, segments, team }: {
         </section>
 
         {state.duplicate && (
-          <Alert tone="warning" title="Este telefone já está em outro lead">
+          <Alert tone="warning" title="Esta loja já parece estar em outro lead">
             <Link href={`/admin/aquisicao/${state.duplicate.id}`} target="_blank" className="font-medium underline">{state.duplicate.name}</Link>
-            {" "}usa o mesmo número.
+            {" "}usa o mesmo telefone ou CNPJ.
             <label className="mt-2 flex items-center gap-2">
               <input type="checkbox" name="confirm_duplicate" value="yes" className="h-4 w-4" /> É outra loja, cadastrar mesmo assim
             </label>

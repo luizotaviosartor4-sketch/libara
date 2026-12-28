@@ -5,6 +5,7 @@ export const IMPORT_LIMIT = 500;
 /** Campos aceitos e os títulos de coluna reconhecidos sozinhos (sem acento, em minúsculas). */
 export const IMPORT_FIELDS = [
   { id: "company_name", label: "Nome da loja", titles: ["nome da loja", "loja", "empresa", "nome da empresa", "razao social", "nome fantasia", "fantasia", "cliente", "nome"] },
+  { id: "document", label: "CNPJ", titles: ["cnpj", "cnpj/cpf", "cpf/cnpj", "cnpj ou cpf", "cpf ou cnpj", "documento"] },
   { id: "contact_name", label: "Responsável pela compra", titles: ["responsavel pela compra", "contato", "nome do contato", "responsavel", "comprador", "pessoa de contato"] },
   { id: "whatsapp", label: "WhatsApp", titles: ["whatsapp", "whats", "zap", "wpp", "celular"] },
   { id: "phone", label: "Telefone", titles: ["telefone", "fone", "tel", "telefone fixo"] },
@@ -109,6 +110,8 @@ export function cleanValue(field: ImportField, value: string): string {
     const d = v.replace(/\D/g, "").replace(/^0+/, "");
     return d.length > 11 && d.startsWith("55") ? d.slice(2) : d;
   }
+  // O Excel guarda o CNPJ como número e perde os zeros da frente.
+  if (field === "document") { const d = v.replace(/\D/g, ""); return d.length > 11 && d.length < 14 ? d.padStart(14, "0") : d; }
   if (field === "state") return STATES[plain(v)] ?? v.toUpperCase();
   if (field === "rating") return v.toUpperCase().replace(/^CLASSE\s+/, "");
   return v;

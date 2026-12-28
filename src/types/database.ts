@@ -1706,6 +1706,45 @@ export type Database = {
           },
         ]
       }
+      marketing_spend: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string
+          id: string
+          month: string
+          note: string | null
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          month: string
+          note?: string | null
+          source: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          month?: string
+          note?: string | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_spend_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_deliveries: {
         Row: {
           attempts: number
@@ -5275,6 +5314,9 @@ export type Database = {
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_valid_cnpj: { Args: { doc: string }; Returns: boolean }
       is_valid_cpf: { Args: { doc: string }; Returns: boolean }
+      kpi_leads: { Args: { p_from: string; p_to: string }; Returns: Json }
+      kpi_products: { Args: { p_from: string; p_to: string }; Returns: Json }
+      kpi_target: { Args: { p_key: string }; Returns: number }
       lock_order: {
         Args: { p_id: string }
         Returns: {

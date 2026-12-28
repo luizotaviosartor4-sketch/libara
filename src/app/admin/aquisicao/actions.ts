@@ -21,12 +21,12 @@ export async function createLeadAction(_prev: LeadFormState, formData: FormData)
   const lead = parsed.data;
   const supabase = await createClient();
 
-  // Mesmo telefone ou WhatsApp costuma ser a mesma loja: avisa e deixa a pessoa decidir.
+  // Mesmo telefone, WhatsApp ou CNPJ costuma ser a mesma loja: avisa e deixa a pessoa decidir.
   const numbers = [...new Set([lead.phone, lead.whatsapp].filter((n): n is string => Boolean(n)))];
-  if (numbers.length && values.confirm_duplicate !== "yes") {
+  if ((numbers.length || lead.document) && values.confirm_duplicate !== "yes") {
     const list = numbers.join(",");
     const { data } = await supabase.from("leads").select("id, company_name")
-      .or(`phone.in.(${list}),whatsapp.in.(${list})`).limit(1);
+      .or([...(numbers.length ? [`phone.in.(${list})`, `whatsapp.in.(${list})`] : []), ...(lead.document ? [`document.eq.${lead.document}`] : [])].join(",")).limit(1);
     if (data?.[0]) return { values, duplicate: { id: data[0].id, name: data[0].company_name } };
   }
 

@@ -98,6 +98,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/negociacoes", label: "Negociações", icon: "Handshake", group: "Vendas", permission: "sales.write", phase: 3 },
   { href: "/admin/pedidos", label: "Pedidos e vendas", icon: "ShoppingCart", group: "Vendas", permission: "orders.read", phase: 4 },
   { href: "/admin/distribuicao", label: "Distribuição", icon: "Truck", group: "Vendas", permission: "orders.read", phase: 4 },
+  { href: "/admin/kpis", label: "KPIs e auditoria", icon: "Gauge", group: "Inteligência", permission: "reports.view", phase: 6 },
   { href: "/admin/inteligencia", label: "Inteligência comercial", icon: "TrendingUp", group: "Inteligência", permission: "reports.view", phase: 5 },
   { href: "/admin/ia", label: "Inteligência artificial", icon: "Sparkles", group: "Inteligência", permission: "ai.use", phase: 5 },
   { href: "/admin/equipe", label: "Equipe e tarefas", icon: "Users", group: "Gestão", phase: 1 },
