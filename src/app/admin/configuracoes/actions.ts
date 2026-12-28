@@ -9,6 +9,7 @@ import { aiSettingsSchema, categorySchema, companySchema, segmentSchema } from "
 import { remindersFromForm } from "@/lib/reminders";
 import { money } from "@/lib/validation/leads";
 import { proposalSettingsSchema } from "@/lib/validation/proposals";
+import { weightsSchema } from "@/lib/validation/match";
 import { fieldErrors } from "@/lib/validation/schemas";
 
 const id = z.string().uuid();
@@ -42,6 +43,20 @@ export async function saveProposalSettingsAction(_prev: ActionState, formData: F
   if (!data.length) return { error: DENIED, values };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Regras das propostas salvas.", values };
+}
+
+/** Pesos da nota dos lotes (0 a 100, somando 100). */
+export async function saveScoreWeightsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireStaff("settings.write");
+  const values = textValues(formData);
+  const parsed = weightsSchema.safeParse(values);
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("settings").update({ value: parsed.data }).eq("key", "lot_score").select("key");
+  if (error) return { error: dbErrorMessage(error), values };
+  if (!data.length) return { error: DENIED, values };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Pesos salvos. As notas já usam os novos valores.", values };
 }
 
 /* -------------------------------- Loja --------------------------------- */

@@ -31,7 +31,7 @@ export const lotSchema = z.object({
   city: optionalText(100),
   state: z.union([z.literal(""), z.enum(UF)], "Estado inválido").transform((v) => v || null),
   stock_since: date, available_until: date, manufactured_on: date, expires_on: date,
-  certification: optionalText(300), warranty: optionalText(300), restrictions: optionalText(1000), notes: optionalText(2000),
+  certification: optionalText(300), warranty: optionalText(300), restrictions: optionalText(1000), legal_issue: optionalText(500), notes: optionalText(2000),
   evidence: z.enum(keys<Evidence>(EVIDENCE), "Escolha a comprovação"),
 }).superRefine((v, ctx) => {
   const bad = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });

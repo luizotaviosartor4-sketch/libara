@@ -7,10 +7,15 @@ import { can, requireStaff } from "@/lib/auth/session";
 import { canEditLot, CONDITIONS, dateOnly, describeChanges, EVIDENCE, FREIGHTS, LOT_STATUS, lotQty, movesFor, stockAge, type Condition, type Evidence, type Freight, type LotStatus } from "@/lib/lots";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDateTime } from "@/lib/utils/format";
+import { byFit } from "@/lib/match/match";
+import { todayBR } from "@/lib/proposals";
+import { loadBuyers, loadInsights, rankBuyer, seesBuyers } from "../insights";
+import { MatchItem, ScoreCard } from "../match-parts";
 import { loadSimulations } from "../simulation-data";
 import { Simulations } from "../simulations";
 import { LotFiles, type LotFile } from "./files";
 import { LotFlow } from "./flow";
+import { MarketPrices } from "./prices";
 
 export const metadata: Metadata = { title: "Lote" };
 
@@ -53,6 +58,9 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
   const moves = movesFor(status, permissions);
   const open = !["sold", "closed"].includes(status);
   const age = stockAge(l.stock_since);
+  const [insights, buyers] = await Promise.all([loadInsights(supabase, [l]), open && seesBuyers(session) ? loadBuyers(supabase) : null]);
+  const insight = insights.get(id)!, nobody = new Map<string, string>();
+  const fits = buyers?.rows.map((b) => rankBuyer(insight.offer, b, nobody)).filter((b) => !b.match.blocked.length).sort((a, b) => byFit(a.match, b.match));
 
   const Facts = ({ items }: { items: [string, React.ReactNode][] }) => (
     <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
@@ -92,6 +100,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
             <LotFlow id={id} title={l.title!} status={status} moves={moves} canDelete={status === "draft" && writes} stuck={stuck} />
             {writes && canEditLot(status) && !missing.length && <Link href={`/admin/lotes/${id}/editar`} className={buttonClass("outline", "sm", "mt-3")}>Editar lote</Link>}
           </Card>
+          {open && <ScoreCard score={insight.score} />}
         </div>
         <div className="min-w-0 space-y-5">
           <Card className="p-5">
@@ -114,10 +123,19 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
               ["Onde está", [l.city, l.state].filter(Boolean).join(" / ")],
               ["Disponível até", l.available_until && dateOnly(l.available_until)],
               ["Parado há", age],
-              ...optional([["Fabricação", l.manufactured_on && dateOnly(l.manufactured_on)], ["Validade", l.expires_on && dateOnly(l.expires_on)], ["Certificação", l.certification], ["Garantia", l.warranty], ["Restrições de venda", l.restrictions], ["Observações da equipe", l.notes]]),
+              ...optional([["Fabricação", l.manufactured_on && dateOnly(l.manufactured_on)], ["Validade", l.expires_on && dateOnly(l.expires_on)], ["Certificação", l.certification], ["Garantia", l.warranty], ["Restrições de venda", l.restrictions], ["Impedimento legal", l.legal_issue], ["Observações da equipe", l.notes]]),
             ]} />
             <p className="mt-4 border-t border-neutral-100 pt-3 text-xs leading-relaxed text-neutral-600">Dados informados pelo fornecedor. Comprovação: {ev.label.toLowerCase()}. {ev.hint}</p>
           </Card>
+          <MarketPrices lotId={id} condition={l.condition as Condition | null} asking={l.asking_price} prices={insight.prices} refs={{ consumer: insight.consumer, reseller: insight.reseller }} today={todayBR()} me={session.userId} canRemoveAll={writes} canAdd={open} />
+          {fits && (
+            <Card className="p-5">
+              <h2 className="font-semibold text-navy-950">Lojas que combinam</h2>
+              {fits.length ? <ul className="divide-y divide-neutral-100">{fits.slice(0, 3).map((b) => <MatchItem key={b.id} title={b.name} note={b.place || "Cidade não informada"} href={b.href} link="Abrir a ficha da loja" match={b.match} />)}</ul>
+                : <p className="mt-1 text-sm text-neutral-600">{buyers!.rows.length ? "Nenhuma das lojas com perfil serve para este lote hoje." : "Preencha “O que a loja procura” na ficha dos leads e clientes para ver as combinações."}</p>}
+              {buyers!.rows.length > 0 && <Link href={`/admin/lotes/${id}/lojas`} className={buttonClass("outline", "sm", "mt-3")}>{fits.length > 3 ? `Ver as ${fits.length} lojas` : "Ver detalhes"}</Link>}
+            </Card>
+          )}
           <Simulations items={simulations} empty="Nenhuma ainda. Use “Simular revenda” para ver custos, margem e retorno." />
           <Card className="p-5">
             <h2 className="font-semibold text-navy-950">Histórico</h2>

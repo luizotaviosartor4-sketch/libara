@@ -66,23 +66,27 @@ export function cellText(value: unknown): string {
   return String(value).trim();
 }
 
+export type SheetField<T extends string = string> = { id: T; label: string; titles: readonly string[] };
+
 /** Primeira linha com pelo menos dois títulos preenchidos (ignora linhas de enfeite no topo). */
-export function findHeader(rows: string[][]): number {
-  const known = new Set(IMPORT_FIELDS.flatMap((f) => f.titles as readonly string[]));
+export function findHeader(rows: string[][], fields: readonly SheetField[] = IMPORT_FIELDS): number {
+  const known = new Set(fields.flatMap((f) => f.titles));
   const byTitle = rows.slice(0, 10).findIndex((r) => r.some((c) => known.has(plain(c))) && r.filter((c) => c.trim()).length > 1);
   if (byTitle >= 0) return byTitle;
   return Math.max(0, rows.findIndex((r) => r.some((c) => c.trim())));
 }
 
 /** Liga cada campo a uma coluna pelo título. Cada coluna é usada uma vez. */
-export function guessColumns(header: string[]): Partial<Record<ImportField, number>> {
+export function guessColumns(header: string[]): Partial<Record<ImportField, number>>;
+export function guessColumns<T extends string>(header: string[], fields: readonly SheetField<T>[]): Partial<Record<T, number>>;
+export function guessColumns(header: string[], fields: readonly SheetField[] = IMPORT_FIELDS): Partial<Record<string, number>> {
   const titles = header.map(plain);
   const used = new Set<number>();
-  const map: Partial<Record<ImportField, number>> = {};
+  const map: Partial<Record<string, number>> = {};
   // Primeiro os títulos mais específicos de todos os campos, depois os genéricos.
-  const depth = Math.max(...IMPORT_FIELDS.map((f) => f.titles.length));
+  const depth = Math.max(...fields.map((f) => f.titles.length));
   for (let rank = 0; rank < depth; rank++) {
-    for (const f of IMPORT_FIELDS) {
+    for (const f of fields) {
       const title = f.titles[rank];
       if (map[f.id] !== undefined || !title) continue;
       const col = titles.findIndex((t, i) => !used.has(i) && t === title);
@@ -92,7 +96,7 @@ export function guessColumns(header: string[]): Partial<Record<ImportField, numb
   return map;
 }
 
-const STATES: Record<string, string> = {
+export const STATES: Record<string, string> = {
   acre: "AC", alagoas: "AL", amapa: "AP", amazonas: "AM", bahia: "BA", ceara: "CE", "distrito federal": "DF", "espirito santo": "ES", goias: "GO",
   maranhao: "MA", "mato grosso": "MT", "mato grosso do sul": "MS", "minas gerais": "MG", para: "PA", paraiba: "PB", parana: "PR", pernambuco: "PE", piaui: "PI",
   "rio de janeiro": "RJ", "rio grande do norte": "RN", "rio grande do sul": "RS", rondonia: "RO", roraima: "RR", "santa catarina": "SC", "sao paulo": "SP", sergipe: "SE", tocantins: "TO",
@@ -110,10 +114,13 @@ export function cleanValue(field: ImportField, value: string): string {
   return v;
 }
 
-export function buildRows(rows: string[][], header: number, columns: Partial<Record<ImportField, number>>): ImportRow[] {
-  const mapped = Object.entries(columns) as [ImportField, number][];
+export type SheetRow<T extends string = string> = { line: number; values: Partial<Record<T, string>> };
+export function buildRows(rows: string[][], header: number, columns: Partial<Record<ImportField, number>>): ImportRow[];
+export function buildRows<T extends string>(rows: string[][], header: number, columns: Partial<Record<T, number>>, clean: (field: T, value: string) => string): SheetRow<T>[];
+export function buildRows(rows: string[][], header: number, columns: Partial<Record<string, number>>, clean: (field: never, value: string) => string = cleanValue): SheetRow[] {
+  const mapped = Object.entries(columns) as [never, number][];
   return rows.slice(header + 1).flatMap((cells, i) => {
-    const values = Object.fromEntries(mapped.map(([f, c]) => [f, cleanValue(f, cells[c] ?? "")]).filter(([, v]) => v));
+    const values = Object.fromEntries(mapped.map(([f, c]) => [f, clean(f, cells[c] ?? "")]).filter(([, v]) => v));
     return Object.keys(values).length ? [{ line: header + i + 2, values }] : [];
   });
 }

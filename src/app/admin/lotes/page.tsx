@@ -11,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { FilterSelect } from "../funil/filter-select";
 import { categoryOptions, categoryTree, withDescendants } from "../produtos/options";
+import { INSIGHT_COLUMNS, loadInsights } from "./insights";
+import { ScoreBadge } from "./match-parts";
 
 export const metadata: Metadata = { title: "Lotes e calculadora" };
 
@@ -33,7 +35,7 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
   const categories = await categoryTree(supabase);
   const category = categories.find((c) => c.id === one("categoria"))?.id ?? "";
 
-  let list = supabase.from("v_lots").select("id, number, title, brand, status, evidence, quantity, unit, asking_price, total_value, city, state, supplier_name, cover, blockers", { count: "exact" });
+  let list = supabase.from("v_lots").select(`${INSIGHT_COLUMNS}, number, title, unit, status, total_value, city, supplier_name, cover`, { count: "exact" });
   if (status === "atencao") list = list.in("status", ["published", "reserved"]).filter("blockers", "neq", "{}");
   else if (status) list = list.eq("status", status);
   if (proof) list = list.eq("evidence", proof);
@@ -50,7 +52,10 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
   const s = summary.data as Summary;
   const items = data ?? [];
   const covers = items.map((l) => l.cover).filter((c): c is string => Boolean(c));
-  const links = covers.length ? (await supabase.storage.from("lots").createSignedUrls(covers, 3600)).data ?? [] : [];
+  const [links, insights] = await Promise.all([
+    covers.length ? supabase.storage.from("lots").createSignedUrls(covers, 3600).then((r) => r.data ?? []) : [],
+    loadInsights(supabase, items.filter((l) => !["sold", "closed"].includes(l.status!))),
+  ]);
   const photo = new Map(links.map((l) => [l.path, l.signedUrl]));
   const filtered = Boolean(q || status || proof || category);
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
@@ -70,6 +75,7 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
             </div>
             <div className="flex flex-wrap gap-2">
               {writes && s.total > 0 && <ButtonLink href={`${PATH}/novo`}>Novo lote</ButtonLink>}
+              {writes && <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar planilha</ButtonLink>}
               <ButtonLink href={`${PATH}/calculadora`} variant="outlineInverted">Calculadora</ButtonLink>
             </div>
           </div>
@@ -117,7 +123,7 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
                     <span className="flex items-start justify-between gap-2"><h2 className="line-clamp-2 min-w-0 break-words text-sm font-semibold leading-snug text-navy-950">{l.title}</h2><ArrowRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 transition group-hover:translate-x-1" /></span>
                     <span className="mt-1 block text-sm tabular-nums text-neutral-900">{lotQty(l.quantity, l.unit!)}{l.asking_price !== null && <> · <span className="font-semibold text-navy-950">{formatBRL(l.asking_price)}</span> cada</>}</span>
                     <span className="mt-0.5 block break-words text-xs text-neutral-600">{[l.number, l.supplier_name, l.city && [l.city, l.state].filter(Boolean).join(" / ")].filter(Boolean).join(" · ")}</span>
-                    <span className="mt-2 flex flex-wrap gap-1.5"><Badge tone={st.tone}>{st.label}</Badge><Badge tone={ev.tone}>{ev.label}</Badge></span>
+                    <span className="mt-2 flex flex-wrap gap-1.5"><Badge tone={st.tone}>{st.label}</Badge><Badge tone={ev.tone}>{ev.label}</Badge>{insights.has(l.id!) && <ScoreBadge score={insights.get(l.id!)!.score} />}</span>
                     {stuck && <span className="mt-1.5 block text-xs font-medium text-amber-800">{l.blockers![0]}</span>}
                   </span>
                 </Link>

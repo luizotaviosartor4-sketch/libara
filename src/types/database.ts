@@ -162,6 +162,99 @@ export type Database = {
         }
         Relationships: []
       }
+      buyer_profiles: {
+        Row: {
+          budget: number | null
+          category_ids: string[]
+          channels: string[]
+          conditions: string[]
+          created_at: string
+          customer_id: string | null
+          freight: string | null
+          id: string
+          lead_id: string | null
+          looking: boolean
+          max_turnover_days: number | null
+          min_quantity: number | null
+          notes: string | null
+          payment_terms: string | null
+          states: string[]
+          target_margin_pct: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          budget?: number | null
+          category_ids?: string[]
+          channels?: string[]
+          conditions?: string[]
+          created_at?: string
+          customer_id?: string | null
+          freight?: string | null
+          id?: string
+          lead_id?: string | null
+          looking?: boolean
+          max_turnover_days?: number | null
+          min_quantity?: number | null
+          notes?: string | null
+          payment_terms?: string | null
+          states?: string[]
+          target_margin_pct?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          budget?: number | null
+          category_ids?: string[]
+          channels?: string[]
+          conditions?: string[]
+          created_at?: string
+          customer_id?: string | null
+          freight?: string | null
+          id?: string
+          lead_id?: string | null
+          looking?: boolean
+          max_turnover_days?: number | null
+          min_quantity?: number | null
+          notes?: string | null
+          payment_terms?: string | null
+          states?: string[]
+          target_margin_pct?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buyer_profiles_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: true
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buyer_profiles_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buyer_profiles_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "v_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buyer_profiles_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cart_items: {
         Row: {
           added_at: string
@@ -1390,6 +1483,7 @@ export type Database = {
           freight_notes: string | null
           gtin: string | null
           id: string
+          legal_issue: string | null
           manufactured_on: string | null
           min_order_qty: number | null
           min_price: number | null
@@ -1433,6 +1527,7 @@ export type Database = {
           freight_notes?: string | null
           gtin?: string | null
           id?: string
+          legal_issue?: string | null
           manufactured_on?: string | null
           min_order_qty?: number | null
           min_price?: number | null
@@ -1473,6 +1568,7 @@ export type Database = {
           freight_notes?: string | null
           gtin?: string | null
           id?: string
+          legal_issue?: string | null
           manufactured_on?: string | null
           min_order_qty?: number | null
           min_price?: number | null
@@ -1529,6 +1625,83 @@ export type Database = {
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_prices: {
+        Row: {
+          audience: string
+          condition: string
+          created_at: string
+          created_by: string
+          equivalent: boolean
+          freight: number | null
+          id: string
+          lot_id: string
+          note: string | null
+          observed_on: string
+          pack_qty: number
+          price: number
+          seller: string
+          url: string | null
+          variant: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          condition: string
+          created_at?: string
+          created_by?: string
+          equivalent: boolean
+          freight?: number | null
+          id?: string
+          lot_id: string
+          note?: string | null
+          observed_on: string
+          pack_qty?: number
+          price: number
+          seller: string
+          url?: string | null
+          variant?: string | null
+        }
+        Update: {
+          audience?: string
+          condition?: string
+          created_at?: string
+          created_by?: string
+          equivalent?: boolean
+          freight?: number | null
+          id?: string
+          lot_id?: string
+          note?: string | null
+          observed_on?: string
+          pack_qty?: number
+          price?: number
+          seller?: string
+          url?: string | null
+          variant?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_prices_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_prices_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_prices_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "v_lots"
             referencedColumns: ["id"]
           },
         ]
@@ -4230,6 +4403,64 @@ export type Database = {
       }
     }
     Views: {
+      v_buyers: {
+        Row: {
+          available: boolean | null
+          budget: number | null
+          category_ids: string[]
+          channels: string[]
+          city: string | null
+          conditions: string[]
+          created_at: string
+          customer_id: string | null
+          freight: string | null
+          id: string
+          lead_id: string | null
+          looking: boolean
+          max_turnover_days: number | null
+          min_quantity: number | null
+          name: string | null
+          notes: string | null
+          owner_id: string | null
+          payment_terms: string | null
+          state: string | null
+          states: string[]
+          target_margin_pct: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "buyer_profiles_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: true
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buyer_profiles_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buyer_profiles_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "v_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buyer_profiles_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_catalog: {
         Row: {
           allow_fraction: boolean
@@ -4441,6 +4672,7 @@ export type Database = {
           freight_notes: string | null
           gtin: string | null
           id: string
+          legal_issue: string | null
           manufactured_on: string | null
           min_order_qty: number | null
           min_price: number | null
@@ -4915,6 +5147,16 @@ export type Database = {
       ai_forget: { Args: { p_conversation: string }; Returns: undefined }
       ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
       ai_usage: { Args: Record<PropertyKey, never>; Returns: Json }
+      buyer_demand: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          budget: number
+          category_ids: string[]
+          conditions: string[]
+          min_quantity: number
+          states: string[]
+        }[]
+      }
       can_assign_role: {
         Args: { p_role: Database["public"]["Enums"]["staff_role"] }
         Returns: boolean
@@ -5005,6 +5247,7 @@ export type Database = {
         Args: { p_code: string; p_user: string }
         Returns: boolean
       }
+      import_lots: { Args: { p_rows: Json }; Returns: number }
       intel_customers: {
         Args: {
           p_days?: number

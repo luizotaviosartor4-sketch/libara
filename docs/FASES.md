@@ -181,7 +181,7 @@ no quadro e na ficha do lead. Dashboard e relatório da equipe contam as duas pa
 ## ☐ Libara Intelligence — oferta e demanda de lotes
 
 - [x] Parte 1: lotes de fornecedores (cadastro, análise, publicação, reserva, arquivos, histórico) e calculadora de revenda.
-- [ ] Parte 2: perfil do comprador, combinação lote × lojista com nota explicada, preços de mercado e importação de lotes por CSV.
+- [x] Parte 2: perfil do comprador, combinação lote × lojista com nota explicada, preços de mercado e importação de lotes por CSV.
 - [ ] Parte 3: funil do fornecedor, consentimento e base legal, páginas de captação e campanhas.
 - [ ] Parte 4: acesso do fornecedor, comissões e assistente com IA.
 
@@ -190,3 +190,14 @@ Premissas da Parte 1:
 - A calculadora (`src/lib/pricing/calc.ts`) não presume imposto, comissão nem preço de mercado: em branco é "não informado", com aviso.
 - Os cenários conservador e otimista vêm com valores de partida editáveis, que não são dados de mercado.
 - Ao mudar uma fórmula, aumentar `CALC_VERSION`. As simulações salvas guardam a versão e o resultado da época.
+
+Premissas da Parte 2:
+- A nota (`src/lib/match/score.ts`) e a aderência (`src/lib/match/match.ts`) são regras fixas, sem IA. As escalas e os pesos são
+  ponto de partida, sem validação estatística. Rever quando houver vendas. Pesos em Configurações → Lotes, somando 100.
+- Sem simulação com o preço atual, sem referência de preço confiável ou com menos de 60% dos pesos preenchidos: "não avaliada".
+- Vale a simulação mais nova feita depois da última mudança de preço ou quantidade, com compra a partir do menor preço aceito.
+- Preço de mercado é anotado à mão, com origem e data. Referência exige 3 vendedores, mesmo produto, mesma condição, até 90 dias;
+  um preço por vendedor, por unidade e sem frete. Sem coleta automática e sem importação de preços por planilha.
+- O que a loja não informou nunca elimina: vira "falta confirmar". Aderência não é chance de fechar e isso está escrito nas telas.
+- Pagamento e restrições de venda são texto livre: aparecem para confirmar, não entram na conta.
+- Planilha entra como rascunho e com estoque não verificado, qualquer que seja o conteúdo.

@@ -59,7 +59,7 @@ const FIELD_LABEL: Record<string, string> = {
   title: "Nome", supplier_id: "Fornecedor", category_id: "Categoria", description: "Descrição", brand: "Marca", sku: "Código", gtin: "Código de barras", batch_code: "Número do lote",
   quantity: "Quantidade", unit: "Unidade", asking_price: "Preço pedido", min_price: "Preço mínimo", min_order_qty: "Pedido mínimo", condition: "Condição", stock_since: "Em estoque desde",
   city: "Cidade", state: "Estado", freight: "Frete", freight_notes: "Detalhes do frete", payment_terms: "Pagamento", available_until: "Disponível até", manufactured_on: "Fabricação",
-  expires_on: "Validade", certification: "Certificação", warranty: "Garantia", restrictions: "Restrições", notes: "Observações", evidence: "Comprovação",
+  expires_on: "Validade", certification: "Certificação", warranty: "Garantia", restrictions: "Restrições", legal_issue: "Impedimento legal", notes: "Observações", evidence: "Comprovação",
 };
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 

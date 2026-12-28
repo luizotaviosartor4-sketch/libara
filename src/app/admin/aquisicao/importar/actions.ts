@@ -8,8 +8,8 @@ import { IMPORT_FIELDS, IMPORT_LIMIT, plain, type ImportRow } from "@/lib/crm/im
 import { createClient } from "@/lib/supabase/server";
 import { leadSchema } from "@/lib/validation/leads";
 import { fieldErrors } from "@/lib/validation/schemas";
+import type { RowIssue } from "../../sheet-import";
 
-export type RowIssue = { line: number; name: string; reason: string };
 export type ImportResult = {
   error?: string;
   /** Quantos podem entrar (conferência) ou entraram (importação). */

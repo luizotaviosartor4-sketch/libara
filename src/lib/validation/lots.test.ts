@@ -7,7 +7,7 @@ import { fieldErrors } from "./schemas";
 
 const blank = { supplier_id: "11111111-1111-4111-8111-111111111111", title: "Tênis", category_id: "", description: "", brand: "", sku: "", batch_code: "", gtin: "", quantity: "", min_order_qty: "", unit: "un",
   asking_price: "", min_price: "", condition: "", freight: "", freight_notes: "", payment_terms: "", city: "", state: "", stock_since: "", available_until: "", manufactured_on: "", expires_on: "",
-  certification: "", warranty: "", restrictions: "", notes: "", evidence: "unverified" };
+  certification: "", warranty: "", restrictions: "", legal_issue: "", notes: "", evidence: "unverified" };
 const errs = (over: object) => { const r = lotSchema.safeParse({ ...blank, ...over }); return r.success ? {} : fieldErrors(r.error); };
 
 test("rascunho só pede fornecedor e nome", () => {
