@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Alert, Badge, buttonClass, Card, HeroArt } from "@/components/ui";
 import { ActiveToggle } from "@/components/ui/active-toggle";
 import { can, requireStaff } from "@/lib/auth/session";
+import { LOT_STATUS, lotQty, type LotStatus } from "@/lib/lots";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDate, formatPhone } from "@/lib/utils/format";
 import { formatDocument } from "@/lib/validation/documents";
@@ -24,15 +25,16 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const writes = can(session, "suppliers.write");
   const supabase = await createClient();
-  const [supplier, negotiations, evaluations, team, { tasks }, products] = await Promise.all([
+  const [supplier, negotiations, evaluations, team, { tasks }, products, lots] = await Promise.all([
     supabase.from("v_suppliers").select("*").eq("id", id).maybeSingle(),
     supabase.from("supplier_negotiations").select("id, subject, status, terms, estimated_value, next_action_at, created_at, created_by").eq("supplier_id", id).order("created_at", { ascending: false }).limit(100),
     supabase.from("supplier_evaluations").select("id, quality, delivery, price, service, comment, created_at, evaluated_by").eq("supplier_id", id).order("created_at", { ascending: false }).limit(200),
     supabase.from("profiles").select("id, full_name, email, is_active").eq("kind", "staff").order("full_name"),
     loadTasks({ related: { type: "supplier", id } }),
     supabase.from("supplier_products").select("cost_price, is_preferred, products!inner(id, name, sku, active)").eq("supplier_id", id).eq("products.active", true).limit(200),
+    can(session, "lots.read") ? supabase.from("lots").select("id, number, title, quantity, unit, asking_price, status").eq("supplier_id", id).order("status_at", { ascending: false }).limit(50) : null,
   ]);
-  const failed = [supplier, negotiations, evaluations, team, products].find((r) => r.error)?.error;
+  const failed = [supplier, negotiations, evaluations, team, products, lots].find((r) => r?.error)?.error;
   if (failed) throw new Error(failed.message);
   const s = supplier.data;
   if (!s) notFound();
@@ -106,6 +108,24 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
               </ul>
             )}
           </Card>
+          {lots && (
+            <Card className="p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-semibold text-navy-950">Lotes oferecidos</h2>
+                {s.active && can(session, "lots.write") && <Link href={`/admin/lotes/novo?fornecedor=${id}`} className={buttonClass("outline", "sm")}>Novo lote</Link>}
+              </div>
+              {!lots.data!.length ? <p className="mt-2 text-sm text-neutral-600">Nenhum lote deste fornecedor.</p> : (
+                <ul className="mt-3 divide-y divide-neutral-100 border-t border-neutral-100 text-sm">
+                  {lots.data!.map((l) => (
+                    <li key={l.id} className="flex items-center justify-between gap-3 py-3">
+                      <span className="min-w-0"><Link href={`/admin/lotes/${l.id}`} className="break-words font-medium text-navy-950 hover:underline">{l.title}</Link><span className="block text-neutral-600">{lotQty(l.quantity, l.unit)}{l.asking_price !== null && ` · ${formatBRL(l.asking_price)} cada`}</span></span>
+                      <span className="shrink-0"><Badge tone={LOT_STATUS[l.status as LotStatus].tone}>{LOT_STATUS[l.status as LotStatus].label}</Badge></span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
           <Negotiations supplierId={id} name={name} canWrite={writes}
             items={negotiations.data!.map((n) => ({ id: n.id, subject: n.subject, status: n.status, terms: n.terms, value: n.estimated_value, next: n.next_action_at, at: n.created_at, who: person.get(n.created_by ?? "") ?? "Sistema" }))} />
           <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "supplier", id }}
