@@ -7,6 +7,7 @@ import { can, requireStaff } from "@/lib/auth/session";
 import { ACTIVITY_LABEL, whatsappUrl } from "@/lib/crm/leads";
 import { needsPass } from "@/lib/crm/pipeline";
 import { createClient } from "@/lib/supabase/server";
+import { formatDocument } from "@/lib/validation/documents";
 import { formatBRL, formatDate, formatDateTime, formatPhone } from "@/lib/utils/format";
 import { NextContact, RatingBadge, StageBadge } from "../badges";
 import { ProposalsCard } from "../../negociacoes/parts";
@@ -31,7 +32,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const sells = can(session, "sales.write");
   const converts = lead.status === "open" && writes && can(session, "customers.write");
 
-  const [activities, history, handoffs, stages, team, closers, { tasks }] = await Promise.all([
+  const [extra, activities, history, handoffs, stages, team, closers, { tasks }] = await Promise.all([
+    supabase.from("leads").select("document").eq("id", id).maybeSingle(),
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id")
       .eq("lead_id", id).order("occurred_at", { ascending: false }).limit(100),
     lead.opportunity_id
@@ -76,6 +78,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   // Sugestão da passagem: depois do primeiro contato, ela vira o botão principal.
   const suggested = handoff === "pass" && lead.stage_code === "contacted" && needsPass(deal, sells);
   const facts: [string, React.ReactNode][] = [
+    ["CNPJ", extra.data?.document && formatDocument(extra.data.document)],
     ["Responsável pela compra", lead.contact_name],
     ["WhatsApp", lead.whatsapp && formatPhone(lead.whatsapp)],
     ["Telefone", lead.phone && formatPhone(lead.phone)],

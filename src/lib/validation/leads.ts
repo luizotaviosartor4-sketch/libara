@@ -29,6 +29,13 @@ export const money = z.string().transform((v, ctx) => {
 
 export const leadSchema = z.object({
   company_name: z.string().trim().min(2, "Informe o nome da loja").max(160, "Máximo de 160 caracteres"),
+  document: z.string().transform((v, ctx) => {
+    const doc = normalizeDocument(v);
+    if (!doc) return null;
+    if (isValidCNPJ(doc) || isValidCPF(doc)) return doc;
+    ctx.addIssue({ code: "custom", message: "CNPJ inválido. Confira os números" });
+    return z.NEVER;
+  }),
   contact_name: optionalText(120),
   phone: optionalPhone.transform(blankToNull),
   whatsapp: optionalPhone.transform(blankToNull),

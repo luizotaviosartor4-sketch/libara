@@ -178,6 +178,15 @@ categoria ou segmento), Estoque, Financeiro e Equipe, com período de até 2 ano
 no quadro e na ficha do lead. Dashboard e relatório da equipe contam as duas partes em separado. Regras em
 `20261231000200_os_sdr_closer.sql`; testes em `supabase/tests/17_sdr_closer.sql`.
 
+**KPIs e auditoria (construída).** `/admin/kpis`: Resumo (status de sincronia, plano com até 3 ações, lojistas × produtos), Lojistas e
+Produtos. Consultas em `20270103000100_os_kpis.sql`; regras e textos em `src/lib/kpis.ts`; testes em `supabase/tests/20_kpis.sql`.
+- Regras fixas, sem IA e sem envio automático. O plano só sugere o que a pessoa tem permissão de resolver.
+- Períodos em meses inteiros, porque o gasto com captação é anotado por mês. Sem dado, o indicador mostra um traço e diz o que falta.
+- Qualificado: CNPJ com dígitos válidos, perfil de compra conhecido e valor de compra. A situação do CNPJ na Receita não é consultada.
+- Comissão e logística são percentuais únicos em Configurações → KPIs, não o custo real de cada pedido.
+- Lotes ainda não são ligados a produtos nem a pedidos: a margem por lote fica na calculadora.
+- O cadastro e a planilha de leads passaram a ter o campo CNPJ, com aviso de repetido.
+
 ## ☐ Libara Intelligence — oferta e demanda de lotes
 
 - [x] Parte 1: lotes de fornecedores (cadastro, análise, publicação, reserva, arquivos, histórico) e calculadora de revenda.

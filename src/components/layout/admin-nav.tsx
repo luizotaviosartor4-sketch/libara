@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Boxes, Building2, Factory, FileBarChart, Filter, Handshake, LayoutDashboard, Package, Settings,
+  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Package, Settings,
   ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse, type LucideIcon,
 } from "lucide-react";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils/format";
 
 const ICONS: Record<string, LucideIcon> = {
-  Boxes, Building2, Factory, FileBarChart, Filter, Handshake, LayoutDashboard, Package, Settings,
+  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Package, Settings,
   ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse,
 };
 
