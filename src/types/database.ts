@@ -255,6 +255,158 @@ export type Database = {
           },
         ]
       }
+      campaigns: {
+        Row: {
+          active: boolean
+          audience: string
+          channel: string
+          code: string
+          created_at: string
+          created_by: string | null
+          ends_on: string | null
+          id: string
+          name: string
+          notes: string | null
+          starts_on: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          audience: string
+          channel: string
+          code: string
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          starts_on?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          audience?: string
+          channel?: string
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          starts_on?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      captures: {
+        Row: {
+          audience: string
+          campaign_id: string | null
+          created_at: string
+          customer_id: string | null
+          details: NonNullable<Json>
+          id: string
+          is_new: boolean
+          lead_id: string | null
+          referrer: string | null
+          supplier_lead_id: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          campaign_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          details?: NonNullable<Json>
+          id?: string
+          is_new: boolean
+          lead_id?: string | null
+          referrer?: string | null
+          supplier_lead_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          audience?: string
+          campaign_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          details?: NonNullable<Json>
+          id?: string
+          is_new?: boolean
+          lead_id?: string | null
+          referrer?: string | null
+          supplier_lead_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "captures_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captures_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captures_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captures_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "v_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captures_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captures_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cart_items: {
         Row: {
           added_at: string
@@ -487,6 +639,116 @@ export type Database = {
           },
         ]
       }
+      contact_blocks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          hash: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_blocks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_consents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string | null
+          granted: boolean
+          id: number
+          lead_id: string | null
+          note: string | null
+          origin: string
+          purpose: string
+          supplier_lead_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          granted: boolean
+          id?: never
+          lead_id?: string | null
+          note?: string | null
+          origin: string
+          purpose: string
+          supplier_lead_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          granted?: boolean
+          id?: never
+          lead_id?: string | null
+          note?: string | null
+          origin?: string
+          purpose?: string
+          supplier_lead_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_consents_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_consents_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_consents_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_consents_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "v_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_consents_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_consents_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_activities: {
         Row: {
           created_at: string
@@ -497,6 +759,7 @@ export type Database = {
           next_action_at: string | null
           occurred_at: string
           opportunity_id: string | null
+          supplier_lead_id: string | null
           type: Database["public"]["Enums"]["activity_type"]
           user_id: string | null
         }
@@ -510,6 +773,7 @@ export type Database = {
           next_action_at?: string | null
           occurred_at?: string
           opportunity_id?: string | null
+          supplier_lead_id?: string | null
           type: Database["public"]["Enums"]["activity_type"]
           user_id?: string | null
         }
@@ -522,6 +786,7 @@ export type Database = {
           next_action_at?: string | null
           occurred_at?: string
           opportunity_id?: string | null
+          supplier_lead_id?: string | null
           type?: Database["public"]["Enums"]["activity_type"]
           user_id?: string | null
         }
@@ -560,6 +825,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_leads"
             referencedColumns: ["opportunity_id"]
+          },
+          {
+            foreignKeyName: "crm_activities_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_activities_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_leads"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "crm_activities_user_id_fkey"
@@ -877,6 +1156,45 @@ export type Database = {
           },
         ]
       }
+      data_exports: {
+        Row: {
+          audience: string
+          created_at: string
+          created_by: string
+          filters: NonNullable<Json>
+          id: string
+          reason: string
+          rows: number
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          created_at?: string
+          created_by?: string
+          filters?: NonNullable<Json>
+          id?: string
+          reason: string
+          rows: number
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          created_by?: string
+          filters?: NonNullable<Json>
+          id?: string
+          reason?: string
+          rows?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_exports_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       discount_rules: {
         Row: {
           active: boolean
@@ -1078,6 +1396,54 @@ export type Database = {
         }
         Relationships: []
       }
+      import_runs: {
+        Row: {
+          audience: string
+          created_at: string
+          created_by: string
+          file_hash: string
+          file_name: string
+          id: string
+          imported: number
+          issues: NonNullable<Json>
+          source: string | null
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          created_at?: string
+          created_by?: string
+          file_hash: string
+          file_name: string
+          id: string
+          imported: number
+          issues?: NonNullable<Json>
+          source?: string | null
+          total: number
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          created_by?: string
+          file_hash?: string
+          file_name?: string
+          id?: string
+          imported?: number
+          issues?: NonNullable<Json>
+          source?: string | null
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_runs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_count_items: {
         Row: {
           counted_at: string | null
@@ -1197,8 +1563,12 @@ export type Database = {
       }
       leads: {
         Row: {
+          alerts_at: string | null
+          blocked_at: string | null
+          blocked_reason: string | null
           city: string | null
           company_name: string
+          contact_kind: string | null
           contact_name: string | null
           converted_at: string | null
           converted_customer_id: string | null
@@ -1208,8 +1578,10 @@ export type Database = {
           email: string | null
           id: string
           last_contact_at: string | null
+          legal_basis: string | null
           next_contact_at: string | null
           notes: string | null
+          obtained_on: string | null
           owner_id: string | null
           phone: string | null
           products_sold: string | null
@@ -1219,13 +1591,18 @@ export type Database = {
           source: string | null
           state: string | null
           status: Database["public"]["Enums"]["lead_status"]
+          tags: string[]
           updated_at: string
           whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
+          alerts_at?: string | null
+          blocked_at?: string | null
+          blocked_reason?: string | null
           city?: string | null
           company_name: string
+          contact_kind?: string | null
           contact_name?: string | null
           converted_at?: string | null
           converted_customer_id?: string | null
@@ -1235,8 +1612,10 @@ export type Database = {
           email?: string | null
           id?: string
           last_contact_at?: string | null
+          legal_basis?: string | null
           next_contact_at?: string | null
           notes?: string | null
+          obtained_on?: string | null
           owner_id?: string | null
           phone?: string | null
           products_sold?: string | null
@@ -1246,12 +1625,17 @@ export type Database = {
           source?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
+          tags?: string[]
           updated_at?: string
           whatsapp?: string | null
         }
         Update: {
+          alerts_at?: string | null
+          blocked_at?: string | null
+          blocked_reason?: string | null
           city?: string | null
           company_name?: string
+          contact_kind?: string | null
           contact_name?: string | null
           converted_at?: string | null
           converted_customer_id?: string | null
@@ -1261,8 +1645,10 @@ export type Database = {
           email?: string | null
           id?: string
           last_contact_at?: string | null
+          legal_basis?: string | null
           next_contact_at?: string | null
           notes?: string | null
+          obtained_on?: string | null
           owner_id?: string | null
           phone?: string | null
           products_sold?: string | null
@@ -1272,6 +1658,7 @@ export type Database = {
           source?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
+          tags?: string[]
           updated_at?: string
           whatsapp?: string | null
         }
@@ -2830,6 +3217,57 @@ export type Database = {
         }
         Relationships: []
       }
+      privacy_requests: {
+        Row: {
+          answer: string | null
+          contact: string | null
+          created_at: string
+          due_on: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          kind: string
+          message: string | null
+          name: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          contact?: string | null
+          created_at?: string
+          due_on: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          kind: string
+          message?: string | null
+          name?: string | null
+          status?: string
+        }
+        Update: {
+          answer?: string | null
+          contact?: string | null
+          created_at?: string
+          due_on?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          kind?: string
+          message?: string | null
+          name?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "privacy_requests_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_costs: {
         Row: {
           average_cost: number
@@ -3312,6 +3750,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      public_attempts: {
+        Row: {
+          created_at: string
+          id: number
+          visitor: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          visitor: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          visitor?: string
+        }
+        Relationships: []
       }
       purchase_order_items: {
         Row: {
@@ -4082,6 +4539,206 @@ export type Database = {
           },
         ]
       }
+      supplier_lead_history: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          from_stage: string | null
+          id: number
+          note: string | null
+          supplier_lead_id: string
+          to_stage: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          from_stage?: string | null
+          id?: never
+          note?: string | null
+          supplier_lead_id: string
+          to_stage: string
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          from_stage?: string | null
+          id?: never
+          note?: string | null
+          supplier_lead_id?: string
+          to_stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_lead_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_lead_history_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_lead_history_supplier_lead_id_fkey"
+            columns: ["supplier_lead_id"]
+            isOneToOne: false
+            referencedRelation: "v_supplier_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_leads: {
+        Row: {
+          asked_value: number | null
+          blocked_at: string | null
+          blocked_reason: string | null
+          category_id: string | null
+          city: string | null
+          company_name: string
+          condition: string | null
+          contact_kind: string | null
+          contact_name: string | null
+          converted_at: string | null
+          created_at: string
+          document: string | null
+          email: string | null
+          evidence: string
+          evidence_note: string | null
+          id: string
+          idle_time: string | null
+          last_contact_at: string | null
+          legal_basis: string | null
+          lost_reason: string | null
+          next_contact_at: string | null
+          notes: string | null
+          obtained_on: string | null
+          owner_id: string | null
+          phone: string | null
+          products: string | null
+          quantity: number | null
+          source: string | null
+          stage: string
+          stage_at: string
+          state: string | null
+          supplier_id: string | null
+          tags: string[]
+          unit: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asked_value?: number | null
+          blocked_at?: string | null
+          blocked_reason?: string | null
+          category_id?: string | null
+          city?: string | null
+          company_name: string
+          condition?: string | null
+          contact_kind?: string | null
+          contact_name?: string | null
+          converted_at?: string | null
+          created_at?: string
+          document?: string | null
+          email?: string | null
+          evidence?: string
+          evidence_note?: string | null
+          id?: string
+          idle_time?: string | null
+          last_contact_at?: string | null
+          legal_basis?: string | null
+          lost_reason?: string | null
+          next_contact_at?: string | null
+          notes?: string | null
+          obtained_on?: string | null
+          owner_id?: string | null
+          phone?: string | null
+          products?: string | null
+          quantity?: number | null
+          source?: string | null
+          stage?: string
+          stage_at?: string
+          state?: string | null
+          supplier_id?: string | null
+          tags?: string[]
+          unit?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          asked_value?: number | null
+          blocked_at?: string | null
+          blocked_reason?: string | null
+          category_id?: string | null
+          city?: string | null
+          company_name?: string
+          condition?: string | null
+          contact_kind?: string | null
+          contact_name?: string | null
+          converted_at?: string | null
+          created_at?: string
+          document?: string | null
+          email?: string | null
+          evidence?: string
+          evidence_note?: string | null
+          id?: string
+          idle_time?: string | null
+          last_contact_at?: string | null
+          legal_basis?: string | null
+          lost_reason?: string | null
+          next_contact_at?: string | null
+          notes?: string | null
+          obtained_on?: string | null
+          owner_id?: string | null
+          phone?: string | null
+          products?: string | null
+          quantity?: number | null
+          source?: string | null
+          stage?: string
+          stage_at?: string
+          state?: string | null
+          supplier_id?: string | null
+          tags?: string[]
+          unit?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_leads_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_leads_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_leads_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_leads_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supplier_negotiations: {
         Row: {
           created_at: string
@@ -4444,6 +5101,7 @@ export type Database = {
     Views: {
       v_buyers: {
         Row: {
+          alerts: boolean | null
           available: boolean | null
           budget: number | null
           category_ids: string[]
@@ -4620,20 +5278,27 @@ export type Database = {
       }
       v_leads: {
         Row: {
+          alerts_at: string | null
+          blocked_at: string | null
+          blocked_reason: string | null
           city: string | null
           closing: boolean | null
           company_name: string
+          contact_kind: string | null
           contact_name: string | null
           converted_customer_id: string | null
           created_at: string
           discard_reason: string | null
+          document: string | null
           email: string | null
           handed_at: string | null
           handoff_note: string | null
           id: string
           last_contact_at: string | null
+          legal_basis: string | null
           next_contact_at: string | null
           notes: string | null
+          obtained_on: string | null
           opportunity_id: string | null
           owner_id: string | null
           owner_name: string | null
@@ -4653,6 +5318,7 @@ export type Database = {
           stage_order: number | null
           state: string | null
           status: Database["public"]["Enums"]["lead_status"]
+          tags: string[]
           updated_at: string
           whatsapp: string | null
         }
@@ -5058,6 +5724,80 @@ export type Database = {
           },
         ]
       }
+      v_supplier_leads: {
+        Row: {
+          asked_value: number | null
+          blocked_at: string | null
+          blocked_reason: string | null
+          category_id: string | null
+          category_name: string | null
+          city: string | null
+          company_name: string
+          condition: string | null
+          contact_kind: string | null
+          contact_name: string | null
+          converted_at: string | null
+          created_at: string
+          document: string | null
+          email: string | null
+          evidence: string
+          evidence_note: string | null
+          id: string
+          idle_time: string | null
+          last_contact_at: string | null
+          legal_basis: string | null
+          lost_reason: string | null
+          next_contact_at: string | null
+          notes: string | null
+          obtained_on: string | null
+          owner_id: string | null
+          owner_name: string | null
+          phone: string | null
+          products: string | null
+          quantity: number | null
+          search: string | null
+          source: string | null
+          stage: string
+          stage_at: string
+          state: string | null
+          supplier_id: string | null
+          tags: string[]
+          unit: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "supplier_leads_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_leads_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_leads_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_leads_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_suppliers: {
         Row: {
           active: boolean
@@ -5186,6 +5926,19 @@ export type Database = {
       ai_forget: { Args: { p_conversation: string }; Returns: undefined }
       ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
       ai_usage: { Args: Record<PropertyKey, never>; Returns: Json }
+      answer_privacy_request: {
+        Args: { p_answer: string; p_id: string; p_status: string }
+        Returns: undefined
+      }
+      apply_contact_block: {
+        Args: {
+          p_hashes: string[]
+          p_on: boolean
+          p_origin: string
+          p_reason: string
+        }
+        Returns: number
+      }
       buyer_demand: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5196,6 +5949,7 @@ export type Database = {
           states: string[]
         }[]
       }
+      campaign_report: { Args: { p_from: string; p_to: string }; Returns: Json }
       can_assign_role: {
         Args: { p_role: Database["public"]["Enums"]["staff_role"] }
         Returns: boolean
@@ -5237,6 +5991,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      contact_hash: { Args: { p_value: string }; Returns: string }
+      contact_hashes: {
+        Args: { p_email: string; p_phone: string; p_whatsapp: string }
+        Returns: string[]
+      }
       convert_lead: {
         Args: {
           p_contact_name: string
@@ -5256,6 +6015,15 @@ export type Database = {
           customer_status: Database["public"]["Enums"]["customer_status"]
         }[]
       }
+      convert_supplier_lead: {
+        Args: {
+          p_document: string
+          p_id: string
+          p_legal_name: string
+          p_lot: boolean
+        }
+        Returns: Json
+      }
       create_order: { Args: { p_proposal: string }; Returns: string }
       current_customer_id: { Args: Record<PropertyKey, never>; Returns: string }
       current_customer_is_approved: {
@@ -5272,6 +6040,10 @@ export type Database = {
       }
       delete_lot: { Args: { p_id: string }; Returns: string[] }
       delete_proposal: { Args: { p_id: string }; Returns: undefined }
+      erase_contact: {
+        Args: { p_entity: string; p_id: string; p_reason: string }
+        Returns: undefined
+      }
       f_unaccent: { Args: { "": string }; Returns: string }
       fill_order_stock: { Args: { p_id: string }; Returns: number }
       finish_order: {
@@ -5286,6 +6058,7 @@ export type Database = {
         Args: { p_code: string; p_user: string }
         Returns: boolean
       }
+      import_contacts: { Args: { p_rows: Json; p_run: Json }; Returns: number }
       import_lots: { Args: { p_rows: Json }; Returns: number }
       intel_customers: {
         Args: {
@@ -5504,12 +6277,49 @@ export type Database = {
         }
         Returns: string
       }
+      privacy_matches: {
+        Args: { p_request: string }
+        Returns: {
+          blocked: boolean
+          contact: string
+          converted: boolean
+          entity: string
+          id: string
+          name: string
+          since: string
+        }[]
+      }
       proposal_discount_limit: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
       proposals_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      public_allow: { Args: { p_visitor: string }; Returns: boolean }
+      public_capture: {
+        Args: {
+          p_audience: string
+          p_data: Json
+          p_track: Json
+          p_visitor: string
+        }
+        Returns: string
+      }
+      public_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
+      public_privacy_request: {
+        Args: { p_data: Json; p_visitor: string }
+        Returns: string
+      }
       public_setting: { Args: { p_key: string }; Returns: Json }
+      public_text: {
+        Args: { p: Json; p_key: string; p_max: number }
+        Returns: string
+      }
       quote_for_customer: {
         Args: { p_customer: string; p_product: string; p_qty?: number }
         Returns: Database["public"]["CompositeTypes"]["price_quote"]
@@ -5649,6 +6459,15 @@ export type Database = {
         Args: { p_product: string; p_quantity: number }
         Returns: undefined
       }
+      set_contact_block: {
+        Args: {
+          p_entity: string
+          p_id: string
+          p_on: boolean
+          p_reason: string
+        }
+        Returns: number
+      }
       set_customer_status: {
         Args: {
           p_customer: string
@@ -5737,6 +6556,7 @@ export type Database = {
         }
         Returns: string
       }
+      supplier_funnel: { Args: Record<PropertyKey, never>; Returns: Json }
       today_br: { Args: Record<PropertyKey, never>; Returns: string }
       undo_payment: { Args: { p_receivable: string }; Returns: undefined }
       undo_stock_movement: { Args: { p_id: number }; Returns: number }

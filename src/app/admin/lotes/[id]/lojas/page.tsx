@@ -29,7 +29,7 @@ export default async function BuyersForLotPage({ params, searchParams }: { param
   const list = buyers.rows.filter((b) => !mine || b.owner_id === session.userId).map((b) => rankBuyer(offer, b, people)).sort((a, b) => byFit(a.match, b.match));
   const fits = list.filter((b) => !b.match.blocked.length), out = list.filter((b) => b.match.blocked.length);
   const Item = ({ b }: { b: RankedBuyer }) => (
-    <MatchItem title={b.name} note={[b.place, b.owner && `Com ${b.owner}`].filter(Boolean).join(" · ") || "Cidade não informada"} href={b.href} link="Abrir a ficha da loja" match={b.match} badge={<Badge tone={b.client ? "green" : "neutral"}>{b.client ? "Cliente" : "Lead"}</Badge>} />
+    <MatchItem title={b.name} note={[b.place, b.owner && `Com ${b.owner}`, b.alerts && "Pediu para receber oportunidades"].filter(Boolean).join(" · ") || "Cidade não informada"} href={b.href} link="Abrir a ficha da loja" match={b.match} badge={<Badge tone={b.client ? "green" : "neutral"}>{b.client ? "Cliente" : "Lead"}</Badge>} />
   );
   const tab = (on: boolean, href: string, label: string) => <Link href={href} aria-current={on ? "page" : undefined} className={`grid h-10 place-items-center rounded-xl px-3.5 text-sm font-medium transition active:scale-95 ${on ? "bg-accent-500 text-navy-950" : "bg-white/10 text-navy-100 ring-1 ring-inset ring-white/10 hover:bg-white/15"}`}>{label}</Link>;
   return (

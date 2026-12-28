@@ -9,6 +9,7 @@ export const SETTINGS_SECTIONS: { href: string; label: string; permission: Permi
   { href: "/admin/configuracoes/lotes", label: "Lotes", permission: "settings.write" },
   { href: "/admin/configuracoes/kpis", label: "KPIs", permission: "settings.write" },
   { href: "/admin/configuracoes/lembretes", label: "Lembretes", permission: "settings.write" },
+  { href: "/admin/configuracoes/privacidade", label: "Privacidade", permission: "settings.write" },
   { href: "/admin/configuracoes/ia", label: "IA", permission: "settings.write" },
   { href: "/admin/configuracoes/integracoes", label: "Integrações", permission: "settings.write" },
 ];

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ClipboardList, LayoutDashboard, ShoppingCart, Store, UserRound, type LucideIcon } from "lucide-react";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { SignOutButton } from "@/components/layout/user-menu";
 import { ButtonLink, Logo } from "@/components/ui";
+import { rememberTrack } from "@/components/store/lead-fields";
 import { cn } from "@/lib/utils/format";
 
 /** Mudanças do carrinho que ainda não chegaram ao servidor: enquanto houver, o pedido não pode ser enviado. */
@@ -14,6 +15,7 @@ const Saving = createContext<{ saving: boolean; track: (delta: 1 | -1) => void }
 export const useCartSaving = () => useContext(Saving);
 
 const BAR_LINK = "rounded-lg px-2 py-2 text-sm min-[24rem]:px-3 font-medium text-white transition hover:bg-white/10 active:scale-95 lg:text-neutral-700 lg:hover:bg-neutral-100";
+const FOOTER = [["/vender-estoque", "Vender estoque parado"], ["/calculadora", "Calculadora de revenda"], ["/privacidade", "Privacidade"]] as const;
 type Visitor = "visitor" | "staff" | "customer";
 const TABS: [string, string, LucideIcon][] = [["/loja", "Loja", Store], ["/conta/pedidos", "Pedidos", ClipboardList], ["/loja/carrinho", "Carrinho", ShoppingCart], ["/conta", "Conta", UserRound]];
 const active = (href: string, path: string) =>
@@ -26,6 +28,7 @@ export function StoreShell({ who, cart, showStore, children }: { who: Visitor; c
   const track = useCallback((delta: 1 | -1) => setCount((n) => n + delta), []);
   const saving = useMemo(() => ({ saving: count > 0, track }), [count, track]);
   const customer = who === "customer";
+  useEffect(() => { rememberTrack(); }, []);
   const badge = (className: string) => cart > 0 && (
     <span key={cart} aria-hidden className={cn("animate-pop absolute grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold tabular-nums text-navy-950", className)}>{cart > 99 ? "99+" : cart}</span>
   );
@@ -68,7 +71,9 @@ export function StoreShell({ who, cart, showStore, children }: { who: Visitor; c
         <footer className={cn("border-t border-neutral-200/80 bg-white", customer && "max-lg:pb-24")}>
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-sm text-neutral-600 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <span className="self-start sm:self-auto"><Logo size="sm" /></span>
-            <p>Venda exclusiva para empresas, lojistas e revendedores.</p>
+            <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 gap-y-1">
+              {FOOTER.map(([href, label]) => <Link key={href} href={href} className="py-1 hover:text-navy-950 hover:underline">{label}</Link>)}
+            </nav>
           </div>
         </footer>
         {customer && (

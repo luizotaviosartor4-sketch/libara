@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Task } from "@/lib/tasks";
 
-export type TaskScope = { assignee?: string; related?: { type: "lead" | "customer" | "supplier"; id: string } };
+export type TaskScope = { assignee?: string; related?: { type: "lead" | "customer" | "supplier" | "supplier_lead"; id: string } };
 export const TASK_LIMIT = 200;
 
 /** Tarefas em aberto e as encerradas nos últimos 7 dias, com o nome do cadastro ligado a elas. */
@@ -25,16 +25,18 @@ export async function loadTasks({ assignee, related }: TaskScope): Promise<{ tas
 
   // Na ficha do próprio cadastro, repetir o nome não ajuda.
   const ids = (type: string) => (related ? [] : [...new Set(rows.filter((r) => r.related_type === type).map((r) => r.related_id!))]);
-  const [leads, customers, suppliers] = [ids("lead"), ids("customer"), ids("supplier")];
-  const [l, c, s] = await Promise.all([
+  const [leads, customers, suppliers, stock] = [ids("lead"), ids("customer"), ids("supplier"), ids("supplier_lead")];
+  const [l, c, s, k] = await Promise.all([
     leads.length ? supabase.from("leads").select("id, company_name").in("id", leads) : null,
     customers.length ? supabase.from("customers").select("id, legal_name, trade_name").in("id", customers) : null,
     suppliers.length ? supabase.from("suppliers").select("id, legal_name, trade_name").in("id", suppliers) : null,
+    stock.length ? supabase.from("supplier_leads").select("id, company_name").in("id", stock) : null,
   ]);
   const names = new Map<string, Task["related"]>([
     ...(l?.data ?? []).map((x) => [x.id, { href: `/admin/aquisicao/${x.id}`, name: x.company_name }] as const),
     ...(c?.data ?? []).map((x) => [x.id, { href: `/admin/clientes/${x.id}`, name: x.trade_name || x.legal_name }] as const),
     ...(s?.data ?? []).map((x) => [x.id, { href: `/admin/fornecedores/${x.id}`, name: x.trade_name || x.legal_name }] as const),
+    ...(k?.data ?? []).map((x) => [x.id, { href: `/admin/captacao/${x.id}`, name: x.company_name }] as const),
   ]);
   return {
     openTotal: open.count ?? 0,

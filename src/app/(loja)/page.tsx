@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgePercent, Boxes, Handshake, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, Boxes, Calculator, Handshake, PackageOpen, Truck } from "lucide-react";
 import { ProductPhoto } from "@/app/admin/produtos/parts";
 import { ButtonLink, Card, HeroArt } from "@/components/ui";
 import { getSession } from "@/lib/auth/session";
@@ -12,6 +12,11 @@ const REASONS = [
   { icon: BadgePercent, title: "Condições para revenda", text: "Preços e condições negociados para quem compra para revender." },
   { icon: Handshake, title: "Negociação próxima", text: "Uma equipe comercial que entende o que o seu negócio procura." },
   { icon: Truck, title: "Distribuição", text: "Do fornecedor até a sua loja, com cada etapa acompanhada." },
+];
+
+const DOORS = [
+  { href: "/calculadora", icon: Calculator, title: "Quero comprar para revender", text: "Calcule quanto pode sobrar antes de comprar e receba oportunidades para a sua loja." },
+  { href: "/vender-estoque", icon: PackageOpen, title: "Tenho estoque parado", text: "Conte o que você tem. A LIBARA procura lojistas para a sua mercadoria." },
 ];
 
 /* Página pública da LIBARA. Com a loja aberta, mostra as categorias e alguns produtos dela. */
@@ -60,6 +65,18 @@ export default async function HomePage() {
             ))}
           </ul>
         </section>
+      )}
+
+      {session?.profile.kind !== "customer" && (
+        <ul className="stagger-list grid gap-3 sm:grid-cols-2">
+          {DOORS.map(({ href, icon: Icon, title, text }) => (
+            <li key={href}><Link href={href} className="group flex h-full items-start gap-4 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99]">
+              <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-500 text-navy-950 transition-transform duration-300 group-hover:-rotate-6"><Icon className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-semibold text-navy-950">{title}</span><span className="mt-1 block text-sm leading-relaxed text-neutral-600">{text}</span></span>
+              <ArrowRight aria-hidden className="mt-1 h-5 w-5 shrink-0 text-accent-700 transition-transform group-hover:translate-x-1" />
+            </Link></li>
+          ))}
+        </ul>
       )}
 
       <Card className="grid gap-6 p-6 sm:grid-cols-2 lg:grid-cols-4 lg:p-8">

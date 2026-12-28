@@ -13,7 +13,7 @@ import { addSpendAction, removeSpendAction } from "./actions";
 export type Spend = { id: string; month: string; source: string; amount: number; note: string | null };
 
 /** Gasto com captação do período: anotar e apagar. */
-export function SpendCard({ list, months, sources, canEdit }: { list: Spend[]; months: string[]; sources: string[]; canEdit: boolean }) {
+export function SpendCard({ list, months, sources, canEdit, about = "Anúncios, listas e ações para atrair lojas." }: { list: Spend[]; months: string[]; sources: string[]; canEdit: boolean; about?: string }) {
   const [open, setOpen] = useState(false);
   const [asked, setAsked] = useState("");
   const [state, setState] = useState<ActionState>({});
@@ -39,7 +39,7 @@ export function SpendCard({ list, months, sources, canEdit }: { list: Spend[]; m
     <div id="gasto" className="scroll-mt-24">
     <Card className="p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0"><h2 className="font-semibold text-navy-950">Gasto com captação</h2><p className="text-sm text-neutral-600">Anúncios, listas e ações para atrair lojas.</p></div>
+        <div className="min-w-0"><h2 className="font-semibold text-navy-950">Gasto com captação</h2><p className="text-sm text-neutral-600">{about}</p></div>
         {canEdit && <Button size="sm" variant="outline" className="shrink-0 whitespace-nowrap" onClick={() => { setState({}); setOpen(true); }}>Anotar gasto</Button>}
       </div>
       {!list.length ? <p className="mt-4 text-sm text-neutral-600">Nenhum gasto anotado no período.{canEdit ? " Anote para ver o custo por lead." : ""}</p> : (

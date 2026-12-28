@@ -6,7 +6,7 @@ import { cellText, decodeText, findHeader, parseCsv, type SheetField } from "@/l
 import { cn } from "@/lib/utils/format";
 
 /** Peças das importações de planilha (leads e lotes). */
-export type SheetData = { name: string; rows: string[][]; header: number };
+export type SheetData = { name: string; rows: string[][]; header: number; /** impressão digital do arquivo e número deste envio */ hash: string; run: string };
 export type RowIssue = { line: number; name: string; reason: string };
 const MAX_BYTES = 5 * 1024 * 1024;
 class SheetError extends Error {}
@@ -25,7 +25,9 @@ export async function readSheetFile(file: File, fields: readonly SheetField[]): 
   }
   const header = findHeader(rows, fields);
   if (!rows.slice(header + 1).some((r) => r.some((c) => c.trim()))) throw new SheetError("A planilha não tem nenhuma linha preenchida abaixo dos títulos.");
-  return { name: file.name, rows, header };
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return { name: file.name, rows, header, hash, run: crypto.randomUUID() };
 }
 /** Mensagens próprias vão para a tela; as da biblioteca (em inglês), não. */
 export const sheetError = (e: unknown) => (e instanceof SheetError ? e.message : "Não foi possível abrir este arquivo. Salve de novo como .xlsx ou .csv e tente outra vez.");

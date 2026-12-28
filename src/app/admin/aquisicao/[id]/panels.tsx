@@ -45,24 +45,24 @@ export function StageForm({ opportunityId, current, stages }: { opportunityId: s
 }
 
 /** Registro de contato em um lead ou cliente. "open": aceita agendar o próximo. */
-export function ActivityForm({ target, open }: { target: { lead_id: string } | { customer_id: string }; open: boolean }) {
+export function ActivityForm({ target, open, blocked }: { target: { lead_id: string } | { customer_id: string } | { supplier_lead_id: string }; open: boolean; /** pediu para não ser contatado: só anotação */ blocked?: boolean }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(addActivityAction, {});
   const v = state.values ?? {};
   const err = state.fields ?? {};
   return (
     <Card className="p-5">
-      <h2 className="font-semibold text-navy-950">Registrar contato</h2>
+      <h2 className="font-semibold text-navy-950">{blocked ? "Registrar anotação" : "Registrar contato"}</h2>
       <form action={action} className="mt-3 space-y-4" noValidate>
         {state.error && <Alert tone="error">{state.error}</Alert>}
         {state.ok && <Alert tone="success">{state.message}</Alert>}
         {Object.entries(target).map(([name, id]) => <input key={name} type="hidden" name={name} value={id} />)}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Tipo" htmlFor="type" error={err.type}>
-            <Select id="type" name="type" key={`type-${v.type ?? ""}`} defaultValue={v.type ?? "whatsapp"}>
-              {ACTIVITY_TYPES.map((t) => <option key={t} value={t}>{ACTIVITY_LABEL[t]}</option>)}
+            <Select id="type" name="type" key={`type-${v.type ?? ""}`} defaultValue={v.type ?? (blocked ? "note" : "whatsapp")}>
+              {ACTIVITY_TYPES.filter((t) => !blocked || t === "note").map((t) => <option key={t} value={t}>{ACTIVITY_LABEL[t]}</option>)}
             </Select>
           </Field>
-          {open ? (
+          {open && !blocked ? (
             <Field label="Próximo contato" htmlFor="next_action_at" error={err.next_action_at} hint="Opcional. Horário de Brasília.">
               <Input id="next_action_at" name="next_action_at" type="datetime-local" defaultValue={v.next_action_at} aria-invalid={Boolean(err.next_action_at)} />
             </Field>

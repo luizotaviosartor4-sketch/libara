@@ -1,4 +1,5 @@
 import "server-only";
+import type { Audience } from "@/lib/acquisition";
 import { createClient } from "@/lib/supabase/server";
 
 export type Option = { id: string; name: string };
@@ -17,4 +18,11 @@ export async function leadOptions(keep: { segment?: string | null; owner?: strin
     team: team.data.filter((p) => p.is_active || p.id === keep.owner)
       .map((p): Option => ({ id: p.id, name: p.full_name || String(p.email) })),
   };
+}
+
+/** Campanhas ativas: o nome delas é a origem dos leads. */
+export async function campaignSources(audience: Audience): Promise<string[]> {
+  const { data, error } = await (await createClient()).from("campaigns").select("name").eq("audience", audience).eq("active", true).order("name");
+  if (error) throw new Error(error.message);
+  return data.map((c) => c.name);
 }

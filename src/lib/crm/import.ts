@@ -19,7 +19,14 @@ export const IMPORT_FIELDS = [
   { id: "source", label: "Origem", titles: ["origem", "como conheceu", "fonte"] },
   { id: "notes", label: "Observações", titles: ["observacoes", "observacao", "obs", "anotacoes", "notas"] },
 ] as const;
-export type ImportField = (typeof IMPORT_FIELDS)[number]["id"];
+/** Planilha de empresas que podem ter estoque para vender. */
+export const SUPPLIER_IMPORT_FIELDS = [
+  ...IMPORT_FIELDS.filter((f) => !["segment", "products_sold", "purchase_potential", "rating", "company_name", "contact_name"].includes(f.id)),
+  { id: "company_name", label: "Nome da empresa", titles: ["nome da empresa", "empresa", "fornecedor", "razao social", "nome fantasia", "fantasia", "nome"] },
+  { id: "contact_name", label: "Com quem falar", titles: ["com quem falar", "contato", "nome do contato", "responsavel", "pessoa de contato"] },
+  { id: "products", label: "O que ela tem em estoque", titles: ["o que ela tem em estoque", "estoque", "produtos", "produto", "mercadoria"] },
+] as const satisfies readonly { id: string; label: string; titles: readonly string[] }[];
+export type ImportField = (typeof IMPORT_FIELDS)[number]["id"] | "products";
 export type ImportRow = { line: number; values: Partial<Record<ImportField, string>> };
 
 export const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -132,3 +139,9 @@ export const TEMPLATE = [
   IMPORT_FIELDS.map((f) => f.label).join(";"),
   "",
 ].join("\r\n");
+export const SUPPLIER_TEMPLATE = ["company_name", "document", "contact_name", "whatsapp", "phone", "email", "city", "state", "products", "source", "notes"]
+  .map((id) => SUPPLIER_IMPORT_FIELDS.find((f) => f.id === id)!.label).join(";") + "\r\n";
+
+/** Texto seguro para CSV: aspas dobradas, e nada que o Excel trate como fórmula. */
+export const csvCell = (v: string | number) => { const s = String(v); return `"${(/^[=+\-@\t\r]/.test(s) && typeof v === "string" ? `'${s}` : s).replace(/"/g, '""')}"`; };
+export const csv = (rows: (string | number)[][]) => rows.map((r) => r.map(csvCell).join(";")).join("\r\n");

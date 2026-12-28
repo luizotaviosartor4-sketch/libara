@@ -16,6 +16,7 @@ import { Tasks } from "../../equipe/tasks";
 import { BuyerCard } from "../../lotes/buyer-card";
 import { handoffEvent, Timeline, type TimelineEvent } from "../timeline";
 import { HandoffButton, type HandoffMode } from "../../funil/handoff";
+import { OriginCard } from "../origin";
 import { ActivityForm, StageForm } from "./panels";
 
 export const metadata: Metadata = { title: "Lead" };
@@ -32,8 +33,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const sells = can(session, "sales.write");
   const converts = lead.status === "open" && writes && can(session, "customers.write");
 
-  const [extra, activities, history, handoffs, stages, team, closers, { tasks }] = await Promise.all([
-    supabase.from("leads").select("document").eq("id", id).maybeSingle(),
+  const [activities, history, handoffs, stages, team, closers, { tasks }] = await Promise.all([
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id")
       .eq("lead_id", id).order("occurred_at", { ascending: false }).limit(100),
     lead.opportunity_id
@@ -65,8 +65,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     ...handoffs.data!.map((h) => handoffEvent(h, person)),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
-  const wa = whatsappUrl(lead.whatsapp);
-  const call = lead.phone ?? lead.whatsapp;
+  const blocked = lead.blocked_at !== null;
+  const wa = blocked ? null : whatsappUrl(lead.whatsapp);
+  const call = blocked ? null : (lead.phone ?? lead.whatsapp);
   const currentStage = stages.data!.find((s) => s.code === lead.stage_code);
   // A loja muda de parte do funil com "Passar" e "Devolver"; o banco confere as mesmas regras.
   const deal = { closing: lead.closing === true, owner_id: lead.owner_id, owner_sells: closers.data!.some((c) => c.id === lead.owner_id) };
@@ -78,7 +79,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   // Sugestão da passagem: depois do primeiro contato, ela vira o botão principal.
   const suggested = handoff === "pass" && lead.stage_code === "contacted" && needsPass(deal, sells);
   const facts: [string, React.ReactNode][] = [
-    ["CNPJ", extra.data?.document && formatDocument(extra.data.document)],
+    ["CNPJ", lead.document && formatDocument(lead.document)],
     ["Responsável pela compra", lead.contact_name],
     ["WhatsApp", lead.whatsapp && formatPhone(lead.whatsapp)],
     ["Telefone", lead.phone && formatPhone(lead.phone)],
@@ -87,7 +88,6 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     ["Segmento", lead.segment_name],
     ["Produtos comercializados", lead.products_sold],
     ["Potencial de compra por mês", lead.purchase_potential === null ? null : formatBRL(lead.purchase_potential)],
-    ["Origem", lead.source],
     ...(passed ? [["SDR", lead.sdr_name], ["Closer", lead.owner_name]] as [string, React.ReactNode][] : [["Responsável", lead.owner_name]] as [string, React.ReactNode][]),
     ["Cadastrado em", formatDate(lead.created_at)],
     ["Observações", lead.notes],
@@ -116,6 +116,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           {passed && <p className="mt-2 text-sm text-neutral-600">{[lead.sdr_name || "SDR", `passou para ${lead.owner_name || "o closer"}`].join(" ")}{lead.handed_at && ` em ${formatDateTime(lead.handed_at)}`}</p>}
         </Card>
       )}
+      {blocked && <Alert tone="warning" title="Não contatar">Pedido em {formatDate(lead.blocked_at)}: {lead.blocked_reason}</Alert>}
       {lead.status === "converted" && (
         <Alert tone="success" title="Este lead já é cliente"><Link href={`/admin/clientes/${lead.converted_customer_id}`} className="font-medium underline">Abrir a ficha do cliente</Link></Alert>
       )}
@@ -125,7 +126,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
-          {writes && <ActivityForm target={{ lead_id: id }} open={lead.status === "open"} />}
+          {writes && <ActivityForm target={{ lead_id: id }} open={lead.status === "open"} blocked={blocked} />}
           {lead.status === "open" && can(session, "lots.read") && <BuyerCard target="lead" id={id} canEdit={writes} />}
           {sells && <ProposalsCard column="lead_id" id={id} newHref={lead.opportunity_id && lead.status !== "discarded" ? `/admin/negociacoes/nova?negociacao=${lead.opportunity_id}` : null} />}
           <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "lead", id }}
@@ -150,6 +151,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               ))}
             </dl>
           </Card>
+          <OriginCard entity="lead" id={id} name={lead.company_name ?? "Loja"} data={lead} canEdit={writes} />
         </div>
       </div>
     </div>
