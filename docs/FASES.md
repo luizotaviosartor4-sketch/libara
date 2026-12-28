@@ -177,3 +177,16 @@ categoria ou segmento), Estoque, Financeiro e Equipe, com período de até 2 ano
 **SDR e closer (construída).** Funil em duas abas, Prospecção e Fechamento, com "Passar para o closer" e "Devolver para o SDR"
 no quadro e na ficha do lead. Dashboard e relatório da equipe contam as duas partes em separado. Regras em
 `20261231000200_os_sdr_closer.sql`; testes em `supabase/tests/17_sdr_closer.sql`.
+
+## ☐ Libara Intelligence — oferta e demanda de lotes
+
+- [x] Parte 1: lotes de fornecedores (cadastro, análise, publicação, reserva, arquivos, histórico) e calculadora de revenda.
+- [ ] Parte 2: perfil do comprador, combinação lote × lojista com nota explicada, preços de mercado e importação de lotes por CSV.
+- [ ] Parte 3: funil do fornecedor, consentimento e base legal, páginas de captação e campanhas.
+- [ ] Parte 4: acesso do fornecedor, comissões e assistente com IA.
+
+Premissas da Parte 1:
+- A equipe da LIBARA cadastra os lotes. O acesso do próprio fornecedor fica para a Parte 4.
+- A calculadora (`src/lib/pricing/calc.ts`) não presume imposto, comissão nem preço de mercado: em branco é "não informado", com aviso.
+- Os cenários conservador e otimista vêm com valores de partida editáveis, que não são dados de mercado.
+- Ao mudar uma fórmula, aumentar `CALC_VERSION`. As simulações salvas guardam a versão e o resultado da época.

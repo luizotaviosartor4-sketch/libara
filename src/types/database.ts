@@ -1206,6 +1206,333 @@ export type Database = {
           },
         ]
       }
+      lot_events: {
+        Row: {
+          changes: Json | null
+          created_at: string
+          created_by: string | null
+          id: number
+          kind: string
+          lot_id: string
+          note: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          changes?: Json | null
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          kind: string
+          lot_id: string
+          note?: string | null
+          status?: string | null
+        }
+        Update: {
+          changes?: Json | null
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          kind?: string
+          lot_id?: string
+          note?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lot_events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_events_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_events_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "v_lots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lot_files: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          lot_id: string
+          name: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          lot_id: string
+          name: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          lot_id?: string
+          name?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lot_files_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_files_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_files_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "v_lots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lot_simulations: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          inputs: NonNullable<Json>
+          lot_id: string | null
+          results: NonNullable<Json>
+          title: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          inputs: NonNullable<Json>
+          lot_id?: string | null
+          results: NonNullable<Json>
+          title: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          inputs?: NonNullable<Json>
+          lot_id?: string | null
+          results?: NonNullable<Json>
+          title?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lot_simulations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_simulations_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_simulations_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "v_lots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lots: {
+        Row: {
+          asking_price: number | null
+          available_until: string | null
+          batch_code: string | null
+          brand: string | null
+          category_id: string | null
+          certification: string | null
+          city: string | null
+          condition: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          evidence: string
+          expires_on: string | null
+          freight: string | null
+          freight_notes: string | null
+          gtin: string | null
+          id: string
+          manufactured_on: string | null
+          min_order_qty: number | null
+          min_price: number | null
+          notes: string | null
+          number: string
+          payment_terms: string | null
+          quantity: number | null
+          restrictions: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sku: string | null
+          state: string | null
+          status: string
+          status_at: string
+          status_note: string | null
+          stock_since: string | null
+          supplier_id: string
+          title: string
+          unit: string
+          updated_at: string
+          warranty: string | null
+          lot_blockers: string[] | null
+          lot_missing: string[] | null
+        }
+        ComputedFields: "lot_blockers" | "lot_missing"
+        Insert: {
+          asking_price?: number | null
+          available_until?: string | null
+          batch_code?: string | null
+          brand?: string | null
+          category_id?: string | null
+          certification?: string | null
+          city?: string | null
+          condition?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          evidence?: string
+          expires_on?: string | null
+          freight?: string | null
+          freight_notes?: string | null
+          gtin?: string | null
+          id?: string
+          manufactured_on?: string | null
+          min_order_qty?: number | null
+          min_price?: number | null
+          notes?: string | null
+          number?: string
+          payment_terms?: string | null
+          quantity?: number | null
+          restrictions?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sku?: string | null
+          state?: string | null
+          status?: string
+          status_at?: string
+          status_note?: string | null
+          stock_since?: string | null
+          supplier_id: string
+          title: string
+          unit?: string
+          updated_at?: string
+          warranty?: string | null
+        }
+        Update: {
+          asking_price?: number | null
+          available_until?: string | null
+          batch_code?: string | null
+          brand?: string | null
+          category_id?: string | null
+          certification?: string | null
+          city?: string | null
+          condition?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          evidence?: string
+          expires_on?: string | null
+          freight?: string | null
+          freight_notes?: string | null
+          gtin?: string | null
+          id?: string
+          manufactured_on?: string | null
+          min_order_qty?: number | null
+          min_price?: number | null
+          notes?: string | null
+          number?: string
+          payment_terms?: string | null
+          quantity?: number | null
+          restrictions?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sku?: string | null
+          state?: string | null
+          status?: string
+          status_at?: string
+          status_note?: string | null
+          stock_since?: string | null
+          supplier_id?: string
+          title?: string
+          unit?: string
+          updated_at?: string
+          warranty?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lots_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_deliveries: {
         Row: {
           attempts: number
@@ -4091,6 +4418,94 @@ export type Database = {
           },
         ]
       }
+      v_lots: {
+        Row: {
+          asking_price: number | null
+          available_until: string | null
+          batch_code: string | null
+          blockers: string[] | null
+          brand: string | null
+          category_id: string | null
+          category_name: string | null
+          certification: string | null
+          city: string | null
+          condition: string | null
+          cover: string | null
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          description: string | null
+          evidence: string
+          expires_on: string | null
+          freight: string | null
+          freight_notes: string | null
+          gtin: string | null
+          id: string
+          manufactured_on: string | null
+          min_order_qty: number | null
+          min_price: number | null
+          missing: string[] | null
+          notes: string | null
+          number: string
+          payment_terms: string | null
+          quantity: number | null
+          restrictions: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          search: string | null
+          sku: string | null
+          state: string | null
+          status: string
+          status_at: string
+          status_note: string | null
+          stock_since: string | null
+          supplier_id: string
+          supplier_name: string | null
+          title: string
+          total_value: number | null
+          unit: string
+          updated_at: string
+          warranty: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "lots_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lots_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_orders: {
         Row: {
           cancel_reason: string | null
@@ -4574,6 +4989,7 @@ export type Database = {
         Args: { p_owner?: string; p_period?: string; p_segment?: string }
         Returns: Json
       }
+      delete_lot: { Args: { p_id: string }; Returns: string[] }
       delete_proposal: { Args: { p_id: string }; Returns: undefined }
       f_unaccent: { Args: { "": string }; Returns: string }
       fill_order_stock: { Args: { p_id: string }; Returns: number }
@@ -4681,6 +5097,29 @@ export type Database = {
         }
         Returns: undefined
       }
+      lot_blockers: {
+        Args: {
+          l: Omit<
+            Database["public"]["Tables"]["lots"]["Row"],
+            Database["public"]["Tables"]["lots"]["ComputedFields"]
+          >
+        }
+        Returns: string[]
+      }
+      lot_missing: {
+        Args: {
+          l: Omit<
+            Database["public"]["Tables"]["lots"]["Row"],
+            Database["public"]["Tables"]["lots"]["ComputedFields"]
+          >
+        }
+        Returns: string[]
+      }
+      lot_to: {
+        Args: { p_id: string; p_note: string; p_to: string }
+        Returns: undefined
+      }
+      lots_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       min_order_amount_for: { Args: { p_customer: string }; Returns: number }
       my_cart: { Args: Record<PropertyKey, never>; Returns: Json }
       my_min_order_amount: { Args: Record<PropertyKey, never>; Returns: number }
@@ -4905,6 +5344,7 @@ export type Database = {
         Args: { p_goals: Json; p_month: string }
         Returns: undefined
       }
+      save_lot: { Args: { p_data: Json; p_id: string }; Returns: string }
       save_product: {
         Args: { p_data: Json; p_id: string; p_supplier?: string }
         Returns: string
@@ -4964,6 +5404,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      set_lot_status: {
+        Args: { p_from: string; p_id: string; p_note?: string; p_to: string }
+        Returns: undefined
       }
       set_order_delivery: {
         Args: { p_address?: Json; p_id: string; p_pickup: boolean }

@@ -90,6 +90,19 @@ a parte em que a loja estava (`opportunities.closing`).
 - Se o closer envia a proposta antes da passagem, ele assume e o SDR continua registrado.
 - `v_handoffs` traz as passagens que valeram: loja devolvida não conta.
 
+## Lotes de fornecedores
+
+Lote é a mercadoria parada que um fornecedor quer vender. Não é estoque da LIBARA e não mexe em `products` nem em `stock_movements`.
+
+- `lots` (dados, comprovação e situação), `lot_events` (histórico com antes e depois), `lot_files` (fotos e PDF no bucket privado
+  `lots`, abertos por link de uma hora) e `lot_simulations` (premissas digitadas, resultado e versão das fórmulas).
+- Situações: rascunho → em análise → aprovado ou devolvido → publicado → reservado → vendido ou encerrado. "Publicado" ainda é interno.
+- O lote só muda por `save_lot`, `set_lot_status` e `delete_lot` (só rascunho). `lot_missing` diz o que falta para analisar;
+  `lot_blockers` diz o que impede de publicar (estoque não confirmado, sem quantidade, prazo ou validade vencidos).
+- Lote aprovado que muda volta para análise, a menos que quem mudou possa aprovar. Reservado, vendido e encerrado não se editam.
+- Permissões: `lots.read` (Gestor, COO, CCO, Comercial, SDR, Closer, Estoque), `lots.write` (Gestor, COO, CCO) e
+  `lots.approve` (Gestor, COO). Reservar e vender: `sales.write` ou `lots.write`. Quem não vê fornecedores não vê o nome dele no lote.
+
 ## Permissões dos perfis executivos
 
 O **CEO** tem todas. Os padrões abaixo podem ser ajustados por pessoa.

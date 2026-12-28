@@ -15,8 +15,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Fotos de produto: já chegam reduzidas pelo aparelho, em geral com menos de 500 KB.
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // Fotos já chegam reduzidas pelo aparelho; documentos de lote (PDF) vão até 4 MB. A Vercel aceita até 4,5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4400kb" } },
   images: {
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, Building2, CalendarClock, CheckCheck, Handshake, ListChecks, PackageX, Target, Trophy, Truck, type LucideIcon } from "lucide-react";
+import { Boxes, Bell, Building2, CalendarClock, CheckCheck, Handshake, ListChecks, PackageX, Target, Trophy, Truck, type LucideIcon } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireStaff } from "@/lib/auth/session";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Notificações" };
 
 /** O começo do tipo do aviso ("order.confirmed") diz de que área ele é. */
 const ICONS: Record<string, LucideIcon> = {
-  lead: Target, customer: Building2, order: Truck, proposal: Handshake, stock: PackageX, task: ListChecks, goal: Trophy, reminder: CalendarClock,
+  lead: Target, customer: Building2, order: Truck, proposal: Handshake, stock: PackageX, task: ListChecks, goal: Trophy, reminder: CalendarClock, lot: Boxes,
 };
 
 export default async function NotificationsPage() {
