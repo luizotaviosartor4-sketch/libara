@@ -93,6 +93,7 @@ export function LotForm({ id, initial = {}, categories, suppliers, back }: { id?
           {text("certification", "Certificação", { maxLength: 300, placeholder: "Inmetro, Anvisa, Anatel" })}
           {text("warranty", "Garantia", { maxLength: 300, placeholder: "90 dias com o fabricante" })}
           {area("restrictions", "Restrições de venda", 1000, "Só no Brasil, não vender em site, retirar etiqueta")}
+          {area("legal_issue", "Impedimento legal", 500, "Falta o registro obrigatório na Anvisa", "Preencha só se existir. O lote não pode ser publicado enquanto houver impedimento.")}
           {area("notes", "Observações da equipe", 2000, "O que ficou combinado com o fornecedor")}
         </div>
       </Card>

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { startTransition, useActionState } from "react";
-import { Check } from "lucide-react";
 import { Alert, Button, ButtonLink, Card, Field, Input, inputClass, Select } from "@/components/ui";
+import { Chips } from "@/components/ui/chips";
 import type { ActionState } from "@/lib/actions/result";
-import { cn } from "@/lib/utils/format";
 import { UF } from "@/lib/validation/uf";
 import type { Option } from "../aquisicao/options";
 import { saveSupplierAction } from "./actions";
@@ -54,22 +53,10 @@ export function SupplierForm({ id, initial = {}, chosen = [], segments, back }: 
       </Card>
       <Card className="p-5 sm:p-6">
         <h2 className="font-semibold text-navy-950">O que ele fornece</h2>
-        <fieldset className="mt-4">
-          <legend className="text-sm font-medium text-neutral-700">Segmentos atendidos</legend>
-          {segments.length ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {segments.map((s) => (
-                <label key={s.id} className="group cursor-pointer select-none">
-                  <input type="checkbox" name="segments" value={s.id} defaultChecked={chosen.includes(s.id)} className="peer sr-only" />
-                  <span className={cn("flex min-h-10 items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-800 transition duration-200 active:scale-95",
-                    "peer-checked:border-navy-950 peer-checked:bg-navy-950 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-500")}>
-                    <Check aria-hidden className="-ml-1 hidden h-4 w-4 text-accent-500 group-has-checked:block group-has-checked:animate-pop" />{s.name}
-                  </span>
-                </label>
-              ))}
-            </div>
-          ) : <p className="mt-1 text-sm text-neutral-600">Nenhum segmento cadastrado. <Link href="/admin/configuracoes/segmentos" className="font-medium text-accent-700 hover:underline">Cadastrar segmentos</Link></p>}
-        </fieldset>
+        <div className="mt-4">
+          {segments.length ? <Chips name="segments" legend="Segmentos atendidos" options={segments.map((s) => [s.id, s.name] as const)} chosen={chosen} />
+            : <p className="text-sm text-neutral-600">Nenhum segmento cadastrado. <Link href="/admin/configuracoes/segmentos" className="font-medium text-accent-700 hover:underline">Cadastrar segmentos</Link></p>}
+        </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">{area("products_available", "Produtos disponíveis", "Tênis, sandálias e bolsas femininas")}</div>
       </Card>
       <Card className="p-5 sm:p-6">

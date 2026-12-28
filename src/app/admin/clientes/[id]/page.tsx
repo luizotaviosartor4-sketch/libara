@@ -15,6 +15,7 @@ import { ProposalsCard } from "../../negociacoes/parts";
 import { OrdersCard } from "../../pedidos/parts";
 import { loadTasks } from "../../equipe/task-data";
 import { Tasks } from "../../equipe/tasks";
+import { BuyerCard } from "../../lotes/buyer-card";
 import { Avatar, ContactShortcuts } from "../parts";
 import { StatusActions } from "../status-actions";
 import { StoreAccess } from "./access";
@@ -121,6 +122,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             <Deals customerId={id} name={name} canWrite={sells} stages={stages.data!.filter((s) => !s.is_lost)}
               deals={deals.data!.map((d) => ({ id: d.id, title: d.title, value: d.estimated_value, code: stage.get(d.stage_id)!.code, stage: stage.get(d.stage_id)!.name, people: d.sdr_id ? `SDR: ${person.get(d.sdr_id) ?? "sem nome"} · Closer: ${person.get(d.owner_id ?? "") ?? "sem responsável"}` : null }))} />
           )}
+          {can(session, "lots.read") && <BuyerCard target="cliente" id={id} canEdit={writesCrm} />}
           {can(session, "orders.read") && <OrdersCard customerId={id} />}
           {sells && <ProposalsCard column="customer_id" id={id} newHref={c.status === "approved" || c.status === "pending" ? `/admin/negociacoes/nova?cliente=${id}` : null} />}
           <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "customer", id }}

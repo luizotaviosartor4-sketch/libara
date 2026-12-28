@@ -102,6 +102,13 @@ Lote é a mercadoria parada que um fornecedor quer vender. Não é estoque da LI
 - Lote aprovado que muda volta para análise, a menos que quem mudou possa aprovar. Reservado, vendido e encerrado não se editam.
 - Permissões: `lots.read` (Gestor, COO, CCO, Comercial, SDR, Closer, Estoque), `lots.write` (Gestor, COO, CCO) e
   `lots.approve` (Gestor, COO). Reservar e vender: `sales.write` ou `lots.write`. Quem não vê fornecedores não vê o nome dele no lote.
+- `lots.legal_issue`: impedimento legal; preenchido, entra em `lot_blockers` e impede publicar.
+- `import_lots` grava de 1 a 500 linhas (todas ou nenhuma), sempre como rascunho não verificado.
+- `buyer_profiles`: o que a loja procura, um por lead ou por cliente. Quando o lead vira cliente, o perfil vai junto. Lead é visto com
+  `crm.read`, cliente com `customers.read`; grava quem tem `crm.write`. `v_buyers` traz nome, cidade e se pode receber oferta.
+- `buyer_demand()` devolve os perfis sem dizer de quem são: a nota do lote sai igual para toda a equipe.
+- `market_prices`: preços anotados por lote. Não se altera: apaga e anota de novo. Apaga quem anotou ou quem tem `lots.write`.
+- `settings.lot_score`: pesos da nota.
 
 ## Permissões dos perfis executivos
 
