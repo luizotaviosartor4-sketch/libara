@@ -110,7 +110,7 @@ export function EvolutionChart({ metrics, buckets, label = "Evolução no perío
           </div>
         </div>
         <details className="group mt-4 text-sm">
-          <summary className="w-fit cursor-pointer text-navy-200 transition-colors hover:text-white">Ver números</summary>
+          <summary className="hit w-fit cursor-pointer text-navy-200 transition-colors hover:text-white">Ver números</summary>
           <div className="mt-2 max-h-72 overflow-y-auto">
             <table className="w-full">
               <caption className="sr-only">{m.label}</caption>

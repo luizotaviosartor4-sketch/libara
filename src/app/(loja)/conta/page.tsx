@@ -90,7 +90,7 @@ export default async function AccountPage() {
       <Addresses recipient={c.trade_name || c.legal_name} items={(addresses ?? []).map((a) => ({ id: a.id, main: a.is_default_shipping, recipient: a.recipient, lines: addressLines(a) }))} />
 
       <Card className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
-        <Link href="/redefinir-senha" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-100"><KeyRound aria-hidden className="h-4 w-4" />Trocar minha senha</Link>
+        <Link href="/redefinir-senha" className="inline-flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-neutral-700 hover:bg-neutral-100"><KeyRound aria-hidden className="h-4 w-4" />Trocar minha senha</Link>
         <SignOutButton />
       </Card>
     </div>

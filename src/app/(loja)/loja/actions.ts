@@ -18,6 +18,18 @@ export async function setCartAction(product: string, quantity: number): Promise<
   return { ok: true };
 }
 
+/** Coração do produto. A regra do banco só deixa mexer nos favoritos da própria empresa. */
+export async function setFavoriteAction(product: string, on: boolean): Promise<ActionState> {
+  const session = await requireCustomer();
+  if (!uuid.safeParse(product).success) return { error: "Produto não encontrado." };
+  const table = (await createClient()).from("favorites");
+  const row = { customer_id: session.customer!.id, product_id: product };
+  const { error } = on ? await table.upsert(row, { onConflict: "customer_id,product_id", ignoreDuplicates: true }) : await table.delete().match(row);
+  if (error) return { error: dbErrorMessage(error) };
+  revalidatePath("/loja", "layout");
+  return { ok: true };
+}
+
 const orderSchema = z.object({ total: z.number().finite(), pickup: z.boolean(), address: uuid.nullable(), notes: z.string().max(500, "Máximo de 500 caracteres") });
 export async function placeOrderAction(input: z.input<typeof orderSchema>): Promise<ActionState> {
   await requireCustomer();

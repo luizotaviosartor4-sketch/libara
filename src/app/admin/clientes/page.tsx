@@ -159,7 +159,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                   <div className="mt-auto space-y-3">
                     <p className="flex items-center justify-between gap-3 text-sm text-neutral-600">
                       {status === "pending" ? `Esperando ${since(c.created_at)}` : `Cadastro em ${formatDate(c.created_at)}`}
-                      <Link href={`/admin/clientes/${c.id}`} aria-label={`Abrir ficha de ${name}`} className="-my-2 inline-flex items-center gap-1 py-2 font-medium text-accent-700 hover:underline">Abrir ficha <ArrowRight aria-hidden className="h-4 w-4" /></Link>
+                      <Link href={`/admin/clientes/${c.id}`} aria-label={`Abrir ficha de ${name}`} className="-my-3 inline-flex items-center gap-1 py-3 font-medium text-accent-700 hover:underline">Abrir ficha <ArrowRight aria-hidden className="h-4 w-4" /></Link>
                     </p>
                     {canApprove && <StatusActions customerId={c.id} status={c.status} name={name} />}
                   </div>

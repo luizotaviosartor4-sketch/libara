@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight, Bell, KeyRound, LogOut, Store, X } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { Logo } from "@/components/ui";
+import { useDragClose } from "@/components/ui/use-drag-close";
 import { cn } from "@/lib/utils/format";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { AdminNav, isActive } from "./admin-nav";
@@ -23,6 +24,7 @@ type Props = {
 export function AdminShell({ items, user, unread, create, children }: Props) {
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
+  const drag = useDragClose(drawer, "x", () => drawer.current?.close());
   const current = items.find((i) => isActive(i.href, pathname))?.label
     ?? (pathname.startsWith("/admin/notificacoes") ? "Notificações" : "LIBARA OS");
 
@@ -39,6 +41,7 @@ export function AdminShell({ items, user, unread, create, children }: Props) {
       {/* <dialog> nativo: prende o foco, fecha com Esc e bloqueia o fundo. */}
       <dialog
         ref={drawer}
+        {...drag}
         aria-label="Menu"
         onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest("a")) e.currentTarget.close(); }}
         className="drawer m-0 h-dvh max-h-none w-[min(18rem,85vw)] max-w-none bg-navy-950 p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
@@ -50,15 +53,15 @@ export function AdminShell({ items, user, unread, create, children }: Props) {
 
       <div className="min-w-0">
         <header className="top-bar print:hidden sticky top-0 z-20 flex h-14 items-center gap-1 bg-navy-950 pl-5 pr-2 text-white sm:px-8 lg:h-16 lg:border-b lg:border-neutral-200/80 lg:bg-white/85 lg:px-8 lg:text-neutral-700 lg:backdrop-blur">
-          <Link href="/admin" aria-label="LIBARA OS — início" className="lg:hidden"><Logo size="sm" inverted className="block" /></Link>
+          <Link href="/admin" aria-label="LIBARA OS — início" className="hit lg:hidden"><Logo size="sm" inverted className="block" /></Link>
           <p className="hidden min-w-0 truncate text-sm font-medium lg:block">{current}</p>
           <span className="flex-1" />
           <Link href="/admin/notificacoes"
             aria-label={unread ? `Notificações: ${unread} não ${unread === 1 ? "lida" : "lidas"}` : "Notificações"}
-            className="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10 lg:hover:bg-neutral-100">
+            className="relative grid h-11 w-11 place-items-center rounded-xl transition hover:bg-white/10 active:scale-90 lg:hover:bg-neutral-100">
             <Bell aria-hidden className={cn("h-5 w-5 origin-top", unread > 0 && "animate-bell")} />
             {unread > 0 && (
-              <span aria-hidden className="animate-pop absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold text-navy-950">
+              <span aria-hidden className="animate-pop absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold text-navy-950">
                 {unread > 99 ? "99+" : unread}
               </span>
             )}

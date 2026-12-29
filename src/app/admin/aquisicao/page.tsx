@@ -77,7 +77,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <SearchBox path={PATH} params={params} q={f.q} label="Buscar leads" placeholder="Loja, telefone, cidade ou produto" />
           </div>
           <details open={more > 0} className="group mt-2 max-w-4xl">
-            <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-xl py-2 text-sm font-medium text-navy-100 hover:text-white [&::-webkit-details-marker]:hidden">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-xl py-3 text-sm font-medium text-navy-100 hover:text-white [&::-webkit-details-marker]:hidden">
               <SlidersHorizontal aria-hidden className="h-4 w-4 text-accent-500" />Filtros{more > 0 && ` (${more})`}
               <ChevronDown aria-hidden className="h-4 w-4 transition duration-300 group-open:rotate-180" />
             </summary>

@@ -10,5 +10,5 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const session = await getSession();
   const [open, cart] = await Promise.all([storeIsOpen(), isBuyer(session) ? loadCart() : null]);
   const who = !session ? "visitor" : session.profile.kind === "staff" ? "staff" : "customer";
-  return <StoreShell who={who} cart={cart?.items.length ?? 0} showStore={open || who === "staff"}>{children}</StoreShell>;
+  return <StoreShell who={who} cart={{ count: cart?.items.length ?? 0, total: cart?.total ?? 0, min: cart?.min_order ?? 0 }} showStore={open || who === "staff"}>{children}</StoreShell>;
 }

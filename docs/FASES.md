@@ -235,3 +235,9 @@ Simplificação das telas (construída e testada; falta publicar):
 - Regra: o que se usa todo dia fica à vista; o resto fica em partes que abrem e fecham (`src/components/ui/fold.tsx`). Nada é removido.
 - Menu: sem grupo = todo dia. Os grupos abrem sozinhos na tela atual ou para quem tem até 10 itens.
 - Cadastro de lead e de fornecedor: só os campos principais; um erro em campo recolhido abre a parte dele.
+
+Toque e loja (construído e testado; falta publicar; sem mudança no banco):
+- Toque: `TouchFeel` (afunda e vibra), `hit` (área maior sem mudar o desenho), alvos de pelo menos 40 px no celular, `useDragClose` (arrastar fecha janelas e o menu).
+- Vitrine: prateleiras, categorias com foto, ordenar e filtrar, favoritos (tabela `favorites`), últimas buscas (só no aparelho), barra do carrinho.
+- Produto: fotos em tela cheia, quantidades prontas, compra rápida, conta da revenda. Carrinho: remover com desfazer.
+- Ofertas em `/admin/produtos/[id]` (`pricing.write`): `discount_rules` e `quantity_breaks`. O preço continua saindo só de `compute_price()`; vale também nas propostas novas.

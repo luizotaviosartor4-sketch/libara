@@ -42,3 +42,21 @@ export const productSupplierSchema = z.object({
   lead_time_days: z.string().trim().refine((v) => /^\d{0,3}$/.test(v), "Use só números, até 999").transform((v) => (v ? Number(v) : null)),
   is_preferred: z.string().optional().transform((v) => v === "on"),
 });
+
+const percent = z.number({ error: "Desconto inválido" }).gt(0, "O desconto precisa ser maior que zero");
+/** Oferta e "leve mais, pague menos" de um produto. "cap" é o maior desconto que a LIBARA aceita. */
+export const offerSchema = (cap: number, today: string) => {
+  const p = percent.max(cap, `O maior desconto aceito é ${cap}%`);
+  return z.object({
+    offer: z.object({ percent: p, until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida").refine((d) => d >= today, "Escolha hoje ou uma data depois").nullable() }).nullable(),
+    breaks: z.array(z.object({ quantity: z.number({ error: "Quantidade inválida" }).gt(1, "A quantidade precisa ser maior que 1").max(9_999_999, "Quantidade muito alta"), percent: p })).max(4, "No máximo 4 faixas")
+      .superRefine((rows, ctx) => {
+        const sorted = [...rows].sort((a, b) => a.quantity - b.quantity);
+        sorted.forEach((r, i) => {
+          const before = sorted[i - 1];
+          if (before && r.quantity === before.quantity) ctx.addIssue({ code: "custom", message: "Há duas faixas com a mesma quantidade" });
+          else if (before && r.percent <= before.percent) ctx.addIssue({ code: "custom", message: "Quem leva mais precisa ter um desconto maior" });
+        });
+      }),
+  });
+};

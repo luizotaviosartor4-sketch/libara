@@ -119,7 +119,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
                   )}
                   <p className="mt-auto flex items-center justify-between gap-3 text-sm text-neutral-600">
                     {s.open_negotiations ? <span>{plural(s.open_negotiations, "negociação aberta", "negociações abertas")}{s.next_action_at && <><br />Retorno: <NextContact at={s.next_action_at} /></>}</span> : <span>Nenhuma negociação aberta</span>}
-                    <Link href={`${PATH}/${s.id}`} aria-label={`Abrir ficha de ${name}`} className="-my-2 inline-flex shrink-0 items-center gap-1 py-2 font-medium text-accent-700 hover:underline">Abrir ficha <ArrowRight aria-hidden className="h-4 w-4" /></Link>
+                    <Link href={`${PATH}/${s.id}`} aria-label={`Abrir ficha de ${name}`} className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 font-medium text-accent-700 hover:underline">Abrir ficha <ArrowRight aria-hidden className="h-4 w-4" /></Link>
                   </p>
                 </Card>
               </li>

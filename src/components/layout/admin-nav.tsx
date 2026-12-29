@@ -44,7 +44,7 @@ export function AdminNav({ items }: { items: VisibleNavItem[] }) {
         const open = items.length <= 10 || own.some((x) => isActive(x.href, pathname));
         return (
           <details key={group} open={open} {...motion}>
-            <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-navy-200 transition hover:bg-white/5 hover:text-white lg:py-2 [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-3 text-sm font-medium text-navy-200 transition hover:bg-white/5 hover:text-white lg:py-2 [&::-webkit-details-marker]:hidden">
               {group}<ChevronDown aria-hidden className="h-4 w-4 transition duration-300 group-open/nav:rotate-180" />
             </summary>
             <div className="pt-0.5">{list}</div>
@@ -57,7 +57,7 @@ export function AdminNav({ items }: { items: VisibleNavItem[] }) {
 
 function NavEntry({ item, active }: { item: VisibleNavItem; active: boolean }) {
   const Icon = ICONS[item.icon] ?? LayoutDashboard;
-  const base = "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm lg:py-1.5";
+  const base = "flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm lg:py-1.5";
 
   // Módulo de fase futura: aparece no mapa do sistema, mas não finge ser um link.
   if (!item.available) {

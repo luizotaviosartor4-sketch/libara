@@ -49,3 +49,47 @@ export const MY_ORDER: Record<OrderStatus, { label: string; tone: "amber" | "blu
   delivered: { label: "Entregue", tone: "green", text: "Pedido entregue. Obrigado pela compra!" },
   cancelled: { label: "Cancelado", tone: "neutral", text: "Este pedido foi cancelado." },
 };
+
+/* ---- Vitrine: ordem, filtros e contas ---- */
+export const SORTS = { "": "Recomendados", preco: "Menor preço", "-preco": "Maior preço", novos: "Mais novos", nome: "Nome, de A a Z" } as const;
+export type Sort = keyof typeof SORTS;
+export type StoreFilters = { ordem: Sort; estoque: boolean; oferta: boolean; favoritos: boolean; marca: string };
+/** Lê os filtros do endereço. Valor desconhecido é ignorado. */
+export function readFilters(one: (key: string) => string): StoreFilters {
+  const ordem = one("ordem");
+  return { ordem: Object.hasOwn(SORTS, ordem) ? (ordem as Sort) : "", estoque: one("estoque") === "1", oferta: one("oferta") === "1", favoritos: one("favoritos") === "1", marca: one("marca").slice(0, 80) };
+}
+/** De volta ao endereço, só com o que está ligado. */
+export const filterParams = (f: StoreFilters): Record<string, string> => ({
+  ...(f.ordem && { ordem: f.ordem }), ...(f.estoque && { estoque: "1" }), ...(f.oferta && { oferta: "1" }), ...(f.favoritos && { favoritos: "1" }), ...(f.marca && { marca: f.marca }),
+});
+
+/** Menor quantidade que alcança "goal" e respeita a mínima e o múltiplo. */
+export function stepAbove(p: Pick<Buyable, "fraction" | "min" | "multiple">, goal: number): number {
+  if (p.fraction) return Math.max(goal, p.min);
+  const step = Math.max(1, p.multiple);
+  return Math.max(firstQty(p), Math.ceil(goal / step) * step);
+}
+/** Quantidades para escolher com um toque: a primeira e alguns múltiplos dela. */
+export function quickQty(p: Pick<Buyable, "fraction" | "min" | "multiple">): number[] {
+  const first = p.fraction ? Math.max(1, p.min) : firstQty(p);
+  return (first === 1 ? [1, 5, 10, 20] : [1, 2, 5, 10].map((n) => first * n)).map(round);
+}
+
+/** Quanto sobra na revenda, antes de impostos, taxas e frete. */
+export function resale(cost: number, sale: number, quantity: number) {
+  const unit = Math.round((sale - cost) * 100) / 100;
+  return { unit, total: Math.round(unit * quantity * 100) / 100, percent: sale > 0 ? (unit / sale) * 100 : 0 };
+}
+
+/** Os produtos mais recentes de pedidos anteriores, sem repetir. */
+export const recentIds = (orders: { order_items: { product_id: string | null }[] }[], max = 12): string[] =>
+  [...new Set(orders.flatMap((o) => o.order_items.flatMap((i) => i.product_id ?? [])))].slice(0, max);
+
+/** "Leve mais, pague menos": quantidade a partir da qual vale um preço menor. */
+export type Tier = { quantity: number; price: number };
+/** Preço de tabela com a oferta e o desconto por quantidade, em cascata como no banco: compute_price(). */
+export function offerPrice(list: number, offer: number, amount: number, cap: number) {
+  const factor = Math.max((1 - offer / 100) * (1 - amount / 100), 1 - cap / 100);
+  return Math.round(list * factor * 100) / 100;
+}

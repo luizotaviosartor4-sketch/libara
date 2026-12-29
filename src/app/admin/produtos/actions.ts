@@ -6,9 +6,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
+import { brazilDay } from "@/lib/crm/leads";
 import { MAX_PHOTOS, thumbPath } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
-import { productSchema, productSupplierSchema } from "@/lib/validation/products";
+import { offerSchema, productSchema, productSupplierSchema } from "@/lib/validation/products";
 import { fieldErrors } from "@/lib/validation/schemas";
 
 const uuid = z.string().uuid();
@@ -130,4 +131,47 @@ export async function photoAction(id: string, op: "cover" | "remove"): Promise<A
   }
   revalidatePath("/admin", "layout");
   return { ok: true, message: op === "cover" ? "Esta é a nova capa." : "Foto removida." };
+}
+
+/** Oferta e "leve mais, pague menos". O preço final é sempre calculado no banco: compute_price(). */
+export async function saveOffersAction(id: string, input: unknown): Promise<ActionState> {
+  await requireStaff("pricing.write");
+  if (!uuid.safeParse(id).success) return { error: DENIED };
+  const supabase = await createClient();
+  const { data: cap } = await supabase.from("settings").select("value").eq("key", "max_total_discount_percent").maybeSingle();
+  const parsed = offerSchema(Number(cap?.value ?? 60), brazilDay()).safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]!.message };
+  const { offer, breaks } = parsed.data;
+  const fail = (error: Parameters<typeof dbErrorMessage>[0]): ActionState => ({ error: dbErrorMessage(error) });
+
+  const [rules, old] = await Promise.all([
+    supabase.from("discount_rules").select("id").match({ product_id: id, scope: "product", target: "all", is_promotion: true }),
+    supabase.from("quantity_breaks").select("id").eq("product_id", id),
+  ]);
+  if (rules.error) return fail(rules.error);
+  if (old.error) return fail(old.error);
+
+  // Grava o novo antes de apagar o antigo: se cair no meio, nenhum desconto se perde.
+  if (offer) {
+    const row = { name: "Oferta do produto", scope: "product" as const, target: "all" as const, product_id: id, is_promotion: true, active: true, discount_percent: offer.percent, starts_at: null, ends_at: offer.until ? `${offer.until}T23:59:59-03:00` : null };
+    const [current, ...extra] = rules.data;
+    const { data, error } = current ? await supabase.from("discount_rules").update(row).eq("id", current.id).select("id") : await supabase.from("discount_rules").insert(row).select("id");
+    if (error) return fail(error);
+    if (!data.length) return { error: DENIED };
+    if (extra.length) { const { error: e } = await supabase.from("discount_rules").delete().in("id", extra.map((r) => r.id)); if (e) return fail(e); }
+  } else if (rules.data.length) {
+    const { error } = await supabase.from("discount_rules").delete().in("id", rules.data.map((r) => r.id));
+    if (error) return fail(error);
+  }
+  if (breaks.length) {
+    const { error } = await supabase.from("quantity_breaks").insert(breaks.map((b) => ({ product_id: id, min_quantity: b.quantity, discount_percent: b.percent })));
+    if (error) return fail(error);
+  }
+  if (old.data.length) {
+    const { error } = await supabase.from("quantity_breaks").delete().in("id", old.data.map((b) => b.id));
+    if (error) return fail(error);
+  }
+  revalidatePath("/admin", "layout");
+  revalidatePath("/loja", "layout");
+  return { ok: true, message: offer || breaks.length ? "Oferta salva. Os lojistas já veem o preço novo." : "Descontos retirados. Vale o preço de tabela." };
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatQty, grossMargin, isValidEan, parseQty, thumbPath } from "../products";
-import { productSchema, productSupplierSchema } from "./products";
+import { productSchema, productSupplierSchema, offerSchema } from "./products";
 
 const base = { name: "Tênis", sku: "", category_id: "", base_price: "100,00", suggested_retail_price: "", unit: "par", min_order_qty: "", min_stock: "", ean: "", ncm: "", short_description: "", description: "" };
 
@@ -54,4 +54,18 @@ test("fornecedor do produto", () => {
   const r = productSupplierSchema.safeParse({ supplier_id: "", cost_price: "x", supplier_sku: "", min_quantity: "", lead_time_days: "" });
   assert.ok(!r.success);
   assert.doesNotMatch(r.error.issues.map((i) => i.message).join("|"), /invalid|expected/i);
+});
+
+test("ofertas: limite, data e faixas crescentes", () => {
+  const s = offerSchema(60, "2026-12-29");
+  const ok = (offer: unknown, breaks: unknown[] = []) => s.safeParse({ offer, breaks }).success;
+  assert.ok(ok(null));
+  assert.ok(ok({ percent: 15, until: "2026-12-29" }, [{ quantity: 50, percent: 10 }, { quantity: 10, percent: 5 }]));
+  assert.ok(!ok({ percent: 61, until: null }));
+  assert.ok(!ok({ percent: 0, until: null }));
+  assert.ok(!ok({ percent: NaN, until: null }));
+  assert.ok(!ok({ percent: 10, until: "2026-12-28" }));
+  assert.ok(!ok(null, [{ quantity: 10, percent: 5 }, { quantity: 10, percent: 8 }]));
+  assert.ok(!ok(null, [{ quantity: 10, percent: 8 }, { quantity: 50, percent: 8 }]));
+  assert.ok(!ok(null, [{ quantity: 1, percent: 8 }]));
 });

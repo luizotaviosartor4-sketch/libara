@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import { ServiceWorker } from "@/components/layout/service-worker";
+import { TouchFeel } from "@/components/layout/touch-feel";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh font-sans">
         {children}
         <ServiceWorker />
+        <TouchFeel />
       </body>
     </html>
   );

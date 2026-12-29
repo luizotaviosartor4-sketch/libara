@@ -109,7 +109,7 @@ export function Board({ stages, deals, totals, limit, filtered, start, closers, 
           );
         })}
       </div>
-      <div key={phase} className="stagger-list grid grid-cols-1 gap-3 lg:-mx-2 lg:flex lg:items-start lg:overflow-x-auto lg:px-2 lg:pb-6">
+      <div key={phase} className="stagger-list relative grid grid-cols-1 gap-3 lg:-mx-2 lg:flex lg:items-start lg:overflow-x-auto lg:px-2 lg:pb-6">
         {shown.map(({ stage, deals: cards, count, value }) => {
           const expanded = open === stage.id;
           const next = nextStage(stages, stage.id);

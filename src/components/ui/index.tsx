@@ -18,8 +18,8 @@ const variants: Record<Variant, string> = {
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-sm",
+  sm: "h-8 px-3 text-sm pointer-coarse:h-10 pointer-coarse:px-3.5",
+  md: "h-10 px-4 text-sm pointer-coarse:h-11",
   lg: "h-12 px-6 text-base",
 };
 
@@ -62,7 +62,7 @@ export function ButtonLink({
 
 export const inputClass = cn(
   "block w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900",
-  "placeholder:text-neutral-400 transition-colors",
+  "placeholder:text-neutral-400 transition-colors pointer-coarse:min-h-12 pointer-coarse:text-base",
   "focus:border-accent-500 focus:outline-none focus:ring-4 focus:ring-accent-500/15",
   "aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/15",
   "disabled:bg-neutral-100 disabled:text-neutral-500",
