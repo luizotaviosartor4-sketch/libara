@@ -191,7 +191,8 @@ Produtos. Consultas em `20270103000100_os_kpis.sql`; regras e textos em `src/lib
 
 - [x] Parte 1: lotes de fornecedores (cadastro, análise, publicação, reserva, arquivos, histórico) e calculadora de revenda.
 - [x] Parte 2: perfil do comprador, combinação lote × lojista com nota explicada, preços de mercado e importação de lotes por CSV.
-- [x] Parte 3: captação de fornecedores, páginas públicas com formulário, campanhas, consentimento, privacidade, importação com registro de erros e exportação. Construída e testada; falta publicar.
+- [x] Parte 3: captação de fornecedores, páginas públicas com formulário, campanhas, consentimento, privacidade, importação com registro de erros e exportação. Publicada.
+- [x] Importação por PDF e painel do WhatsApp com scripts. Publicados.
 - [ ] Parte 4: acesso do fornecedor (com envio de planilha por ele), comissões, projetado × negociado × realizado e assistente com IA.
 
 Premissas da Parte 1:
@@ -221,3 +222,11 @@ Premissas da Parte 3:
 - Descadastro vale na hora e continua valendo se o contato voltar numa planilha. Exclusão espera alguém confirmar quem pediu, com prazo de 15 dias.
 - Prazo de revisão de contatos parados: 24 meses, só mostra a lista. O texto de `/privacidade` precisa de revisão jurídica.
 - Exportação exige `crm.export` e motivo, fica registrada, e quem pediu para não ser contatado sai sem telefone e e-mail.
+
+Premissas da importação por PDF e do WhatsApp:
+- O PDF é lido no aparelho, sem IA (`src/lib/crm/pdf.ts`): tabela, ficha, Cartão CNPJ ou texto corrido. Foto e documento escaneado são recusados.
+  A pessoa confere e corrige antes de cadastrar. Só é chamado de WhatsApp o número que o arquivo diz que é.
+- `message_scripts` guarda o script da empresa, as perguntas e a biblioteca. Script e perguntas: só `crm.manage_goals`. Biblioteca: quem tem
+  `crm.write` cria e edita as próprias. Nada é apagado, só arquivado. Os textos iniciais são modelos, para a empresa ajustar.
+- Resposta de pergunta ligada a um campo vai para o cadastro; as outras viram anotação no histórico.
+- O sistema não envia mensagem: abre o WhatsApp com o texto. O contato só é registrado quando a pessoa confirma que enviou.

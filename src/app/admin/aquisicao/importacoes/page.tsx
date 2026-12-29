@@ -27,7 +27,7 @@ export default async function ImportRunsPage() {
       <Link href="/admin/aquisicao" className="back-link">Voltar para os leads</Link>
       <PageHeader title="Histórico de importações" description="O que entrou, o que ficou de fora e por quê." />
       {!runs.data!.length ? (
-        <Card className="px-6 py-10 text-center"><h2 className="font-semibold text-navy-950">Nenhuma planilha importada</h2><p className="mt-1 text-sm text-neutral-600">Cada importação fica registrada aqui, com os erros de cada linha.</p>{can(session, "crm.write") && <ButtonLink href="/admin/aquisicao/importar" className="mt-5">Importar planilha</ButtonLink>}</Card>
+        <Card className="px-6 py-10 text-center"><h2 className="font-semibold text-navy-950">Nenhum arquivo importado</h2><p className="mt-1 text-sm text-neutral-600">Cada importação fica registrada aqui, com os erros de cada linha.</p>{can(session, "crm.write") && <ButtonLink href="/admin/aquisicao/importar" className="mt-5">Importar planilha</ButtonLink>}</Card>
       ) : (
         <ul className="stagger-list space-y-4">
           {runs.data!.map((r) => {

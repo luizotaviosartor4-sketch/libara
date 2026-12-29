@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Badge, buttonClass, ButtonLink, Card } from "@/components/ui";
+import { WhatsAppButton } from "../../whatsapp/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { IDLE_TIMES, isOpenStage, SUPPLIER_STAGES, type IdleTime, type SupplierStage } from "@/lib/acquisition";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -60,7 +61,7 @@ export default async function SupplierLeadPage({ params }: { params: Promise<{ i
       <PageHeader title={name}>
         <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2"><Badge tone={SUPPLIER_STAGES[stage].tone}>{SUPPLIER_STAGES[stage].label}</Badge><Badge tone={evidence.tone}>{evidence.label}</Badge></div>
         <div className="flex flex-wrap gap-2">
-          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("outlineInverted")}>Abrir WhatsApp</a>}
+          {wa && <WhatsAppButton entity="supplier_lead" id={id} name={name} className={buttonClass("outlineInverted")}>WhatsApp</WhatsAppButton>}
           {call && <a href={`tel:+55${call}`} className={buttonClass("outlineInverted")}>Ligar</a>}
           {writes && <ButtonLink href={`/admin/captacao/${id}/editar`} variant="outlineInverted">Editar</ButtonLink>}
           {open && writes && can(session, "suppliers.write") && <ConvertButton id={id} name={name} document={l.document ? formatDocument(l.document) : ""} products={l.products} canLot={can(session, "lots.write")} />}

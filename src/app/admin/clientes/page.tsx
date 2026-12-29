@@ -152,7 +152,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                       <p className="truncate font-medium text-neutral-900">{c.contact_name}</p>
                       <p className="tabular-nums text-neutral-600">{formatPhone(c.phone)}</p>
                     </div>
-                    <ContactShortcuts name={name} phone={c.phone} email={String(c.email)} />
+                    <ContactShortcuts contact={{ entity: "customer", id: c.id }} name={name} phone={c.phone} email={String(c.email)} />
                   </div>
 
                   {c.status_reason && <p className="break-words rounded-2xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">Motivo: {c.status_reason}</p>}

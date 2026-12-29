@@ -114,7 +114,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
                   {(s.contact_name || s.whatsapp || s.phone || s.email) && (
                     <div className="flex items-center gap-3 rounded-2xl bg-neutral-50 p-3">
                       <p className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900">{s.contact_name || "Contato"}</p>
-                      <ContactShortcuts name={name} phone={s.phone} whatsapp={s.whatsapp ?? s.phone} email={s.email} />
+                      <ContactShortcuts contact={{ entity: "supplier", id: s.id! }} name={name} phone={s.phone} whatsapp={s.whatsapp ?? s.phone} email={s.email} />
                     </div>
                   )}
                   <p className="mt-auto flex items-center justify-between gap-3 text-sm text-neutral-600">

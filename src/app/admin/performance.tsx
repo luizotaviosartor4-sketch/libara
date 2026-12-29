@@ -40,7 +40,7 @@ export async function Performance({ period, owner, segment, canWrite }: { period
           {owner || segment ? <ButtonLink href="/admin" variant="outline" className="mt-5">Limpar filtros</ButtonLink> : canWrite && (
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/admin/aquisicao/novo">Cadastrar lead</ButtonLink>
-              <ButtonLink href="/admin/aquisicao/importar" variant="outline">Importar planilha</ButtonLink>
+              <ButtonLink href="/admin/aquisicao/importar" variant="outline">Importar PDF ou planilha</ButtonLink>
             </div>
           )}
         </Card>

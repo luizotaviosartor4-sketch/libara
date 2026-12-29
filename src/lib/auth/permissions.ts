@@ -92,6 +92,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/aquisicao", label: "Aquisição de lojistas", icon: "Target", group: "Comercial", permission: "crm.read", phase: 2 },
   { href: "/admin/clientes", label: "CRM", icon: "Building2", group: "Comercial", permission: "customers.read", phase: 1 },
   { href: "/admin/funil", label: "Funil comercial", icon: "Filter", group: "Comercial", permission: "crm.read", phase: 2 },
+  { href: "/admin/whatsapp", label: "WhatsApp e scripts", icon: "MessageCircle", group: "Comercial", permission: "crm.read", phase: 6 },
   { href: "/admin/captacao", label: "Captação de fornecedores", icon: "PackageSearch", group: "Comercial", permission: "crm.read", phase: 6 },
   { href: "/admin/campanhas", label: "Campanhas", icon: "Megaphone", group: "Comercial", permission: "crm.manage_goals", phase: 6 },
   { href: "/admin/fornecedores", label: "Fornecedores", icon: "Factory", group: "Mercadorias", permission: "suppliers.read", phase: 3 },

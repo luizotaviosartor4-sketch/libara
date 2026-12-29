@@ -82,7 +82,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
               </p>
             </div>
           </div>
-          {reachable && <div className="mt-6 flex max-w-md gap-2"><ContactShortcuts labels name={name} phone={s.phone} whatsapp={s.whatsapp ?? s.phone} email={s.email} /></div>}
+          {reachable && <div className="mt-6 flex max-w-md gap-2"><ContactShortcuts contact={{ entity: "supplier", id }} labels name={name} phone={s.phone} whatsapp={s.whatsapp ?? s.phone} email={s.email} /></div>}
         </div>
       </section>
 

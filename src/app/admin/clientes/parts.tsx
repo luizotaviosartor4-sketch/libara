@@ -1,5 +1,7 @@
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { whatsappUrl } from "@/lib/crm/leads";
+import type { ContactEntity } from "@/lib/crm/scripts";
+import { WhatsAppButton } from "../whatsapp/button";
 import { cn } from "@/lib/utils/format";
 
 export function initials(name: string) {
@@ -16,9 +18,9 @@ export function Avatar({ name, large }: { name: string; large?: boolean }) {
   );
 }
 
-/** Só abrem o aplicativo: a mensagem é escrita e enviada pela pessoa. */
-export function ContactShortcuts({ name, phone, whatsapp = phone, email, labels }: {
-  name: string; phone: string | null; whatsapp?: string | null; email: string | null; labels?: boolean;
+/** Só abrem o aplicativo: quem envia a mensagem é a pessoa. Com "contact", o WhatsApp passa antes pelo painel de scripts. */
+export function ContactShortcuts({ name, phone, whatsapp = phone, email, labels, contact }: {
+  name: string; phone: string | null; whatsapp?: string | null; email: string | null; labels?: boolean; contact?: { entity: ContactEntity; id: string };
 }) {
   const wa = whatsappUrl(whatsapp);
   const call = (phone || whatsapp || "").replace(/\D/g, "");
@@ -27,12 +29,15 @@ export function ContactShortcuts({ name, phone, whatsapp = phone, email, labels 
     ...(call ? [{ href: `tel:+55${call}`, icon: Phone, text: "Ligar", label: `Ligar para ${name}` }] : []),
     ...(email ? [{ href: `mailto:${email}`, icon: Mail, text: "E-mail", label: `Escrever e-mail para ${name}` }] : []),
   ];
-  return items.map(({ href, icon: Icon, text, label }) => (
+  const look = cn("transition duration-200 active:scale-90", labels
+    ? "flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white/10 px-2 text-sm font-medium text-white ring-1 ring-inset ring-white/15 hover:bg-white/20"
+    : "grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-neutral-200 bg-white text-navy-950 hover:-translate-y-0.5 hover:border-accent-600 hover:bg-accent-50");
+  return items.map(({ href, icon: Icon, text, label }) => (contact && href === wa ? (
+    <WhatsAppButton key={text} {...contact} name={name} label={label} className={look}><Icon aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0" />{labels && text}</WhatsAppButton>
+  ) : (
     <a key={text} href={href} aria-label={label} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-      className={cn("transition duration-200 active:scale-90", labels
-        ? "flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white/10 px-2 text-sm font-medium text-white ring-1 ring-inset ring-white/15 hover:bg-white/20"
-        : "grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-neutral-200 bg-white text-navy-950 hover:-translate-y-0.5 hover:border-accent-600 hover:bg-accent-50")}>
+      className={look}>
       <Icon aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0" />{labels && text}
     </a>
-  ));
+  )));
 }

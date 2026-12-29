@@ -68,7 +68,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             </div>
             <div className="flex flex-wrap gap-2 empty:hidden">
               {writes && <ButtonLink href={`${PATH}/novo`}>Novo lead</ButtonLink>}
-              {writes && <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar planilha</ButtonLink>}
+              {writes && <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar PDF ou planilha</ButtonLink>}
               {can(session, "crm.export") && count > 0 && <ExportButton audience="buyer" count={count} />}
             </div>
           </div>
@@ -111,7 +111,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             {filtered || page > 1 ? <ButtonLink href={PATH} variant="outline" className="mt-5">Limpar filtros</ButtonLink> : writes && (
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <ButtonLink href={`${PATH}/novo`}>Cadastrar lead</ButtonLink>
-                <ButtonLink href={`${PATH}/importar`} variant="outline">Importar planilha</ButtonLink>
+                <ButtonLink href={`${PATH}/importar`} variant="outline">Importar PDF ou planilha</ButtonLink>
               </div>
             )}
           </div>

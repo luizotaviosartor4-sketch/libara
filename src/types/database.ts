@@ -2132,6 +2132,57 @@ export type Database = {
           },
         ]
       }
+      message_scripts: {
+        Row: {
+          active: boolean
+          audience: string | null
+          body: string
+          created_at: string
+          created_by: string | null
+          field: string | null
+          id: string
+          kind: string
+          position: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          audience?: string | null
+          body: string
+          created_at?: string
+          created_by?: string | null
+          field?: string | null
+          id?: string
+          kind: string
+          position?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          audience?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          field?: string | null
+          id?: string
+          kind?: string
+          position?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_scripts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_deliveries: {
         Row: {
           attempts: number

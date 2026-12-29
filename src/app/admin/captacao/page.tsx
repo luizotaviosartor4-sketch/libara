@@ -52,7 +52,7 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
             </div>
             <div className="flex flex-wrap gap-2 empty:hidden">
               {writes && <ButtonLink href={`${PATH}/novo`}>Nova empresa</ButtonLink>}
-              {writes && <ButtonLink href="/admin/aquisicao/importar?tipo=fornecedores" variant="outlineInverted">Importar planilha</ButtonLink>}
+              {writes && <ButtonLink href="/admin/aquisicao/importar?tipo=fornecedores" variant="outlineInverted">Importar PDF ou planilha</ButtonLink>}
               {can(session, "crm.export") && count > 0 && <ExportButton audience="supplier" count={count} />}
             </div>
           </div>
