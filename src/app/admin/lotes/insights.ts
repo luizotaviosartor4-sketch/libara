@@ -62,7 +62,7 @@ export async function loadInsights(supabase: Client, lots: InsightLot[]): Promis
 export const INSIGHT_COLUMNS = "id, category_id, quantity, asking_price, min_price, min_order_qty, condition, state, evidence, description, brand, gtin, freight, payment_terms, restrictions, available_until, expires_on, blockers" as const;
 
 type BuyerRow = Database["public"]["Views"]["v_buyers"]["Row"];
-export type RankedBuyer = { id: string; name: string; place: string; href: string; client: boolean; owner: string | null; match: Match };
+export type RankedBuyer = { id: string; name: string; place: string; href: string; client: boolean; /** pediu para ser avisada de oportunidades */ alerts: boolean; owner: string | null; match: Match };
 export const MAX_BUYERS = 1000;
 export const asBuyer = (b: BuyerRow): Buyer => ({
   category_ids: b.category_ids!, conditions: b.conditions!, states: b.states!, channels: b.channels!, budget: b.budget, min_quantity: b.min_quantity,
@@ -75,7 +75,7 @@ export async function loadBuyers(supabase: Client): Promise<{ rows: BuyerRow[]; 
   return { rows: data, total: count ?? data.length };
 }
 export const rankBuyer = (offer: Offer, b: BuyerRow, people: Map<string, string>): RankedBuyer => ({
-  id: b.id!, name: b.name ?? "Loja", place: [b.city, b.state].filter(Boolean).join(" / "), client: b.customer_id !== null,
+  id: b.id!, name: b.name ?? "Loja", place: [b.city, b.state].filter(Boolean).join(" / "), client: b.customer_id !== null, alerts: b.alerts === true,
   href: b.customer_id ? `/admin/clientes/${b.customer_id}` : `/admin/aquisicao/${b.lead_id}`, owner: (b.owner_id && people.get(b.owner_id)) || null, match: matchBuyer(offer, asBuyer(b)),
 });
 /** Quem não vê leads nem clientes (estoque) vê a nota, mas não a lista de lojas. */

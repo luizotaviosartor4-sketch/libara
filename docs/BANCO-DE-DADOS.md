@@ -18,6 +18,8 @@ testes ficam em `supabase/tests/`.
 | Financeiro | `finance_categories`, `bank_accounts`, `receivables`, `payables`, `cash_transactions` |
 | Equipe | `tasks` |
 | CRM | `pipeline_stages`, `leads`, `opportunities`, `opportunity_stage_history`, `opportunity_handoffs`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals`, visão `v_leads` |
+| Captação | `supplier_leads`, `supplier_lead_history`, `campaigns`, `captures`, `import_runs`, `data_exports`, visão `v_supplier_leads` |
+| Privacidade | `contact_consents`, `contact_blocks`, `privacy_requests`, `public_attempts` |
 
 ## Relacionamentos principais
 
@@ -110,6 +112,18 @@ Lote é a mercadoria parada que um fornecedor quer vender. Não é estoque da LI
 - `market_prices`: preços anotados por lote. Não se altera: apaga e anota de novo. Apaga quem anotou ou quem tem `lots.write`.
 - `settings.lot_score`: pesos da nota.
 
+## Captação, campanhas e privacidade
+
+- Visitante não grava em tabela nenhuma: `public_capture` e `public_privacy_request` conferem os dados, limitam tentativas
+  (`public_attempts`, com o endereço embaralhado) e gravam. `settings.capture` abre e fecha cada formulário.
+- `captures`: um registro por formulário, com UTM, site de onde veio e campanha. `contact_consents`: o que a pessoa autorizou ou retirou.
+- `contact_blocks`: contatos que pediram para não ser procurados, guardados como código. Bloqueado só recebe anotação.
+- `import_contacts` grava as linhas válidas e guarda as recusadas em `import_runs`, com o motivo. O registro não se apaga.
+- `convert_supplier_lead` cria o fornecedor e, se houver produto e quantidade, um lote em rascunho, com a mesma situação de estoque da captação.
+- `erase_contact` e `answer_privacy_request`: só `settings.write`. Cliente e fornecedor cadastrados não são apagados por ali.
+- `campaign_report(público, de, até)` e `supplier_funnel()`: só leitura, com a permissão conferida dentro.
+- `crm.export`: Gestor e CCO, além de CEO e Admin.
+
 ## KPIs
 
 - `marketing_spend`: gasto com captação por mês e origem. Lê quem tem `reports.view` e `crm.read`; anota e apaga quem tem `crm.manage_goals`.
@@ -171,6 +185,9 @@ prevalecem sobre o perfil.
 | `allow_negative_stock` | false | Permitir venda sem saldo |
 | `order_cancel_allowed_statuses` | aguardando/aprovado | Quando o cliente pode cancelar |
 | `new_product_days` | 45 | Janela de "lançamentos" |
+| `attribution` | última campanha, 90 dias | Como a venda é ligada à campanha |
+| `capture` | os dois abertos | Formulários do site (pública) |
+| `privacy` | 24 meses | Quando revisar contatos parados |
 
 Os níveis Bronze, Prata, Ouro e VIP começam com **0% de desconto**. Os percentuais reais são
 definidos pelo administrador.

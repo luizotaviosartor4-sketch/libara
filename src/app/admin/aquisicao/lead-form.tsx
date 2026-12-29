@@ -7,9 +7,10 @@ import { LEAD_RATING_LABEL, LEAD_RATINGS, LEAD_SOURCES } from "@/lib/crm/leads";
 import { UF } from "@/lib/validation/uf";
 import { createLeadAction, updateLeadAction, type LeadFormState } from "./actions";
 import type { Option } from "./options";
+import { OriginFields } from "./origin-fields";
 
-export function LeadForm({ initial, id, segments, team }: {
-  initial: Record<string, string>; id?: string; segments: Option[]; team: Option[];
+export function LeadForm({ initial, id, segments, team, tags, sources }: {
+  initial: Record<string, string>; id?: string; segments: Option[]; team: Option[]; tags: string[]; sources: string[];
 }) {
   const [state, action, pending] = useActionState<LeadFormState, FormData>(id ? updateLeadAction : createLeadAction, {});
   const v = state.values ?? initial;
@@ -69,13 +70,14 @@ export function LeadForm({ initial, id, segments, team }: {
           <h2 className="font-semibold text-navy-950">Prospecção</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Origem" htmlFor="source" error={err.source}>{text("source", { list: "lead-sources", placeholder: "Indicação, visita, Instagram…" })}</Field>
-            <datalist id="lead-sources">{LEAD_SOURCES.map((s) => <option key={s} value={s} />)}</datalist>
+            <datalist id="lead-sources">{[...new Set([...sources, ...LEAD_SOURCES])].map((s) => <option key={s} value={s} />)}</datalist>
             <Field label="Responsável" htmlFor="owner_id" error={err.owner_id}>{list("owner_id", "Sem responsável", team)}</Field>
             {!id && (
               <Field label="Primeiro contato agendado para" htmlFor="next_contact_at" error={err.next_contact_at} hint="Opcional. Horário de Brasília.">
                 {text("next_contact_at", { type: "datetime-local" })}
               </Field>
             )}
+            <OriginFields v={v} err={err} tags={tags} />
             <Field label="Observações" htmlFor="notes" error={err.notes} className="sm:col-span-2">
               <textarea id="notes" name="notes" rows={3} defaultValue={v.notes ?? ""} className={inputClass} aria-invalid={Boolean(err.notes)} />
             </Field>

@@ -10,6 +10,12 @@ export const storeIsOpen = cache(async (): Promise<boolean> => {
   if (error) throw new Error(error.message);
   return data;
 });
+/** Formulários públicos de captação: a equipe liga e desliga em Campanhas. */
+export async function captureOpen(audience: "buyer" | "supplier"): Promise<boolean> {
+  const { data, error } = await (await createClient()).rpc("public_setting", { p_key: "capture" });
+  if (error) throw new Error(error.message);
+  return (data as Record<string, boolean> | null)?.[audience] === true;
+}
 export const isBuyer = (session: Session | null) => session?.profile.kind === "customer" && session.customer?.status === "approved";
 
 export const loadCart = cache(async (): Promise<Cart | null> => {

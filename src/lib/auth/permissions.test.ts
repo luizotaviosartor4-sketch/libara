@@ -11,13 +11,13 @@ test("safeNextPath bloqueia redirecionamento externo", () => {
   assert.equal(safeNextPath(null, "/conta"), "/conta");
 });
 
-test("menu tem os 15 módulos do LIBARA OS, os lotes e os KPIs, na ordem definida", () => {
+test("menu tem os 15 módulos do LIBARA OS, os lotes, os KPIs e a captação, na ordem definida", () => {
   assert.deepEqual(ADMIN_NAV.map((n) => n.label), [
-    "Dashboard", "Aquisição de lojistas", "CRM", "Funil comercial", "Fornecedores", "Lotes e calculadora", "Produtos e categorias",
+    "Dashboard", "Aquisição de lojistas", "CRM", "Funil comercial", "Captação de fornecedores", "Campanhas", "Fornecedores", "Lotes e calculadora", "Produtos e categorias",
     "Estoque", "Negociações", "Pedidos e vendas", "Distribuição", "KPIs e auditoria", "Inteligência comercial",
     "Inteligência artificial", "Equipe e tarefas", "Relatórios", "Configurações",
   ]);
-  assert.equal(visibleNav(PERMISSIONS).length, 17);
+  assert.equal(visibleNav(PERMISSIONS).length, 19);
 });
 
 test("menu respeita permissões e identifica módulos ainda não entregues", () => {

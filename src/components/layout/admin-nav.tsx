@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import {
-  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Package, Settings,
+  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Megaphone, Package, PackageSearch, Settings,
   ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse, type LucideIcon,
 } from "lucide-react";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils/format";
 
 const ICONS: Record<string, LucideIcon> = {
-  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Package, Settings,
+  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Megaphone, Package, PackageSearch, Settings,
   ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse,
 };
 
@@ -21,9 +22,19 @@ export function isActive(href: string, pathname: string) {
 export function AdminNav({ items }: { items: VisibleNavItem[] }) {
   const pathname = usePathname();
   const groups = [...new Set(items.map((i) => i.group))];
+  const nav = useRef<HTMLElement>(null);
+
+  // Menu maior que a tela: mostra o item aberto, rolando só o menu e nunca a página.
+  useEffect(() => {
+    const link = nav.current?.querySelector<HTMLElement>("[aria-current]");
+    const box = nav.current?.parentElement;
+    if (!link || !box || box.scrollHeight <= box.clientHeight) return;
+    const l = link.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (l.top < b.top || l.bottom > b.bottom) box.scrollTop += l.top - b.top - (b.height - l.height) / 2;
+  }, [pathname]);
 
   return (
-    <nav aria-label="Módulos" className="space-y-3.5 px-3 py-2">
+    <nav ref={nav} aria-label="Módulos" className="space-y-3.5 px-3 py-2">
       {groups.map((group, i) => (
         <div key={group || "inicio"} className="animate-slide-in" style={{ animationDelay: `${60 + i * 50}ms` }}>
           {group && <p className="mb-1 px-3 text-[11px] font-medium tracking-wide text-navy-300">{group}</p>}

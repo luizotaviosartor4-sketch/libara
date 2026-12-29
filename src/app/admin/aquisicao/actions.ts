@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { activitySchema, convertSchema, documentError, leadSchema, newLeadSchema, stageSchema } from "@/lib/validation/leads";
+import { fullLeadSchema, newFullLeadSchema } from "@/lib/validation/acquisition";
+import { activitySchema, convertSchema, documentError, stageSchema } from "@/lib/validation/leads";
 import { fieldErrors } from "@/lib/validation/schemas";
 
 const DENIED = "Lead não encontrado ou sem permissão para alterá-lo.";
@@ -16,7 +17,7 @@ export type LeadFormState = ActionState & { duplicate?: { id: string; name: stri
 export async function createLeadAction(_prev: LeadFormState, formData: FormData): Promise<LeadFormState> {
   await requireStaff("crm.write");
   const values = textValues(formData);
-  const parsed = newLeadSchema.safeParse(values);
+  const parsed = newFullLeadSchema.safeParse(values);
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
   const lead = parsed.data;
   const supabase = await createClient();
@@ -39,7 +40,7 @@ export async function createLeadAction(_prev: LeadFormState, formData: FormData)
 export async function updateLeadAction(_prev: LeadFormState, formData: FormData): Promise<LeadFormState> {
   await requireStaff("crm.write");
   const values = textValues(formData);
-  const parsed = leadSchema.safeParse(values);
+  const parsed = fullLeadSchema.safeParse(values);
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
   const id = values.id ?? "";
   if (!UUID.test(id)) return { error: DENIED, values };
@@ -58,11 +59,11 @@ export async function addActivityAction(_prev: ActionState, formData: FormData):
   const values = textValues(formData);
   const parsed = activitySchema.safeParse(values);
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
-  const { lead_id, customer_id } = values;
-  if (!UUID.test(lead_id ?? customer_id ?? "")) return { error: DENIED, values };
+  const { lead_id, customer_id, supplier_lead_id } = values;
+  if (!UUID.test(lead_id ?? supplier_lead_id ?? customer_id ?? "")) return { error: DENIED, values };
 
   const supabase = await createClient();
-  let target: { lead_id?: string; customer_id?: string } = { customer_id };
+  let target: { lead_id?: string; customer_id?: string; supplier_lead_id?: string } = supplier_lead_id ? { supplier_lead_id } : { customer_id };
   if (lead_id) {
     // Lead que já virou cliente: o contato entra também na ficha do cliente.
     const { data: lead } = await supabase.from("leads").select("converted_customer_id").eq("id", lead_id).maybeSingle();
