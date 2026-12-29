@@ -27,7 +27,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const seesSuppliers = can(session, "suppliers.read");
   const editsSuppliers = can(session, "suppliers.write");
   const supabase = await createClient();
-  const [product, photos, links, options, rules, breaks, cap] = await Promise.all([
+  const [product, photos, links, options, rules, breaks, cap, brand] = await Promise.all([
     supabase.from("v_products").select("*").eq("id", id).maybeSingle(),
     supabase.from("product_images").select("id, storage_path").eq("product_id", id).order("sort_order").order("created_at"),
     seesSuppliers ? supabase.from("supplier_products").select("supplier_id, cost_price, supplier_sku, min_quantity, lead_time_days, is_preferred, suppliers(legal_name, trade_name)").eq("product_id", id) : null,
@@ -35,8 +35,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     supabase.from("discount_rules").select("discount_percent, ends_at").match({ product_id: id, scope: "product", target: "all", is_promotion: true, active: true }).order("discount_percent", { ascending: false }).limit(1),
     supabase.from("quantity_breaks").select("min_quantity, discount_percent").eq("product_id", id).eq("active", true).order("min_quantity"),
     supabase.from("settings").select("value").eq("key", "max_total_discount_percent").maybeSingle(),
+    supabase.from("products").select("brands(name)").eq("id", id).maybeSingle(),
   ]);
-  const failed = [product, photos, links, rules, breaks].find((r) => r?.error)?.error;
+  const failed = [product, photos, links, rules, breaks, brand].find((r) => r?.error)?.error;
   if (failed) throw new Error(failed.message);
   const p = product.data;
   if (!p) notFound();
@@ -65,6 +66,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const facts: [string, React.ReactNode][] = [
     ["Código (SKU)", p.sku],
     ["Categoria", [p.parent_category_name, p.category_name].filter(Boolean).join(" / ")],
+    ["Marca", brand.data?.brands?.name],
     ["Vendido por", UNITS.find(([code]) => code === unit)?.[1] ?? unit],
     ["Mínimo por pedido", formatQty(p.min_order_qty, unit)],
     ["Código de barras", p.ean],

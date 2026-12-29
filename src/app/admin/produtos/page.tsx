@@ -74,6 +74,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             {writes && (
               <div className="flex flex-wrap gap-2">
                 <ButtonLink href={`${PATH}/novo`}>Novo produto</ButtonLink>
+                <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar</ButtonLink>
                 <Link href="/admin/configuracoes/categorias" className="inline-flex h-10 items-center rounded-xl bg-white/10 px-4 text-sm font-medium ring-1 ring-inset ring-white/15 transition hover:bg-white/20 active:scale-95">Categorias</Link>
               </div>
             )}
@@ -95,7 +96,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               {filtered || page > 1 ? "Mude a busca ou os filtros." : "Com custo e preço, a margem aparece na hora. Depois é só colocar as fotos."}
             </p>
             {filtered || page > 1 ? <ButtonLink href={PATH} variant="outline" className="mt-5">Limpar filtros</ButtonLink>
-              : writes && <ButtonLink href={`${PATH}/novo`} className="mt-5">Cadastrar produto</ButtonLink>}
+              : writes && <div className="mt-5 flex flex-wrap justify-center gap-3"><ButtonLink href={`${PATH}/novo`}>Cadastrar produto</ButtonLink><ButtonLink href={`${PATH}/importar`} variant="outline">Importar uma lista</ButtonLink></div>}
           </div>
         </Card>
       ) : (

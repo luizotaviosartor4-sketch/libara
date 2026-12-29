@@ -35,7 +35,7 @@ export type LotField = (typeof LOT_FIELDS)[number]["id"];
 const byName = (list: readonly (readonly [string, string])[], extra: Record<string, string>): Record<string, string> => ({ ...Object.fromEntries(list.flatMap(([code, label]) => [[plain(label), code], [code, code]])), ...extra });
 const CONDITION = byName(Object.entries(CONDITIONS), { nova: "new", novos: "new", "fora de linha": "discontinued", "caixa danificada": "damaged_box", usada: "used", defeito: "defective" });
 const FREIGHT = byName(Object.entries(FREIGHTS), { cif: "supplier", fornecedor: "supplier", fob: "buyer", comprador: "buyer", combinar: "negotiable" });
-const UNIT = byName(UNITS.map(([code, label]) => [code, label] as const), { und: "un", unid: "un", unidades: "un", pares: "par", caixas: "cx", pacotes: "pct", kits: "kit", kg: "kg", quilo: "kg", metro: "m", litro: "l", litros: "l", duzias: "dz", fardos: "fd", rolos: "rl", "m²": "m2" });
+const UNIT = byName(UNITS.map(([code, label]) => [code, label] as const), { und: "un", unid: "un", unidades: "un", pc: "un", pcs: "un", peca: "un", pecas: "un", pr: "par", caixa: "cx", pacote: "pct", pares: "par", caixas: "cx", pacotes: "pct", kits: "kit", kg: "kg", quilo: "kg", metro: "m", litro: "l", litros: "l", duzias: "dz", fardos: "fd", rolos: "rl", "m²": "m2" });
 
 /** 31/12/2027, 31-12-27 e 2027-12-31 viram 2027-12-31. O que não for data passa como está, e a conferência acusa. */
 export function dateValue(v: string): string {

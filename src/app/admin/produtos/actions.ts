@@ -25,13 +25,20 @@ export async function saveProductAction(_prev: ActionState, formData: FormData):
   const supplier = values.supplier_id ? uuid.safeParse(values.supplier_id) : null;
   if ((id && !id.success) || (supplier && !supplier.success)) return { error: DENIED, values };
 
+  const { brand, ...product } = parsed.data;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("save_product", {
     // O gerador de tipos não marca parâmetros que aceitam nulo. "cost" ausente (undefined) não vai no JSON.
-    p_id: (id?.data ?? null) as string, p_data: parsed.data, ...(supplier?.data && { p_supplier: supplier.data }),
+    p_id: (id?.data ?? null) as string, p_data: product, ...(supplier?.data && { p_supplier: supplier.data }),
   });
   if (error?.code === "23505") return { fields: { sku: "Já existe um produto com este código" }, values };
   if (error) return { error: dbErrorMessage(error, { "23503": "A categoria ou o fornecedor não existe mais. Recarregue a página." }), values };
+  if (brand !== undefined) {
+    const { error: failed } = await supabase.rpc("set_product_brand", { p_product: data, p_name: brand ?? "" });
+    // No cadastro novo o produto já existe: segue para a ficha em vez de deixar cadastrar de novo.
+    if (failed && id) return { error: dbErrorMessage(failed), values };
+    if (failed) console.error("[marca]", failed.message);
+  }
   revalidatePath("/admin", "layout");
   redirect(`/admin/produtos/${data}`);
 }

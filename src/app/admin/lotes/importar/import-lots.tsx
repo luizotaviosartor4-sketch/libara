@@ -6,7 +6,7 @@ import { ShelfScene } from "@/components/ui/shelf-scene";
 import { buildRows, guessColumns } from "@/lib/crm/import";
 import { cleanLot, LOT_FIELDS, LOT_IMPORT_LIMIT, LOT_TEMPLATE, type LotField } from "@/lib/lot-import";
 import type { Option } from "../../aquisicao/options";
-import { downloadCsv, Issues, readSheetFile, sheetError, SheetDrop, showResult, type SheetData } from "../../sheet-import";
+import { ColumnSelect, downloadCsv, Issues, readSheetFile, sheetError, SheetDrop, showResult, type SheetData } from "../../sheet-import";
 import { importLotsAction, type ImportResult } from "./actions";
 
 export function ImportLots({ categories, suppliers }: { categories: Option[]; suppliers: Option[] }) {
@@ -38,16 +38,9 @@ export function ImportLots({ categories, suppliers }: { categories: Option[]; su
     });
   }
   const picker = (f: (typeof LOT_FIELDS)[number]) => (
-    <Field key={f.id} label={f.id === "title" ? `${f.label} (obrigatório)` : f.label} htmlFor={`col-${f.id}`} error={f.id === "title" && columns.title === undefined ? "Escolha a coluna com o nome" : undefined}>
-      <Select id={`col-${f.id}`} value={columns[f.id] ?? ""} disabled={pending}
-        onChange={(e) => { const v = e.target.value; setReport(null); setColumns(({ [f.id]: _old, ...rest }) => (v === "" ? rest : { ...rest, [f.id]: Number(v) })); }}>
-        <option value="">Não importar</option>
-        {sheet!.rows[sheet!.header]!.map((title, i) => {
-          const sample = sheet!.rows.slice(sheet!.header + 1).find((r) => r[i]?.trim())?.[i]?.trim();
-          return (title.trim() || sample) && <option key={i} value={i}>{title.trim() || `Coluna ${i + 1}`}{sample ? ` (ex.: ${sample.slice(0, 24)})` : ""}</option>;
-        })}
-      </Select>
-    </Field>
+    <ColumnSelect key={f.id} id={f.id} label={f.id === "title" ? `${f.label} (obrigatório)` : f.label} sheet={sheet!} value={columns[f.id]} disabled={pending}
+      error={f.id === "title" && columns.title === undefined ? "Escolha a coluna com o nome" : undefined}
+      onPick={(c) => { setReport(null); setColumns(({ [f.id]: _old, ...rest }) => (c === undefined ? rest : { ...rest, [f.id]: c })); }} />
   );
   const others = LOT_FIELDS.filter((f) => !found.includes(f.id));
   const reset = () => { setSheet(null); setReport(null); setError(""); };

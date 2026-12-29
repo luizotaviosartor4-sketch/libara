@@ -241,3 +241,9 @@ Toque e loja (publicado; sem mudança no banco):
 - Vitrine: prateleiras, categorias com foto, ordenar e filtrar, favoritos (tabela `favorites`), últimas buscas (só no aparelho), barra do carrinho.
 - Produto: fotos em tela cheia, quantidades prontas, compra rápida, conta da revenda. Carrinho: remover com desfazer.
 - Ofertas em `/admin/produtos/[id]` (`pricing.write`): `discount_rules` e `quantity_breaks`. O preço continua saindo só de `compute_price()`; vale também nas propostas novas.
+
+Importação de produtos (construída e testada; falta publicar, com a migração `20270106000100_os_product_import.sql`):
+- `/admin/produtos/importar` (`products.write`): Excel, CSV ou PDF com tabela, até 500 por vez, tudo ou nada em `import_products()`.
+- "Preço" sozinho não diz de quem é: a tela pergunta se é o custo da LIBARA ou o preço do lojista. Com custo, o preço sai do percentual informado.
+- A quantidade só entra no estoque se a pessoa marcar, e como contagem. Produto já cadastrado (código, código de barras ou nome) não entra de novo nem é alterado.
+- Marca no cadastro do produto (`set_product_brand`).
