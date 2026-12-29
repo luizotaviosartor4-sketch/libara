@@ -14,7 +14,7 @@ import { OriginInputs } from "../origin-fields";
 import { importContactsAction, type ImportDefaults, type ImportResult } from "./actions";
 
 const TEXT = {
-  buyer: { fields: IMPORT_FIELDS as readonly SheetField<ImportField>[], template: TEMPLATE, file: "modelo-leads-libara.csv", name: "nome da loja", one: "loja", many: "lojas", all: "Para todas as lojas", where: "Já estão na Aquisição e no funil, em “Lead identificado”.", home: "/admin/aquisicao", see: "Ver leads" },
+  buyer: { fields: IMPORT_FIELDS as readonly SheetField<ImportField>[], template: TEMPLATE, file: "modelo-leads-libara.csv", name: "nome da loja", one: "loja", many: "lojas", all: "Para todas as lojas", where: "Já estão em Leads e no funil, em “Lead identificado”.", home: "/admin/aquisicao", see: "Ver leads" },
   supplier: { fields: SUPPLIER_IMPORT_FIELDS as readonly SheetField<ImportField>[], template: SUPPLIER_TEMPLATE, file: "modelo-fornecedores-libara.csv", name: "nome da empresa", one: "empresa", many: "empresas", all: "Para todas as empresas", where: "Já estão na Captação, em “Novo”, com o estoque “não verificado”.", home: "/admin/captacao", see: "Ver captação" },
 };
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Badge, buttonClass, ButtonLink, Card } from "@/components/ui";
 import { WhatsAppButton } from "../../whatsapp/button";
+import { Fold } from "@/components/ui/fold";
 import { PageHeader } from "@/components/ui/page-header";
 import { IDLE_TIMES, isOpenStage, SUPPLIER_STAGES, type IdleTime, type SupplierStage } from "@/lib/acquisition";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -61,7 +62,7 @@ export default async function SupplierLeadPage({ params }: { params: Promise<{ i
       <PageHeader title={name}>
         <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2"><Badge tone={SUPPLIER_STAGES[stage].tone}>{SUPPLIER_STAGES[stage].label}</Badge><Badge tone={evidence.tone}>{evidence.label}</Badge></div>
         <div className="flex flex-wrap gap-2">
-          {wa && <WhatsAppButton entity="supplier_lead" id={id} name={name} className={buttonClass("outlineInverted")}>WhatsApp</WhatsAppButton>}
+          {wa && <WhatsAppButton entity="supplier_lead" id={id} name={name} className={buttonClass("primary")}>WhatsApp</WhatsAppButton>}
           {call && <a href={`tel:+55${call}`} className={buttonClass("outlineInverted")}>Ligar</a>}
           {writes && <ButtonLink href={`/admin/captacao/${id}/editar`} variant="outlineInverted">Editar</ButtonLink>}
           {open && writes && can(session, "suppliers.write") && <ConvertButton id={id} name={name} document={l.document ? formatDocument(l.document) : ""} products={l.products} canLot={can(session, "lots.write")} />}
@@ -70,28 +71,25 @@ export default async function SupplierLeadPage({ params }: { params: Promise<{ i
       {blocked && <Alert tone="warning" title="Não contatar">Pedido em {formatDate(l.blocked_at)}: {l.blocked_reason}</Alert>}
       {stage === "won" && <Alert tone="success" title="Já virou fornecedor">{can(session, "suppliers.read") ? <Link href={`/admin/fornecedores/${l.supplier_id}`} className="font-medium underline">Abrir a ficha do fornecedor</Link> : "A ficha está em Fornecedores."}</Alert>}
       {stage === "lost" && <Alert tone="warning" title="Perdido">Motivo: {l.lost_reason}. Para retomar, mude a etapa.</Alert>}
+      <Card className="grid grid-cols-2 gap-4 p-5 text-sm">
+        <div><p className="text-neutral-600">Próximo contato</p><p><NextContact at={l.next_contact_at} /></p></div>
+        <div><p className="text-neutral-600">Último contato</p><p>{l.last_contact_at ? formatDateTime(l.last_contact_at) : "Nenhum registrado"}</p></div>
+      </Card>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
-          <Card className="p-5">
-            <h2 className="font-semibold text-navy-950">Estoque oferecido</h2>
-            <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">{stock.map(([k, v]) => <div key={k}><dt className="text-neutral-600">{k}</dt><dd className="break-words text-neutral-900">{v || "Não informado"}</dd></div>)}</dl>
-            <p className="mt-4 border-t border-neutral-100 pt-4 text-sm leading-relaxed text-neutral-700"><span className="font-medium text-neutral-900">{evidence.label}.</span> {l.evidence_note || evidence.hint}</p>
-          </Card>
           {writes && <ActivityForm target={{ supplier_lead_id: id }} open={open} blocked={blocked} />}
+          {writes && stage !== "won" && <SupplierStageForm key={stage} id={id} current={stage} />}
+          <Fold title="Estoque oferecido" note={l.products || "Ainda não informado"}>
+            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">{stock.map(([k, v]) => <div key={k}><dt className="text-neutral-600">{k}</dt><dd className="break-words text-neutral-900">{v || "Não informado"}</dd></div>)}</dl>
+            <p className="mt-4 border-t border-neutral-100 pt-4 text-sm leading-relaxed text-neutral-700"><span className="font-medium text-neutral-900">{evidence.label}.</span> {l.evidence_note || evidence.hint}</p>
+          </Fold>
+          <Fold title="Dados da empresa" note={`${facts.filter(([, v]) => v).length} de ${facts.length} preenchidos`}>
+            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">{facts.map(([k, v]) => <div key={k}><dt className="text-neutral-600">{k}</dt><dd className="whitespace-pre-line break-words text-neutral-900">{v || "Não informado"}</dd></div>)}</dl>
+          </Fold>
           <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "supplier_lead", id }} team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: person.get(p.id)! }))} />
-          <Timeline events={events} />
         </div>
         <div className="space-y-6">
-          <Card className="space-y-3 p-5 text-sm">
-            <h2 className="text-base font-semibold text-navy-950">Contatos</h2>
-            <div><p className="text-neutral-600">Próximo</p><p><NextContact at={l.next_contact_at} /></p></div>
-            <div><p className="text-neutral-600">Último</p><p>{l.last_contact_at ? formatDateTime(l.last_contact_at) : "Nenhum contato registrado"}</p></div>
-          </Card>
-          {writes && stage !== "won" && <SupplierStageForm key={stage} id={id} current={stage} />}
-          <Card className="p-5">
-            <h2 className="font-semibold text-navy-950">Dados da empresa</h2>
-            <dl className="mt-3 space-y-3 text-sm">{facts.map(([k, v]) => <div key={k}><dt className="text-neutral-600">{k}</dt><dd className="whitespace-pre-line break-words text-neutral-900">{v || "Não informado"}</dd></div>)}</dl>
-          </Card>
+          <Timeline events={events} />
           <OriginCard entity="supplier_lead" id={id} name={name} data={l} canEdit={writes} />
         </div>
       </div>

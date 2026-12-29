@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { BarList } from "@/components/charts/bar-list";
 import { Alert, Badge, ButtonLink, Card, HeroArt } from "@/components/ui";
+import { CountTabs } from "@/components/ui/count-tabs";
+import { Fold } from "@/components/ui/fold";
 import { SearchBox } from "@/components/ui/search-box";
 import { SupplyScene } from "@/components/ui/supply-scene";
 import { SUPPLIER_STAGES, type SupplierStage } from "@/lib/acquisition";
@@ -17,8 +19,6 @@ import { leadOptions } from "../aquisicao/options";
 import { readFilters, SUPPLIER_FILTERS as FILTERS, supplierLeadQuery, usedTags } from "../aquisicao/query";
 import { Avatar } from "../clientes/parts";
 import { FilterSelect } from "../funil/filter-select";
-import { Grid, Kpi } from "../kpis/parts";
-import { Panel } from "../performance";
 import { categoryOptions, categoryTree } from "../produtos/options";
 
 export const metadata: Metadata = { title: "Captação de fornecedores" };
@@ -36,7 +36,7 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
   if (list.error && list.error.code !== "PGRST103") throw new Error(list.error.message);
   if (funnel.error) throw new Error(funnel.error.message);
   const rows = list.data ?? [], count = list.count ?? 0, pages = Math.max(1, Math.ceil(count / PAGE_SIZE)), n = funnel.data as unknown as Funnel;
-  const filtered = FILTERS.some((k) => f[k]), more = (["categoria", "responsavel", "contato", "etiqueta", "aviso"] as const).filter((k) => f[k]).length;
+  const filtered = FILTERS.some((k) => f[k]), more = (["etapa", "estoque", "categoria", "responsavel", "contato", "etiqueta", "aviso"] as const).filter((k) => f[k]).length;
   const stages = Object.keys(SUPPLIER_STAGES) as SupplierStage[], open = stages.filter((s) => s !== "won" && s !== "lost").reduce((t, s) => t + (n.stages[s] ?? 0), 0), any = stages.some((s) => n.stages[s]);
   const params = Object.fromEntries(FILTERS.filter((k) => k !== "q" && f[k]).map((k) => [k, f[k]]));
   const pageHref = (p: number) => `${PATH}?${new URLSearchParams({ ...params, ...(f.q && { q: f.q }), pagina: String(p) })}`;
@@ -52,20 +52,20 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
             </div>
             <div className="flex flex-wrap gap-2 empty:hidden">
               {writes && <ButtonLink href={`${PATH}/novo`}>Nova empresa</ButtonLink>}
-              {writes && <ButtonLink href="/admin/aquisicao/importar?tipo=fornecedores" variant="outlineInverted">Importar PDF ou planilha</ButtonLink>}
+              {writes && <ButtonLink href="/admin/aquisicao/importar?tipo=fornecedores" variant="outlineInverted">Importar</ButtonLink>}
               {can(session, "crm.export") && count > 0 && <ExportButton audience="supplier" count={count} />}
             </div>
           </div>
-          <div className="mt-5 grid max-w-4xl grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="col-span-2 lg:col-span-1"><SearchBox path={PATH} params={params} q={f.q} label="Buscar empresas" placeholder="Empresa, telefone ou produto" /></div>
-            <FilterSelect path={PATH} name="etapa" label="Etapa" all="Em aberto" value={f.etapa} options={[{ id: "todas", name: "Todas" }, ...stages.map((s) => ({ id: s, name: SUPPLIER_STAGES[s].label }))]} />
-            <FilterSelect path={PATH} name="estoque" label="Estoque" all="Qualquer" value={f.estoque} options={Object.entries(EVIDENCE).map(([id, e]) => ({ id, name: e.label }))} />
+          <div className="mt-5 max-w-xl">
+            <SearchBox path={PATH} params={params} q={f.q} label="Buscar empresas" placeholder="Empresa, telefone ou produto" />
           </div>
-          <details open={more > 0} className="group mt-3 max-w-4xl">
+          <details open={more > 0} className="group mt-2 max-w-4xl">
             <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-xl py-2 text-sm font-medium text-navy-100 hover:text-white [&::-webkit-details-marker]:hidden">
-              <SlidersHorizontal aria-hidden className="h-4 w-4 text-accent-500" />Mais filtros{more > 0 && ` (${more})`}<ChevronDown aria-hidden className="h-4 w-4 transition duration-300 group-open:rotate-180" />
+              <SlidersHorizontal aria-hidden className="h-4 w-4 text-accent-500" />Filtros{more > 0 && ` (${more})`}<ChevronDown aria-hidden className="h-4 w-4 transition duration-300 group-open:rotate-180" />
             </summary>
             <div className="mt-2 grid grid-cols-2 gap-3 group-open:animate-enter lg:grid-cols-4">
+              <FilterSelect path={PATH} name="etapa" label="Etapa" all="Em aberto" value={f.etapa} options={[{ id: "todas", name: "Todas" }, ...stages.map((s) => ({ id: s, name: SUPPLIER_STAGES[s].label }))]} />
+              <FilterSelect path={PATH} name="estoque" label="Estoque" all="Qualquer" value={f.estoque} options={Object.entries(EVIDENCE).map(([id, e]) => ({ id, name: e.label }))} />
               <FilterSelect path={PATH} name="categoria" label="Categoria" all="Todas" value={f.categoria} options={categoryOptions(categories)} />
               <FilterSelect path={PATH} name="responsavel" label="Responsável" all="Todos" value={f.responsavel} options={[...team, { id: "sem", name: "Sem responsável" }]} />
               <FilterSelect path={PATH} name="contato" label="Próximo contato" all="Qualquer" value={f.contato} options={(Object.keys(CONTACT_FILTERS) as ContactFilter[]).map((k) => ({ id: k, name: CONTACT_FILTERS[k] }))} />
@@ -77,18 +77,18 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
       </section>
 
       {one("exportar") && <Alert tone="warning">{one("exportar") === "vazio" ? "Nenhuma empresa com esses filtros. A planilha não foi gerada." : "Escreva o motivo para baixar a planilha."}</Alert>}
+      {any && (
+        <CountTabs label="Situação das empresas" tabs={[
+          { label: "Em aberto", value: open, href: PATH, on: !filtered },
+          { label: "Atrasados", value: n.overdue, href: `${PATH}?contato=overdue`, on: f.contato === "overdue", alert: true },
+          { label: "Sem data", value: n.none, href: `${PATH}?contato=none`, on: f.contato === "none" },
+          { label: "Confirmados", value: n.confirmed, href: `${PATH}?estoque=confirmed`, on: f.estoque === "confirmed" },
+        ]} />
+      )}
       {any && !filtered && page === 1 && (
-        <>
-          <Grid>
-            <Kpi label="Empresas em aberto" value={open} note={`${(n.stages.won ?? 0).toLocaleString("pt-BR")} já ${n.stages.won === 1 ? "virou fornecedora" : "viraram fornecedoras"}`} />
-            <Kpi label="Estoque confirmado" value={n.confirmed} note="Com prova registrada" />
-            <Kpi label="Contatos atrasados" value={n.overdue} alert={n.overdue > 0} note="Passaram da data marcada" />
-            <Kpi label="Sem próximo contato" value={n.none} note="Marque uma data para não esquecer" />
-          </Grid>
-          <Panel title="Funil dos fornecedores" note="Toque em uma etapa para ver as empresas">
-            <BarList empty="Nenhuma empresa no funil." bars={stages.map((s) => ({ key: s, name: SUPPLIER_STAGES[s].label, value: n.stages[s] ?? 0, href: `${PATH}?etapa=${s}` }))} />
-          </Panel>
-        </>
+        <Fold title="Funil dos fornecedores" note={`${(n.stages.won ?? 0).toLocaleString("pt-BR")} já ${n.stages.won === 1 ? "virou fornecedor" : "viraram fornecedores"}. Toque para ver as etapas.`}>
+          <BarList empty="Nenhuma empresa no funil." bars={stages.map((s) => ({ key: s, name: SUPPLIER_STAGES[s].label, value: n.stages[s] ?? 0, href: `${PATH}?etapa=${s}` }))} />
+        </Fold>
       )}
       {!rows.length ? (
         <Card className="overflow-hidden px-6 pb-9 pt-7 text-center">

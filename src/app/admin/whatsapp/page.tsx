@@ -13,7 +13,7 @@ import { Avatar } from "../clientes/parts";
 import { WhatsAppButton } from "./button";
 import { ArchiveButton, CopyButton, ScriptButton, ScriptNotices } from "./script-controls";
 
-export const metadata: Metadata = { title: "WhatsApp e scripts" };
+export const metadata: Metadata = { title: "WhatsApp" };
 
 const PATH = "/admin/whatsapp", LIMIT = 30;
 const WHO: Record<string, ScriptAudience> = { lojas: "buyer", clientes: "customer", fornecedores: "supplier" };
