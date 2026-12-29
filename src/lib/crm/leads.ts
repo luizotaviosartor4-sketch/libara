@@ -28,6 +28,8 @@ export type ContactFilter = keyof typeof CONTACT_FILTERS;
 
 // O Brasil não adota horário de verão: Brasília é sempre UTC-3.
 const BRT = "-03:00";
+/** O dia de hoje em Brasília: 2026-12-29. */
+export const brazilDay = (now = new Date()) => dayFmt.format(now);
 const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
 
 /** "2026-12-23T14:30" (campo datetime-local, horário de Brasília) → ISO em UTC. */

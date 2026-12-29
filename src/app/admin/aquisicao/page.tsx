@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, CalendarPlus, CalendarX, ChevronDown, SlidersHorizontal, Target, type LucideIcon } from "lucide-react";
-import { Alert, Badge, ButtonLink, Card, HeroArt, RollingNumber, StoreScene } from "@/components/ui";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { Alert, Badge, ButtonLink, Card, HeroArt, StoreScene } from "@/components/ui";
+import { CountTabs } from "@/components/ui/count-tabs";
 import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff } from "@/lib/auth/session";
 import { CONTACT_FILTERS, endOfToday, LEAD_RATINGS, type ContactFilter } from "@/lib/crm/leads";
 import { createClient } from "@/lib/supabase/server";
-import { cn, formatBRL, formatPhone } from "@/lib/utils/format";
+import { formatBRL, formatPhone } from "@/lib/utils/format";
 import { UF } from "@/lib/validation/uf";
 import { Avatar } from "../clientes/parts";
 import { FilterSelect } from "../funil/filter-select";
@@ -15,7 +16,7 @@ import { ExportButton } from "./export-button";
 import { leadOptions } from "./options";
 import { LEAD_FILTERS as FILTERS, leadQuery, readFilters, usedTags } from "./query";
 
-export const metadata: Metadata = { title: "Aquisição de lojistas" };
+export const metadata: Metadata = { title: "Leads" };
 
 const PATH = "/admin/aquisicao";
 const PAGE_SIZE = 24;
@@ -51,7 +52,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const pageHref = (n: number) => `${PATH}?${new URLSearchParams([...FILTERS.filter((k) => f[k]).map((k): [string, string] => [k, f[k]]), ["pagina", String(n)]])}`;
 
   const params = Object.fromEntries(FILTERS.filter((k) => k !== "q" && f[k]).map((k) => [k, f[k]]));
-  const more = (["segmento", "responsavel", "estado", "contato", "etiqueta", "aviso"] as const).filter((k) => f[k]).length;
+  const more = (["etapa", "classe", "segmento", "responsavel", "estado", "contato", "etiqueta", "aviso"] as const).filter((k) => f[k]).length;
   const shortcut = (k: ContactFilter) => `${PATH}?contato=${k}`;
 
   return (
@@ -61,28 +62,28 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         <div className="stagger-list relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="max-w-[17rem] text-3xl font-bold leading-tight sm:max-w-none sm:text-4xl">Aquisição de lojistas</h1>
+              <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Leads</h1>
               <p className="mt-1.5 text-sm text-navy-100">
                 {filtered ? `${count.toLocaleString("pt-BR")} ${count === 1 ? "lead encontrado" : "leads encontrados"}` : "Lojas em prospecção e os próximos contatos."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 empty:hidden">
               {writes && <ButtonLink href={`${PATH}/novo`}>Novo lead</ButtonLink>}
-              {writes && <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar PDF ou planilha</ButtonLink>}
+              {writes && <ButtonLink href={`${PATH}/importar`} variant="outlineInverted">Importar</ButtonLink>}
               {can(session, "crm.export") && count > 0 && <ExportButton audience="buyer" count={count} />}
             </div>
           </div>
-          <div className="mt-5 grid max-w-4xl grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="col-span-2 lg:col-span-1"><SearchBox path={PATH} params={params} q={f.q} label="Buscar leads" placeholder="Loja, telefone, cidade ou produto" /></div>
-            <FilterSelect path={PATH} name="etapa" label="Etapa" all="Em aberto" value={f.etapa} options={[{ id: "todas", name: "Todas" }, ...stages.data!.map((s) => ({ id: s.code, name: s.name }))]} />
-            <FilterSelect path={PATH} name="classe" label="Classificação" all="Todas" value={f.classe} options={[...LEAD_RATINGS.map((r) => ({ id: r, name: `Classe ${r}` })), { id: "sem", name: "Sem classificação" }]} />
+          <div className="mt-5 max-w-xl">
+            <SearchBox path={PATH} params={params} q={f.q} label="Buscar leads" placeholder="Loja, telefone, cidade ou produto" />
           </div>
-          <details open={more > 0} className="group mt-3 max-w-4xl">
-            <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-xl py-2 text-sm font-medium text-navy-100 hover:text-white [&::-webkit-details-marker]:hidden">
-              <SlidersHorizontal aria-hidden className="h-4 w-4 text-accent-500" />Mais filtros{more > 0 && ` (${more})`}
+          <details open={more > 0} className="group mt-2 max-w-4xl">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-xl py-3 text-sm font-medium text-navy-100 hover:text-white [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontal aria-hidden className="h-4 w-4 text-accent-500" />Filtros{more > 0 && ` (${more})`}
               <ChevronDown aria-hidden className="h-4 w-4 transition duration-300 group-open:rotate-180" />
             </summary>
             <div className="mt-2 grid grid-cols-2 gap-3 group-open:animate-enter lg:grid-cols-4">
+              <FilterSelect path={PATH} name="etapa" label="Etapa" all="Em aberto" value={f.etapa} options={[{ id: "todas", name: "Todas" }, ...stages.data!.map((s) => ({ id: s.code, name: s.name }))]} />
+              <FilterSelect path={PATH} name="classe" label="Classificação" all="Todas" value={f.classe} options={[...LEAD_RATINGS.map((r) => ({ id: r, name: `Classe ${r}` })), { id: "sem", name: "Sem classificação" }]} />
               <FilterSelect path={PATH} name="segmento" label="Segmento" all="Todos" value={f.segmento} options={options.segments} />
               <FilterSelect path={PATH} name="responsavel" label="Responsável" all="Todos" value={f.responsavel} options={[...options.team, { id: "sem", name: "Sem responsável" }]} />
               <FilterSelect path={PATH} name="estado" label="Estado" all="Todos" value={f.estado} options={UF.map((u) => ({ id: u, name: u }))} />
@@ -95,12 +96,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       </section>
 
       {one("exportar") && <Alert tone="warning">{one("exportar") === "vazio" ? "Nenhum contato com esses filtros. A planilha não foi gerada." : "Escreva o motivo para baixar a planilha."}</Alert>}
-      <div className="lift stagger-list grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Target} label="Leads em aberto" value={total.count!} href={PATH} on={!filtered} />
-        <Stat icon={CalendarX} label="Contatos atrasados" value={overdue.count!} href={shortcut("overdue")} on={f.contato === "overdue"} alert />
-        <Stat icon={CalendarClock} label="Ainda para hoje" value={due.count!} href={shortcut("today")} on={f.contato === "today"} />
-        <Stat icon={CalendarPlus} label="Sem próximo contato" value={unset.count!} href={shortcut("none")} on={f.contato === "none"} />
-      </div>
+      {total.count! > 0 && (
+        <CountTabs label="Próximos contatos" tabs={[
+          { label: "Em aberto", value: total.count!, href: PATH, on: !filtered },
+          { label: "Atrasados", value: overdue.count!, href: shortcut("overdue"), on: f.contato === "overdue", alert: true },
+          { label: "Hoje", value: due.count!, href: shortcut("today"), on: f.contato === "today" },
+          { label: "Sem data", value: unset.count!, href: shortcut("none"), on: f.contato === "none" },
+        ]} />
+      )}
 
       {!leads.length ? (
         <Card key={`vazio-${filtered}`} className="overflow-hidden px-6 pb-9 pt-7 text-center">
@@ -128,11 +131,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                     <p className="mt-0.5 break-words text-neutral-600">{[[l.city, l.state].filter(Boolean).join(" / "), l.segment_name].filter(Boolean).join(" · ") || "Cidade não informada"}</p>
                     <p className="break-words text-neutral-600">{[l.contact_name, l.whatsapp || l.phone ? formatPhone((l.whatsapp ?? l.phone)!) : null].filter(Boolean).join(" · ") || "Sem contato informado"}</p>
                     <p className="mt-2.5 flex flex-wrap items-center gap-1.5"><StageBadge code={l.stage_code} name={l.stage_name} />{l.rating && <RatingBadge rating={l.rating} />}{l.blocked_at ? <Badge tone="amber">Não contatar</Badge> : l.alerts_at && <Badge tone="green">Quer oportunidades</Badge>}</p>
-                    <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-neutral-100 pt-3">
-                      <p><span className="block text-xs text-neutral-600">Próximo contato</span><NextContact at={l.next_contact_at} /></p>
-                      {l.purchase_potential !== null && <p className="font-semibold tabular-nums text-navy-950">{formatBRL(l.purchase_potential)}<span className="text-xs font-normal text-neutral-600"> por mês</span></p>}
-                    </div>
-                    <p className="mt-1.5 text-xs text-neutral-600">{l.owner_name ? `Responsável: ${l.owner_name}` : "Sem responsável"}</p>
+                    <p className="mt-2.5 text-xs text-neutral-600">Próximo contato: <NextContact at={l.next_contact_at} /></p>
+                    <p className="mt-0.5 text-xs text-neutral-600">{[l.owner_name ? `Responsável: ${l.owner_name}` : "Sem responsável", l.purchase_potential !== null && `${formatBRL(l.purchase_potential)} por mês`].filter(Boolean).join(" · ")}</p>
                   </div>
                 </Link>
               </li>
@@ -148,17 +148,5 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         </>
       )}
     </div>
-  );
-}
-
-function Stat({ icon: Icon, label, value, href, on, alert }: { icon: LucideIcon; label: string; value: number; href: string; on?: boolean; alert?: boolean }) {
-  return (
-    <Link href={href} className="block h-full rounded-[var(--radius-card)]">
-      <Card className={cn("group h-full p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]", on && "ring-2 ring-accent-600")}>
-        <span aria-hidden className={cn("grid h-9 w-9 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-12", alert && value > 0 ? "bg-accent-500 text-navy-950" : "bg-neutral-100 text-neutral-700")}><Icon className="h-[1.125rem] w-[1.125rem]" /></span>
-        <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-navy-950"><RollingNumber value={value} /></p>
-        <p className="mt-0.5 text-sm text-neutral-600">{label}</p>
-      </Card>
-    </Link>
   );
 }

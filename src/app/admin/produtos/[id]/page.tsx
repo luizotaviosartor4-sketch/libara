@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Alert, Badge, buttonClass, Card, HeroArt } from "@/components/ui";
 import { ActiveToggle } from "@/components/ui/active-toggle";
 import { can, requireStaff } from "@/lib/auth/session";
+import { brazilDay } from "@/lib/crm/leads";
 import { formatPercent, formatQty, grossMargin, unitLabel, UNITS } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatBRL, formatDate } from "@/lib/utils/format";
@@ -11,6 +12,7 @@ import { seesCost } from "../access";
 import { setProductActiveAction } from "../actions";
 import { supplierOptions } from "../options";
 import { marginText, marginTone } from "../parts";
+import { OffersCard } from "./offers";
 import { Photos } from "./photos";
 import { Suppliers } from "./suppliers";
 
@@ -25,13 +27,16 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const seesSuppliers = can(session, "suppliers.read");
   const editsSuppliers = can(session, "suppliers.write");
   const supabase = await createClient();
-  const [product, photos, links, options] = await Promise.all([
+  const [product, photos, links, options, rules, breaks, cap] = await Promise.all([
     supabase.from("v_products").select("*").eq("id", id).maybeSingle(),
     supabase.from("product_images").select("id, storage_path").eq("product_id", id).order("sort_order").order("created_at"),
     seesSuppliers ? supabase.from("supplier_products").select("supplier_id, cost_price, supplier_sku, min_quantity, lead_time_days, is_preferred, suppliers(legal_name, trade_name)").eq("product_id", id) : null,
     editsSuppliers ? supplierOptions(supabase) : [],
+    supabase.from("discount_rules").select("discount_percent, ends_at").match({ product_id: id, scope: "product", target: "all", is_promotion: true, active: true }).order("discount_percent", { ascending: false }).limit(1),
+    supabase.from("quantity_breaks").select("min_quantity, discount_percent").eq("product_id", id).eq("active", true).order("min_quantity"),
+    supabase.from("settings").select("value").eq("key", "max_total_discount_percent").maybeSingle(),
   ]);
-  const failed = [product, photos, links].find((r) => r?.error)?.error;
+  const failed = [product, photos, links, rules, breaks].find((r) => r?.error)?.error;
   if (failed) throw new Error(failed.message);
   const p = product.data;
   if (!p) notFound();
@@ -52,6 +57,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     ] as [string, string, string?][] : []),
     ["Preço sugerido ao lojista", retail === null ? "Não informado" : formatBRL(retail), shopMargin !== null && shopMargin > 0 ? `ele ganha ${formatPercent(shopMargin)}` : undefined],
   ];
+  const today = brazilDay();
+  const rule = rules.data?.[0];
+  const until = rule?.ends_at ? brazilDay(new Date(rule.ends_at)) : null;
+  const offers = { offer: rule ? { percent: rule.discount_percent, until, ended: until !== null && until < today } : null, breaks: (breaks.data ?? []).map((b) => ({ quantity: b.min_quantity, percent: b.discount_percent })) };
+  const editsOffers = can(session, "pricing.write");
   const facts: [string, React.ReactNode][] = [
     ["Código (SKU)", p.sku],
     ["Categoria", [p.parent_category_name, p.category_name].filter(Boolean).join(" / ")],
@@ -74,7 +84,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <span className="text-2xl font-semibold tabular-nums">{formatBRL(price)}</span>
             <Badge tone={p.active ? "green" : "neutral"}>{p.active ? "Ativo" : "Inativo"}</Badge>
             {costs && p.margin !== null && <Badge tone={marginTone(p.margin)}>{marginText(p.margin)}</Badge>}
-            {p.active && <Link href={`/loja?q=${encodeURIComponent(p.sku!)}`} className="text-sm font-medium text-accent-500 underline-offset-2 hover:underline">Ver na loja</Link>}
+            {p.active && <Link href={`/loja?q=${encodeURIComponent(p.sku!)}`} className="hit text-sm font-medium text-accent-500 underline-offset-2 hover:underline">Ver na loja</Link>}
           </p>
         </div>
       </section>
@@ -99,6 +109,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               </div>
             )}
           </Card>
+          {(editsOffers || rule || offers.breaks.length > 0) && <OffersCard productId={id} unit={unit} price={price} cost={costs ? p.cost : null} cap={Number(cap.data?.value ?? 60)} today={today} value={offers} canWrite={editsOffers} />}
           <Card className="p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold text-navy-950">Estoque</h2>

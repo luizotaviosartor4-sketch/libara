@@ -217,6 +217,7 @@
   @media (width < 64rem) { position: relative; margin-top: -3rem; }
 }
 @utility back-link {
+  @apply hit;
   display: block;
   width: fit-content;
   font-size: 0.875rem;
@@ -225,6 +226,11 @@
   color: var(--color-accent-700);
   &:hover { text-decoration: underline; }
   @media (width < 64rem) { position: relative; z-index: 1; margin: 0 0 0.25rem 0.25rem; color: var(--color-accent-500); }
+}
+/* Aumenta a área que o dedo alcança sem mudar o desenho. */
+@utility hit {
+  position: relative;
+  &::before { content: ""; position: absolute; inset: var(--hit, -0.75rem -0.5rem); }
 }
 /* A barra do celular fica transparente sobre o topo e escurece ao rolar. Sem suporte, é sempre preta. */
 @utility top-bar {
@@ -317,8 +323,9 @@
   &[open] { animation: enter 0.4s cubic-bezier(0.2, 0.9, 0.25, 1); }
   &[open]::backdrop { animation: fade 0.25s ease-out; }
 }
-/* Menu do celular: desliza da esquerda. */
+/* Menu do celular: desliza da esquerda e fecha arrastando de volta. */
 @utility drawer {
+  touch-action: pan-y;
   &[open] { animation: drawer 0.35s cubic-bezier(0.2, 0.9, 0.25, 1); }
   &[open]::backdrop { animation: fade 0.3s ease-out; }
 }
@@ -337,6 +344,15 @@
   h1, h2, h3 {
     font-family: var(--font-brand);
     letter-spacing: -0.02em;
+  }
+  /* Toque: resposta imediata (sem esperar o toque duplo) e sem a mancha cinza do navegador. */
+  a, button, summary, label, input, select, textarea, [role="switch"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, summary, nav a {
+    user-select: none;
+    -webkit-user-select: none;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent-500;

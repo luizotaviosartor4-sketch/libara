@@ -9,6 +9,7 @@ import { isBuyer, loadCart, storeIsOpen } from "@/lib/store-data";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL } from "@/lib/utils/format";
 import { CartView } from "./cart-view";
+import { UndoRemoval } from "./undo";
 
 export const metadata: Metadata = { title: "Carrinho", robots: { index: false } };
 
@@ -26,6 +27,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     <div className="space-y-5">
       <PageHeader title="Carrinho" description={items.length ? `${items.length} ${items.length === 1 ? "produto" : "produtos"} · ${formatBRL(cart!.total)}` : "Seus produtos ficam guardados aqui até você enviar o pedido."} />
       {missing > 0 && <Alert tone="warning" title={missing === 1 ? "1 produto ficou de fora" : `${missing} produtos ficaram de fora`}>Acabou o estoque ou a quantidade do pedido anterior não está disponível agora.</Alert>}
+      <UndoRemoval items={items.map(({ id, name, quantity }) => ({ id, name, quantity }))} />
       {items.length ? (
         <CartView cart={cart!} recipient={session.customer!.trade_name || session.customer!.legal_name}
           addresses={addresses.data.map((a) => ({ id: a.id, label: a.label, lines: [a.recipient, ...addressLines(a)] }))} />

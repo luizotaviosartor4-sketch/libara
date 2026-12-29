@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Badge, ButtonLink, buttonClass, Card } from "@/components/ui";
+import { Fold } from "@/components/ui/fold";
 import { PageHeader } from "@/components/ui/page-header";
 import { can, requireStaff } from "@/lib/auth/session";
 import { ACTIVITY_LABEL, whatsappUrl } from "@/lib/crm/leads";
@@ -103,11 +104,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Abre o painel de scripts; quem envia a mensagem é a pessoa. */}
-          {wa && <WhatsAppButton entity="lead" id={id} name={lead.company_name ?? "Loja"} className={buttonClass("outlineInverted")}>WhatsApp</WhatsAppButton>}
+          {wa && <WhatsAppButton entity="lead" id={id} name={lead.company_name ?? "Loja"} className={buttonClass(suggested ? "outlineInverted" : "primary")}>WhatsApp</WhatsAppButton>}
           {call && <a href={`tel:+55${call}`} className={buttonClass("outlineInverted")}>Ligar</a>}
           {lead.opportunity_id && writes && <HandoffButton mode={handoff} variant={suggested ? "primary" : "outlineInverted"} opportunityId={lead.opportunity_id} name={lead.company_name ?? "Loja"} ownerId={lead.owner_id} sdr={lead.sdr_name} closers={closers.data!} />}
-          {writes && <ButtonLink href={`/admin/aquisicao/${id}/editar`} variant={converts || suggested ? "outlineInverted" : "primary"}>Editar</ButtonLink>}
-          {converts && <ButtonLink href={`/admin/aquisicao/${id}/converter`} variant={suggested ? "outlineInverted" : "primary"}>Transformar em cliente</ButtonLink>}
+          {writes && <ButtonLink href={`/admin/aquisicao/${id}/editar`} variant="outlineInverted">Editar</ButtonLink>}
+          {converts && <ButtonLink href={`/admin/aquisicao/${id}/converter`} variant="outlineInverted">Transformar em cliente</ButtonLink>}
         </div>
       </PageHeader>
       {lead.handoff_note && active && (
@@ -124,34 +125,31 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       {lead.status === "discarded" && (
         <Alert tone="warning" title="Lead perdido">Motivo: {lead.discard_reason}. Para retomar, mude a etapa do funil.</Alert>
       )}
-
+      <Card className="grid grid-cols-2 gap-4 p-5 text-sm">
+        <div><p className="text-neutral-600">Próximo contato</p><p><NextContact at={lead.next_contact_at} /></p></div>
+        <div><p className="text-neutral-600">Último contato</p><p>{lead.last_contact_at ? formatDateTime(lead.last_contact_at) : "Nenhum registrado"}</p></div>
+      </Card>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {writes && <ActivityForm target={{ lead_id: id }} open={lead.status === "open"} blocked={blocked} />}
-          {lead.status === "open" && can(session, "lots.read") && <BuyerCard target="lead" id={id} canEdit={writes} />}
-          {sells && <ProposalsCard column="lead_id" id={id} newHref={lead.opportunity_id && lead.status !== "discarded" ? `/admin/negociacoes/nova?negociacao=${lead.opportunity_id}` : null} />}
-          <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "lead", id }}
-            team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: p.full_name || String(p.email) }))} />
-          <Timeline events={events} />
-        </div>
-        <div className="space-y-6">
-          <Card className="space-y-3 p-5 text-sm">
-            <h2 className="text-base font-semibold text-navy-950">Contatos</h2>
-            <div><p className="text-neutral-600">Próximo</p><p><NextContact at={lead.next_contact_at} /></p></div>
-            <div><p className="text-neutral-600">Último</p><p>{lead.last_contact_at ? formatDateTime(lead.last_contact_at) : "Nenhum contato registrado"}</p></div>
-          </Card>
           {moves && lead.opportunity_id && currentStage && (
             <StageForm key={currentStage.id} opportunityId={lead.opportunity_id} current={currentStage.id} stages={stages.data!.filter((s) => s.is_lost || !locked || s.closing === deal.closing)} />
           )}
-          <Card className="p-5">
-            <h2 className="font-semibold text-navy-950">Dados do lead</h2>
-            <dl className="mt-3 space-y-3 text-sm">
+          <Fold title="Dados do lead" note={`${facts.filter(([, v]) => v).length} de ${facts.length} preenchidos`}>
+            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               {facts.map(([label, value]) => (
                 <div key={label}><dt className="text-neutral-600">{label}</dt>
                   <dd className="whitespace-pre-line break-words text-neutral-900">{value || "Não informado"}</dd></div>
               ))}
             </dl>
-          </Card>
+          </Fold>
+          {lead.status === "open" && can(session, "lots.read") && <BuyerCard target="lead" id={id} canEdit={writes} />}
+          {sells && <ProposalsCard column="lead_id" id={id} newHref={lead.opportunity_id && lead.status !== "discarded" ? `/admin/negociacoes/nova?negociacao=${lead.opportunity_id}` : null} />}
+          <Tasks compact tasks={tasks} me={session.userId} canManage={can(session, "tasks.manage")} related={{ type: "lead", id }}
+            team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: p.full_name || String(p.email) }))} />
+        </div>
+        <div className="space-y-6">
+          <Timeline events={events} />
           <OriginCard entity="lead" id={id} name={lead.company_name ?? "Loja"} data={lead} canEdit={writes} />
         </div>
       </div>

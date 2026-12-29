@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Building2, CircleCheck, Factory, Filter, Handshake, Home, Menu, Package, Plus, ShoppingCart, Target, Users, Warehouse, type LucideIcon,
+  Building2, CircleCheck, Factory, Filter, Handshake, Home, Menu, MessageCircle, Package, Plus, ShoppingCart, Target, Users, Warehouse, type LucideIcon,
 } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
@@ -13,7 +13,7 @@ import { isActive } from "./admin-nav";
 
 /** Atalhos da barra, em ordem de preferência: aparecem os primeiros que a pessoa pode abrir. */
 const SHORTCUTS: [string, string, LucideIcon][] = [
-  ["/admin/funil", "Funil", Filter], ["/admin/pedidos", "Pedidos", ShoppingCart], ["/admin/clientes", "Clientes", Building2],
+  ["/admin/aquisicao", "Leads", Target], ["/admin/whatsapp", "WhatsApp", MessageCircle], ["/admin/funil", "Funil", Filter], ["/admin/pedidos", "Pedidos", ShoppingCart], ["/admin/clientes", "Clientes", Building2],
   ["/admin/estoque", "Estoque", Warehouse], ["/admin/produtos", "Produtos", Package], ["/admin/equipe", "Tarefas", Users],
 ];
 const CREATE_ICON: Record<string, LucideIcon> = { lead: Target, proposal: Handshake, order: ShoppingCart, product: Package, supplier: Factory, task: CircleCheck };

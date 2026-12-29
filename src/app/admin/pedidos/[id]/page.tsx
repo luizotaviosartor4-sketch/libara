@@ -101,7 +101,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
         {issue && <Alert tone="error" title="Ocorrência em aberto">{o.issue_reason}</Alert>}
         {cancelled && <Alert tone="warning" title="Pedido cancelado">{o.cancel_reason}{Number(o.paid_total) > 0 && ` O cliente já tinha pago ${formatBRL(o.paid_total)}: combine a devolução com ele.`}</Alert>}
-        {status === "pending" && pendingCustomer && <Alert tone="warning" title="Cadastro aguardando aprovação">Aprove o cliente em CRM para poder confirmar a venda. <Link href={`/admin/clientes/${o.customer_id}`} className="font-medium underline">Abrir cliente</Link></Alert>}
+        {status === "pending" && pendingCustomer && <Alert tone="warning" title="Cadastro aguardando aprovação">Aprove o cliente em Clientes para poder confirmar a venda. <Link href={`/admin/clientes/${o.customer_id}`} className="font-medium underline">Abrir cliente</Link></Alert>}
         {status === "pending" && !pendingCustomer && <Alert tone="info" title={fromStore ? "Pedido feito na loja" : "Ainda não é venda"}>{fromStore ? "Combine o frete e o pagamento com o lojista e confirme a venda. O estoque já está reservado." : "Só entra no faturamento quando você confirma. O estoque disponível já está reservado."}</Alert>}
         {o.missing_count > 0 && <Alert tone="warning" title={`Falta mercadoria de ${o.missing_count} ${o.missing_count === 1 ? "produto" : "produtos"}`}><span className="block">Quando a mercadoria entrar no estoque, reserve para este pedido.</span>{(canSell || canMove) && <ReserveButton id={id} />}</Alert>}
 

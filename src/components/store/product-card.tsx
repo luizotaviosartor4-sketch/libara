@@ -6,6 +6,7 @@ import type { Buyable } from "@/lib/store";
 import type { Price } from "@/lib/store-data";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { CartControl } from "./cart-control";
+import { FavoriteButton } from "./favorite-button";
 
 /** Colunas da vitrine usadas nos cartões. */
 export const CARD_COLUMNS = "id, name, slug, sku, unit, allow_fraction, min_order_qty, order_multiple, category_name, availability, cover_image, public_price";
@@ -29,11 +30,11 @@ export function PriceText({ price, unit, note, large }: { price: Price | undefin
   );
 }
 
-export function ProductCard({ p, price, note, quantity }: { p: CardRow; price: Price | undefined; note: string; /** Ausente: quem olha não pode comprar. */ quantity?: number }) {
+export function ProductCard({ p, price, note, quantity, favorite }: { p: CardRow; price: Price | undefined; note: string; /** Ausente: quem olha não pode comprar. */ quantity?: number; favorite?: boolean }) {
   const sold = p.availability === "out_of_stock";
   const b = toBuyable(p);
   return (
-    <li className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+    <li className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
       <Link href={`/loja/${p.slug}`} className="flex flex-1 flex-col transition active:scale-[0.98]">
         <span className="relative block">
           <ProductPhoto path={p.cover_image} alt="" className={cn(sold && "opacity-60 grayscale")} />
@@ -46,6 +47,7 @@ export function ProductCard({ p, price, note, quantity }: { p: CardRow; price: P
           {minText(b) && <span className="mt-1 text-xs text-neutral-600">{minText(b)}</span>}
         </span>
       </Link>
+      {quantity !== undefined && <FavoriteButton id={p.id!} name={p.name!} on={Boolean(favorite)} className="absolute right-1 top-1" />}
       {quantity !== undefined && !sold && price && <div className="px-3.5 pb-3.5"><CartControl product={b} quantity={quantity} /></div>}
     </li>
   );

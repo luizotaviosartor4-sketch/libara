@@ -9,7 +9,7 @@ import { leadOptions } from "../aquisicao/options";
 import { Board } from "./board";
 import { FilterSelect } from "./filter-select";
 
-export const metadata: Metadata = { title: "Funil comercial" };
+export const metadata: Metadata = { title: "Funil" };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const PER_STAGE = 100; // o banco limita a 100; os totais contam a etapa inteira
@@ -47,7 +47,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
       <section className="hero">
         <HeroArt />
         <div className="stagger-list relative">
-          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Funil comercial</h1>
+          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Funil</h1>
           <p className="mt-1.5 text-sm text-navy-100">
             {openCount.toLocaleString("pt-BR")} {openCount === 1 ? "loja em aberto" : "lojas em aberto"}
             {openValue > 0 && <> · potencial de {formatBRL(openValue)} por mês</>}
@@ -72,7 +72,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
           <StoreScene className="mx-auto w-52" />
           <h2 className="mt-4 text-lg font-semibold text-navy-950">{filtered ? "Nenhuma loja com esses filtros" : "Seu funil começa com o primeiro lead"}</h2>
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-neutral-600">
-            {filtered ? "Mude a busca, o responsável ou o segmento." : "Cada loja cadastrada na Aquisição entra aqui sozinha, em “Lead identificado”."}
+            {filtered ? "Mude a busca, o responsável ou o segmento." : "Cada loja cadastrada em Leads entra aqui sozinha, em “Lead identificado”."}
           </p>
           {filtered
             ? <ButtonLink href="/admin/funil" variant="outline" className="mt-5">Limpar filtros</ButtonLink>

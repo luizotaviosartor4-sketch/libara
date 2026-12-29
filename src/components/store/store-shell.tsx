@@ -7,6 +7,7 @@ import { ClipboardList, LayoutDashboard, ShoppingCart, Store, UserRound, type Lu
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { SignOutButton } from "@/components/layout/user-menu";
 import { ButtonLink, Logo } from "@/components/ui";
+import { CartBar } from "@/components/store/cart-bar";
 import { rememberTrack } from "@/components/store/lead-fields";
 import { cn } from "@/lib/utils/format";
 
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils/format";
 const Saving = createContext<{ saving: boolean; track: (delta: 1 | -1) => void }>({ saving: false, track: () => {} });
 export const useCartSaving = () => useContext(Saving);
 
-const BAR_LINK = "rounded-lg px-2 py-2 text-sm min-[24rem]:px-3 font-medium text-white transition hover:bg-white/10 active:scale-95 lg:text-neutral-700 lg:hover:bg-neutral-100";
+const BAR_LINK = "rounded-lg px-2 py-3 text-sm min-[24rem]:px-3 font-medium text-white transition hover:bg-white/10 active:scale-95 lg:text-neutral-700 lg:hover:bg-neutral-100";
 const FOOTER = [["/vender-estoque", "Vender estoque parado"], ["/calculadora", "Calculadora de revenda"], ["/privacidade", "Privacidade"]] as const;
 type Visitor = "visitor" | "staff" | "customer";
 const TABS: [string, string, LucideIcon][] = [["/loja", "Loja", Store], ["/conta/pedidos", "Pedidos", ClipboardList], ["/loja/carrinho", "Carrinho", ShoppingCart], ["/conta", "Conta", UserRound]];
@@ -22,12 +23,13 @@ const active = (href: string, path: string) =>
   href === "/conta" ? path === href : href === "/loja" ? path === href || (path.startsWith("/loja/") && path !== "/loja/carrinho") : path === href || path.startsWith(`${href}/`);
 
 /** Moldura da loja e da conta do lojista: barra da marca, atalhos embaixo no celular e em cima no computador. */
-export function StoreShell({ who, cart, showStore, children }: { who: Visitor; cart: number; showStore: boolean; children: React.ReactNode }) {
+export function StoreShell({ who, cart: { count: cart, total, min }, showStore, children }: { who: Visitor; cart: { count: number; total: number; min: number }; showStore: boolean; children: React.ReactNode }) {
   const path = usePathname();
   const [count, setCount] = useState(0);
   const track = useCallback((delta: 1 | -1) => setCount((n) => n + delta), []);
   const saving = useMemo(() => ({ saving: count > 0, track }), [count, track]);
   const customer = who === "customer";
+  const bar = customer && cart > 0 && path === "/loja";
   useEffect(() => { rememberTrack(); }, []);
   const badge = (className: string) => cart > 0 && (
     <span key={cart} aria-hidden className={cn("animate-pop absolute grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold tabular-nums text-navy-950", className)}>{cart > 99 ? "99+" : cart}</span>
@@ -39,7 +41,7 @@ export function StoreShell({ who, cart, showStore, children }: { who: Visitor; c
         <NavigationProgress full />
         <header className="top-bar sticky top-0 z-20 bg-navy-950 text-white lg:border-b lg:border-neutral-200/80 lg:bg-white/85 lg:text-neutral-700 lg:backdrop-blur">
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 pl-5 pr-4 sm:px-8 lg:h-16">
-            <Link href="/" aria-label="LIBARA, início"><span className="block lg:hidden"><Logo size="sm" inverted /></span><span className="hidden lg:block"><Logo /></span></Link>
+            <Link href="/" aria-label="LIBARA, início" className="hit"><span className="block lg:hidden"><Logo size="sm" inverted /></span><span className="hidden lg:block"><Logo /></span></Link>
             <span className="flex-1" />
             {customer ? (
               <>
@@ -68,14 +70,15 @@ export function StoreShell({ who, cart, showStore, children }: { who: Visitor; c
           </div>
         </header>
         <main className="stagger-page mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-6 sm:px-8 sm:pt-8">{children}</main>
-        <footer className={cn("border-t border-neutral-200/80 bg-white", customer && "max-lg:pb-24")}>
+        <footer className={cn("border-t border-neutral-200/80 bg-white", customer && "max-lg:pb-28", (bar || path.startsWith("/loja/")) && customer && "max-lg:pb-48")}>
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-sm text-neutral-600 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <span className="self-start sm:self-auto"><Logo size="sm" /></span>
             <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 gap-y-1">
-              {FOOTER.map(([href, label]) => <Link key={href} href={href} className="py-1 hover:text-navy-950 hover:underline">{label}</Link>)}
+              {FOOTER.map(([href, label]) => <Link key={href} href={href} className="py-2.5 hover:text-navy-950 hover:underline">{label}</Link>)}
             </nav>
           </div>
         </footer>
+        {bar && <CartBar count={cart} total={total} min={min} saving={count > 0} />}
         {customer && (
           <nav aria-label="Atalhos do celular" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid h-[4.25rem] max-w-md grid-cols-4 items-center rounded-[1.6rem] bg-navy-950 px-1.5 shadow-[0_16px_40px_-8px_rgb(0_0_0/0.5)] ring-1 ring-white/10 lg:hidden">
             {TABS.map(([href, label, Icon]) => {

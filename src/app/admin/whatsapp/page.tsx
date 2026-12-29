@@ -13,7 +13,7 @@ import { Avatar } from "../clientes/parts";
 import { WhatsAppButton } from "./button";
 import { ArchiveButton, CopyButton, ScriptButton, ScriptNotices } from "./script-controls";
 
-export const metadata: Metadata = { title: "WhatsApp e scripts" };
+export const metadata: Metadata = { title: "WhatsApp" };
 
 const PATH = "/admin/whatsapp", LIMIT = 30;
 const WHO: Record<string, ScriptAudience> = { lojas: "buyer", clientes: "customer", fornecedores: "supplier" };
@@ -37,7 +37,7 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
             {([[false, "Conversar"], [true, "Nossos scripts"]] as const).map(([t, l]) => <Link key={l} href={href(t)} scroll={false} aria-current={t === scripts ? "page" : undefined} className={cn(pill, t === scripts ? "bg-accent-500 text-navy-950" : "text-white hover:bg-white/10")}>{l}</Link>)}
           </nav>
           <nav aria-label="Com quem" className="mt-3 flex max-w-md flex-wrap gap-2">
-            {Object.entries(WHO).map(([w, a]) => <Link key={w} href={href(scripts, w)} scroll={false} aria-current={w === who ? "page" : undefined} className={cn("grid h-9 place-items-center rounded-full px-3.5 text-sm font-medium ring-1 ring-inset transition active:scale-95", w === who ? "bg-white text-navy-950 ring-white" : "text-white ring-white/25 hover:bg-white/10")}>{SCRIPT_AUDIENCES[a]}</Link>)}
+            {Object.entries(WHO).map(([w, a]) => <Link key={w} href={href(scripts, w)} scroll={false} aria-current={w === who ? "page" : undefined} className={cn("grid h-9 pointer-coarse:h-11 place-items-center rounded-full px-3.5 text-sm font-medium ring-1 ring-inset transition active:scale-95", w === who ? "bg-white text-navy-950 ring-white" : "text-white ring-white/25 hover:bg-white/10")}>{SCRIPT_AUDIENCES[a]}</Link>)}
           </nav>
           {!scripts && <div className="mt-4 max-w-md"><SearchBox path={PATH} params={who === "lojas" ? {} : { com: who }} q={q} label="Buscar pessoa" placeholder="Nome, cidade ou telefone" /></div>}
         </div>

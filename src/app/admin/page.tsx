@@ -7,13 +7,14 @@ import { PERIODS } from "@/lib/crm/dashboard";
 import { monthName } from "@/lib/intel";
 import { shortBRL, type OrdersSummary } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
+import { Fold } from "@/components/ui/fold";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { MonthGoal } from "./month-goal";
 import { Performance } from "./performance";
 import { DashboardFilters, Sales } from "./sales";
 
 // "absolute": o template do layout só vale para os segmentos filhos.
-export const metadata: Metadata = { title: { absolute: "Dashboard · LIBARA OS" } };
+export const metadata: Metadata = { title: { absolute: "Início · LIBARA OS" } };
 
 type CountResult = PromiseLike<{ count: number | null; error: { message: string } | null }>;
 
@@ -97,7 +98,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <HeroArt />
         <div className="stagger-list relative">
           <p className="text-sm text-navy-200">{today}</p>
-          <h1 className="mt-0.5 pr-16 text-2xl font-bold leading-tight sm:text-3xl">{firstName ? `Olá, ${firstName}` : "Dashboard"}</h1>
+          <h1 className="mt-0.5 pr-16 text-2xl font-bold leading-tight sm:text-3xl">{firstName ? `Olá, ${firstName}` : "Início"}</h1>
           {seesSales && deals ? (
             <div className="mt-6">
               <p className="text-sm text-navy-100">Vendido em {monthName(new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }))}</p>
@@ -140,9 +141,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </section>
 
       {seesSales && can(session, "reports.view") && <MonthGoal userId={session.userId} />}
-      {(seesLeads || seesSales) && <DashboardFilters period={period} owner={id("responsavel")} segment={id("segmento")} />}
-      {seesSales && <Sales period={period} owner={id("responsavel")} segment={id("segmento")} canSell={can(session, "sales.write")} />}
-      {seesLeads && <Performance period={period} owner={id("responsavel")} segment={id("segmento")} canWrite={can(session, "crm.write")} />}
+      {(seesLeads || seesSales) && (
+        // Com filtro no endereço, a pessoa estava olhando os números: continua aberto.
+        <Fold plain title="Números em detalhe" note={[seesSales && "Vendas", seesSales && "produtos", seesSales && "clientes", seesLeads && (seesSales ? "funil" : "Funil"), "equipe"].filter(Boolean).join(", ")} open={["periodo", "responsavel", "segmento"].some((k) => k in sp)}>
+          <div className="space-y-6">
+            <DashboardFilters period={period} owner={id("responsavel")} segment={id("segmento")} />
+            {seesSales && <Sales period={period} owner={id("responsavel")} segment={id("segmento")} canSell={can(session, "sales.write")} />}
+            {seesLeads && <Performance period={period} owner={id("responsavel")} segment={id("segmento")} canWrite={can(session, "crm.write")} />}
+          </div>
+        </Fold>
+      )}
 
       {pendingSteps > 0 && (
         <Card className="p-6">

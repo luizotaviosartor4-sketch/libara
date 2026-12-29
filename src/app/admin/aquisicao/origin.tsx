@@ -1,4 +1,5 @@
-import { Badge, Card } from "@/components/ui";
+import { Badge } from "@/components/ui";
+import { Fold } from "@/components/ui/fold";
 import { CONTACT_KINDS, LEGAL_BASES, type ContactKind, type LegalBasis } from "@/lib/acquisition";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
@@ -22,9 +23,8 @@ export async function OriginCard({ entity, id, name, data, canEdit }: { entity: 
     ["Etiquetas", data.tags?.length ? <span className="mt-1 flex flex-wrap gap-1.5">{data.tags.map((t) => <Badge key={t}>{t}</Badge>)}</span> : "Nenhuma"],
   ];
   return (
-    <Card className="p-5 text-sm">
-      <h2 className="text-base font-semibold text-navy-950">Origem e privacidade</h2>
-      <dl className="mt-3 space-y-3">{facts.map(([l, v]) => <div key={l}><dt className="text-neutral-600">{l}</dt><dd className="break-words text-neutral-900">{v}</dd></div>)}</dl>
+    <Fold title="Origem e privacidade" note={data.source || "Origem não informada"} className="text-sm">
+      <dl className="space-y-3">{facts.map(([l, v]) => <div key={l}><dt className="text-neutral-600">{l}</dt><dd className="break-words text-neutral-900">{v}</dd></div>)}</dl>
       {captures.data!.length > 0 && (
         <div className="mt-4 border-t border-neutral-100 pt-4">
           <h3 className="font-medium text-neutral-900">Formulários enviados</h3>
@@ -38,6 +38,6 @@ export async function OriginCard({ entity, id, name, data, canEdit }: { entity: 
         </div>
       )}
       {canEdit && <div className="mt-4 border-t border-neutral-100 pt-4"><BlockButton entity={entity} id={id} name={name} blocked={Boolean(data.blocked_at)} /></div>}
-    </Card>
+    </Fold>
   );
 }
