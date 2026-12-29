@@ -192,7 +192,7 @@ Produtos. Consultas em `20270103000100_os_kpis.sql`; regras e textos em `src/lib
 - [x] Parte 1: lotes de fornecedores (cadastro, análise, publicação, reserva, arquivos, histórico) e calculadora de revenda.
 - [x] Parte 2: perfil do comprador, combinação lote × lojista com nota explicada, preços de mercado e importação de lotes por CSV.
 - [x] Parte 3: captação de fornecedores, páginas públicas com formulário, campanhas, consentimento, privacidade, importação com registro de erros e exportação. Publicada.
-- [x] Importação por PDF e painel do WhatsApp com scripts. Construídos e testados; falta publicar.
+- [x] Importação por PDF e painel do WhatsApp com scripts. Publicados.
 - [ ] Parte 4: acesso do fornecedor (com envio de planilha por ele), comissões, projetado × negociado × realizado e assistente com IA.
 
 Premissas da Parte 1:
