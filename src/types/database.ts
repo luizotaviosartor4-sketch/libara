@@ -5990,6 +5990,7 @@ export type Database = {
         }
         Returns: number
       }
+      brand_by_name: { Args: { p_name: string }; Returns: string }
       buyer_demand: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6111,6 +6112,10 @@ export type Database = {
       }
       import_contacts: { Args: { p_rows: Json; p_run: Json }; Returns: number }
       import_lots: { Args: { p_rows: Json }; Returns: number }
+      import_products: {
+        Args: { p_rows: Json; p_supplier?: string }
+        Returns: number
+      }
       intel_customers: {
         Args: {
           p_days?: number
@@ -6570,6 +6575,10 @@ export type Database = {
       }
       set_order_shipping: {
         Args: { p_amount: number; p_id: string }
+        Returns: undefined
+      }
+      set_product_brand: {
+        Args: { p_name: string; p_product: string }
         Returns: undefined
       }
       set_product_cost: {

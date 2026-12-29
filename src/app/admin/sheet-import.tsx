@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileSpreadsheet, TriangleAlert } from "lucide-react";
 import { cellText, decodeText, findHeader, guessColumns, parseCsv, type SheetField } from "@/lib/crm/import";
 import type { PdfRecord, PdfText } from "@/lib/crm/pdf";
+import { Field, Select } from "@/components/ui";
 import { cn } from "@/lib/utils/format";
 
 /** Peças das importações de planilha (leads e lotes). */
@@ -46,7 +47,7 @@ export async function readPdfRecords(file: File, fields: readonly SheetField[]):
   return found.kind === "table" ? rowsToRecords(found.rows, guessColumns(found.rows[0]!, fields)) : pdfRecords(pages);
 }
 
-export async function readSheetFile(file: File, fields: readonly SheetField[], allowPdf = false): Promise<SheetData> {
+export async function readSheetFile(file: File, fields: readonly SheetField[], allowPdf = false, pdfTable?: { nameField: string; empty: string }): Promise<SheetData> {
   let header = 0, pdf: SheetData["pdf"];
   if (!isPdf(file) && file.size > MAX_BYTES) throw new SheetError("O arquivo passa de 5 MB. Deixe só a lista e tente de novo.");
   let rows: string[][];
@@ -57,8 +58,8 @@ export async function readSheetFile(file: File, fields: readonly SheetField[], a
   } else if (/\.(csv|txt|tsv)$/i.test(file.name)) {
     rows = parseCsv(decodeText(new Uint8Array(await file.arrayBuffer())));
   } else if (allowPdf && isPdf(file)) {
-    const pages = await readPdfPages(file), { pdfRows } = await import("@/lib/crm/pdf"), found = pdfRows(pages, fields);
-    if (!found) throw new SheetError(PDF_EMPTY);
+    const pages = await readPdfPages(file), { pdfRows } = await import("@/lib/crm/pdf"), found = pdfRows(pages, fields, pdfTable?.nameField);
+    if (!found) throw new SheetError(pdfTable?.empty ?? PDF_EMPTY);
     rows = found.rows; pdf = found.kind;
   } else {
     throw new SheetError(allowPdf ? "Use um arquivo PDF, .xlsx (Excel) ou .csv. No Google Planilhas: Arquivo → Fazer download." : "Use um arquivo .xlsx (Excel) ou .csv. No Google Planilhas: Arquivo → Fazer download.");
@@ -95,6 +96,21 @@ export function SheetDrop({ note, pdf, onFile }: { note: string; pdf?: boolean; 
         <input type="file" accept={`${pdf ? ".pdf,application/pdf," : ""}.xlsx,.csv,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`} className="sr-only"
           onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
+  );
+}
+
+/** Escolha da coluna de um campo, com um exemplo do que há nela. */
+export function ColumnSelect({ id, label, sheet, value, error, disabled, onPick }: { id: string; label: string; sheet: SheetData; value?: number; error?: string; disabled?: boolean; onPick: (column?: number) => void }) {
+  return (
+    <Field label={label} htmlFor={`col-${id}`} error={error}>
+      <Select id={`col-${id}`} value={value ?? ""} disabled={disabled} onChange={(e) => onPick(e.target.value === "" ? undefined : Number(e.target.value))}>
+        <option value="">Não importar</option>
+        {sheet.rows[sheet.header]!.map((title, i) => {
+          const sample = sheet.rows.slice(sheet.header + 1).find((r) => r[i]?.trim())?.[i]?.trim();
+          return (title.trim() || sample) && <option key={i} value={i}>{title.trim() || `Coluna ${i + 1}`}{sample ? ` (ex.: ${sample.slice(0, 24)})` : ""}</option>;
+        })}
+      </Select>
+    </Field>
   );
 }
 

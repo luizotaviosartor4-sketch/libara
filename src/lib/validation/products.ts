@@ -17,6 +17,7 @@ export const productSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(200, "Máximo de 200 caracteres"),
   sku: z.string().trim().max(40, "Máximo de 40 caracteres").regex(/^[A-Za-z0-9._/-]*$/, "Use só letras sem acento, números, ponto e hífen"),
   category_id: optionalId,
+  brand: optionalText(80).optional(),
   base_price: money.refine((v) => v !== null && v > 0, "Informe o preço de venda"),
   suggested_retail_price: money,
   cost: money.optional(),

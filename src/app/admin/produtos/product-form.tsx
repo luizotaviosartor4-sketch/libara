@@ -10,8 +10,8 @@ import { cn, formatBRL } from "@/lib/utils/format";
 import type { Option } from "../aquisicao/options";
 import { saveProductAction } from "./actions";
 
-export function ProductForm({ id, initial = {}, categories, suppliers, cost: costMode, back }: {
-  id?: string; initial?: Record<string, string>; categories: Option[]; back: string;
+export function ProductForm({ id, initial = {}, categories, brands, suppliers, cost: costMode, back }: {
+  id?: string; initial?: Record<string, string>; categories: Option[]; brands: string[]; back: string;
   /** Ausente: a pessoa não pode escolher fornecedor (ou é edição, feita na ficha). */
   suppliers?: Option[];
   /** "hidden": sem acesso a custo. "locked": já calculado pelas compras. */
@@ -54,6 +54,8 @@ export function ProductForm({ id, initial = {}, categories, suppliers, cost: cos
             </Field>
             {!categories.length && <p className="mt-1 text-xs text-neutral-600">Nenhuma categoria ainda. <Link href="/admin/configuracoes/categorias" className="font-medium text-accent-700 hover:underline">Cadastrar categorias</Link></p>}
           </div>
+          {text("brand", "Marca", { maxLength: 80, list: "marcas", autoComplete: "off", hint: "Escolha uma ou escreva uma nova.", wide: true })}
+          <datalist id="marcas">{brands.map((b) => <option key={b} value={b} />)}</datalist>
           {text("short_description", "Resumo", { maxLength: 200, placeholder: "Uma frase sobre o produto", wide: true })}
           <Field label="Descrição" htmlFor="description" error={err.description} className="sm:col-span-2">
             <textarea id="description" name="description" rows={3} maxLength={4000} defaultValue={initial.description} placeholder="Material, tamanhos, cores" className={inputClass} />

@@ -20,6 +20,12 @@ export function withDescendants(rows: CategoryRow[], id: string): string[] {
   return rows.slice(start, end).map((r) => r.id);
 }
 
+export async function brandNames(supabase: Awaited<ReturnType<typeof createClient>>): Promise<string[]> {
+  const { data, error } = await supabase.from("brands").select("name").eq("active", true).order("name").limit(1000);
+  if (error) throw new Error(error.message);
+  return data.map((b) => b.name);
+}
+
 export async function supplierOptions(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Option[]> {
   const { data, error } = await supabase.from("v_suppliers").select("id, name").eq("active", true).order("name").limit(1000);
   if (error) throw new Error(error.message);

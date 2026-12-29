@@ -277,10 +277,11 @@ const table = (records: PdfRecord[]) => {
   const keys = KEYS.filter((k) => k === "company_name" || (k !== "trade_name" && records.some((r) => r[k])));
   return [keys.map((k) => TITLES[k]), ...records.map((r) => keys.map((k) => (k === "company_name" ? r.company_name ?? r.trade_name : r[k]) ?? ""))];
 };
-export function pdfRows(pages: PdfText[][], fields: readonly { id: string; titles: readonly string[] }[]): PdfRows | null {
-  const rows = readTable(toLines(pages), new Set(fields.flatMap((f) => f.titles)), new Set(fields.find((f) => f.id === "company_name")?.titles));
+/** nameField: o campo que dá nome à linha. Fora das listas de empresas, só vale uma tabela com títulos. */
+export function pdfRows(pages: PdfText[][], fields: readonly { id: string; titles: readonly string[] }[], nameField = "company_name"): PdfRows | null {
+  const rows = readTable(toLines(pages), new Set(fields.flatMap((f) => f.titles)), new Set(fields.find((f) => f.id === nameField)?.titles));
   if (rows) return { rows, kind: "table" };
-  const records = pdfRecords(pages);
+  const records = nameField === "company_name" ? pdfRecords(pages) : [];
   return records.length ? { rows: table(records), kind: "records" } : null;
 }
 /** Para escolher uma empresa só (cadastro de um fornecedor): tabela vira fichas também. */
