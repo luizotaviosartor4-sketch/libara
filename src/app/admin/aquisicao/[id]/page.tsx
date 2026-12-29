@@ -16,6 +16,7 @@ import { Tasks } from "../../equipe/tasks";
 import { BuyerCard } from "../../lotes/buyer-card";
 import { handoffEvent, Timeline, type TimelineEvent } from "../timeline";
 import { HandoffButton, type HandoffMode } from "../../funil/handoff";
+import { WhatsAppButton } from "../../whatsapp/button";
 import { OriginCard } from "../origin";
 import { ActivityForm, StageForm } from "./panels";
 
@@ -66,7 +67,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   const blocked = lead.blocked_at !== null;
-  const wa = blocked ? null : whatsappUrl(lead.whatsapp);
+  const wa = blocked ? null : whatsappUrl(lead.whatsapp ?? lead.phone);
   const call = blocked ? null : (lead.phone ?? lead.whatsapp);
   const currentStage = stages.data!.find((s) => s.code === lead.stage_code);
   // A loja muda de parte do funil com "Passar" e "Devolver"; o banco confere as mesmas regras.
@@ -101,8 +102,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           <StageBadge code={lead.stage_code} name={lead.stage_name} />{lead.rating ? <RatingBadge rating={lead.rating} /> : <Badge>Sem classificação</Badge>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {/* Só abre o aplicativo: a mensagem é escrita e enviada pela pessoa. */}
-          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("outlineInverted")}>Abrir WhatsApp</a>}
+          {/* Abre o painel de scripts; quem envia a mensagem é a pessoa. */}
+          {wa && <WhatsAppButton entity="lead" id={id} name={lead.company_name ?? "Loja"} className={buttonClass("outlineInverted")}>WhatsApp</WhatsAppButton>}
           {call && <a href={`tel:+55${call}`} className={buttonClass("outlineInverted")}>Ligar</a>}
           {lead.opportunity_id && writes && <HandoffButton mode={handoff} variant={suggested ? "primary" : "outlineInverted"} opportunityId={lead.opportunity_id} name={lead.company_name ?? "Loja"} ownerId={lead.owner_id} sdr={lead.sdr_name} closers={closers.data!} />}
           {writes && <ButtonLink href={`/admin/aquisicao/${id}/editar`} variant={converts || suggested ? "outlineInverted" : "primary"}>Editar</ButtonLink>}

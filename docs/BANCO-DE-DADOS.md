@@ -19,6 +19,7 @@ testes ficam em `supabase/tests/`.
 | Equipe | `tasks` |
 | CRM | `pipeline_stages`, `leads`, `opportunities`, `opportunity_stage_history`, `opportunity_handoffs`, `crm_activities`, `proposals`, `proposal_items`, `sales_goals`, visão `v_leads` |
 | Captação | `supplier_leads`, `supplier_lead_history`, `campaigns`, `captures`, `import_runs`, `data_exports`, visão `v_supplier_leads` |
+| Scripts | `message_scripts` (script da empresa, perguntas de qualificação e biblioteca de mensagens de WhatsApp) |
 | Privacidade | `contact_consents`, `contact_blocks`, `privacy_requests`, `public_attempts` |
 
 ## Relacionamentos principais

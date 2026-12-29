@@ -103,7 +103,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               </p>
             </div>
           </div>
-          <div className="mt-6 flex max-w-md gap-2"><ContactShortcuts labels name={name} phone={c.phone} email={String(c.email)} /></div>
+          <div className="mt-6 flex max-w-md gap-2"><ContactShortcuts contact={{ entity: "customer", id }} labels name={name} phone={c.phone} email={String(c.email)} /></div>
         </div>
       </section>
 

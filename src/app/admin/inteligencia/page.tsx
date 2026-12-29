@@ -97,7 +97,7 @@ export default async function CustomersIntelPage({ searchParams }: { searchParam
                           {rhythmText(c)}
                         </p>
                         <div className="mt-auto flex items-center gap-2 pt-4">
-                          <ContactShortcuts name={c.name} phone={c.phone} email={null} />
+                          <ContactShortcuts contact={{ entity: "customer", id: c.id }} name={c.name} phone={c.phone} email={null} />
                           <Link href={`/admin/clientes/${c.id}`} className="group ml-auto inline-flex h-10 items-center gap-1.5 text-sm font-medium text-navy-950 hover:underline">Ver cliente<ArrowRight aria-hidden className="h-4 w-4 transition group-hover:translate-x-0.5" /></Link>
                         </div>
                       </Card>

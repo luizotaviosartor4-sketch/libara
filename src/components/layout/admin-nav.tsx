@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import {
-  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Megaphone, Package, PackageSearch, Settings,
+  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Megaphone, MessageCircle, Package, PackageSearch, Settings,
   ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse, type LucideIcon,
 } from "lucide-react";
 import type { VisibleNavItem } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils/format";
 
 const ICONS: Record<string, LucideIcon> = {
-  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Megaphone, Package, PackageSearch, Settings,
+  Boxes, Building2, Factory, FileBarChart, Filter, Gauge, Handshake, LayoutDashboard, Megaphone, MessageCircle, Package, PackageSearch, Settings,
   ShoppingCart, Sparkles, Target, TrendingUp, Truck, Users, Warehouse,
 };
 
