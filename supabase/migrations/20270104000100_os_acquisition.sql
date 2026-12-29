@@ -257,8 +257,14 @@ end $$;
 -- -----------------------------------------------------------------------------
 alter table public.crm_activities add column supplier_lead_id uuid references public.supplier_leads (id) on delete cascade;
 create index crm_activities_supplier_lead_idx on public.crm_activities (supplier_lead_id, occurred_at desc) where supplier_lead_id is not null;
-alter table public.crm_activities drop constraint crm_activities_check;
-alter table public.crm_activities add constraint crm_activities_check check (lead_id is not null or customer_id is not null or opportunity_id is not null or supplier_lead_id is not null);
+-- O nome e as colunas desta regra mudam entre bancos (o de produção veio do CRM antigo): aproveita a que existe.
+do $$
+declare v_name text; v_def text;
+begin
+  select conname, pg_get_constraintdef(oid) into strict v_name, v_def from pg_constraint where conrelid = 'public.crm_activities'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%(opportunity_id IS NOT NULL)%';
+  execute format('alter table public.crm_activities drop constraint %I', v_name);
+  execute format('alter table public.crm_activities add constraint %I %s', v_name, replace(v_def, '(opportunity_id IS NOT NULL)', '(opportunity_id IS NOT NULL) OR (supplier_lead_id IS NOT NULL)'));
+end $$;
 
 create or replace function public.crm_activities_block() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -481,7 +487,7 @@ create trigger audit_logs_immutable before delete or update on public.audit_logs
 create or replace function public.erase_contact(p_entity text, p_id uuid, p_reason text) returns void language plpgsql security definer set search_path = public as $$
 declare
   v_hashes text[]; v_gone constant text := 'Apagado a pedido da pessoa'; v_done boolean; v_person boolean; v_ids text[]; v_table text;
-  v_keys constant text[] := array['contact_name', 'email', 'phone', 'whatsapp', 'notes', 'description', 'handoff_note', 'blocked_reason', 'evidence_note'];
+  v_keys constant text[] := array['contact_name', 'email', 'phone', 'whatsapp', 'notes', 'description', 'handoff_note', 'blocked_reason', 'evidence_note', 'outcome'];
 begin
   if not public.has_permission('settings.write') then raise exception 'Você não tem permissão para apagar dados pessoais' using errcode = '42501'; end if;
   if length(trim(coalesce(p_reason, ''))) < 3 then raise exception 'Informe o motivo'; end if;
@@ -511,10 +517,11 @@ begin
 
   v_ids := array[p_id::text];
   if p_entity = 'lead' then v_ids := v_ids || array(select id::text from public.opportunities where lead_id = p_id) || array(select id::text from public.buyer_profiles where lead_id = p_id); end if;
+  v_ids := v_ids || array(select id::text from public.crm_activities where (p_entity = 'lead' and lead_id = p_id) or (p_entity = 'supplier_lead' and supplier_lead_id = p_id));
   perform set_config('libara.erasing', 'on', true);
   update public.audit_logs set old_data = old_data - v_keys - case when v_person then array['document', 'company_name', 'title'] else '{}' end,
     new_data = new_data - v_keys - case when v_person then array['document', 'company_name', 'title'] else '{}' end
-  where entity in (v_table, 'opportunities', 'buyer_profiles') and entity_id = any (v_ids);
+  where entity in (v_table, 'opportunities', 'buyer_profiles', 'crm_activities') and entity_id = any (v_ids);
   perform set_config('libara.erasing', 'off', true);
   perform public.log_action('contact.erased', v_table, p_id::text, jsonb_build_object('reason', left(trim(p_reason), 300)));
 end $$;
