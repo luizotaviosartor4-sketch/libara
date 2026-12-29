@@ -20,7 +20,7 @@ export default async function ImportLeadsPage({ searchParams }: { searchParams: 
   return (
     <div className="lg:max-w-3xl space-y-6">
       <Link href={buyer ? "/admin/aquisicao" : "/admin/captacao"} className="back-link">{buyer ? "Voltar para os leads" : "Voltar para a captação"}</Link>
-      <PageHeader title="Importar planilha" description="Traga sua lista do Excel ou do Google Planilhas. Você confere tudo antes de cadastrar.">
+      <PageHeader title="Importar PDF ou planilha" description="Traga sua lista em PDF, Excel ou Google Planilhas. Você confere tudo antes de cadastrar.">
         <nav aria-label="Quem está na lista" className="grid max-w-md grid-cols-2 rounded-2xl bg-white/10 p-1">
           {(["buyer", "supplier"] as const).map((a) => <Link key={a} href={`/admin/aquisicao/importar${a === "supplier" ? "?tipo=fornecedores" : ""}`} aria-current={a === audience ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-xl text-sm font-medium transition active:scale-95", a === audience ? "bg-accent-500 text-navy-950" : "text-white hover:bg-white/10")}>{AUDIENCES[a].label}</Link>)}
         </nav>
