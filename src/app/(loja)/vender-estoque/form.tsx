@@ -22,7 +22,7 @@ export function SupplierForm({ categories }: { categories: { id: string; name: s
   return (
     <Card className="p-5 sm:p-7">
       <h2 className="text-xl font-semibold text-navy-950">Conte o que está parado</h2>
-      <p className="mt-1 text-sm text-neutral-600">Leva 2 minutos. Sem custo e sem compromisso.</p>
+      <p className="mt-1 text-sm text-neutral-600">Leva poucos minutos.</p>
       <form onSubmit={submit} noValidate className="relative mt-5 space-y-7">
         <TrackFields />
         {state.error && <Alert tone="error">{state.error}</Alert>}

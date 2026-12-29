@@ -57,7 +57,7 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
             </div>
           </div>
           <div className="mt-5 grid max-w-4xl grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="col-span-2 lg:col-span-1"><SearchBox path={PATH} params={params} q={f.q} label="Buscar empresas" placeholder="Empresa, telefone, cidade ou produto" /></div>
+            <div className="col-span-2 lg:col-span-1"><SearchBox path={PATH} params={params} q={f.q} label="Buscar empresas" placeholder="Empresa, telefone ou produto" /></div>
             <FilterSelect path={PATH} name="etapa" label="Etapa" all="Em aberto" value={f.etapa} options={[{ id: "todas", name: "Todas" }, ...stages.map((s) => ({ id: s, name: SUPPLIER_STAGES[s].label }))]} />
             <FilterSelect path={PATH} name="estoque" label="Estoque" all="Qualquer" value={f.estoque} options={Object.entries(EVIDENCE).map(([id, e]) => ({ id, name: e.label }))} />
           </div>

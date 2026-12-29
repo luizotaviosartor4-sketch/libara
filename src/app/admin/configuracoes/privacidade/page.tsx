@@ -72,7 +72,7 @@ export default async function PrivacySettingsPage() {
       <Card className="p-5 sm:p-6">
         <h2 className="font-semibold text-navy-950">Contatos parados</h2>
         <p className="text-sm text-neutral-600">Quem não virou negócio e está sem contato há muito tempo. O sistema só mostra: apagar é decisão sua.</p>
-        <RetentionForm key={months} months={months} />
+        <RetentionForm months={months} />
         {!oldTotal ? <p className="mt-4 text-sm text-neutral-600">Nenhum contato parado há mais de {months} meses.</p> : (
           <>
             <p className="mt-4 text-sm font-medium text-neutral-900">{oldTotal.toLocaleString("pt-BR")} {oldTotal === 1 ? "contato passou" : "contatos passaram"} do prazo{oldTotal > old.length && `. Aqui estão os ${old.length} mais antigos`}</p>

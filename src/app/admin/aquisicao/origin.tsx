@@ -37,7 +37,7 @@ export async function OriginCard({ entity, id, name, data, canEdit }: { entity: 
           <ul className="mt-2 space-y-2">{consents.data!.map((c) => <li key={c.id} className="break-words text-neutral-700"><span className="font-medium text-neutral-900">{c.purpose === "alerts" ? (c.granted ? "Quer receber oportunidades" : "Não quer oportunidades") : c.granted ? "Aceita contato" : "Não quer contato"}</span><br />{formatDateTime(c.created_at)}{c.note && ` · ${c.note}`}</li>)}</ul>
         </div>
       )}
-      {canEdit && <div className="mt-4 border-t border-neutral-100 pt-4"><BlockButton key={String(Boolean(data.blocked_at))} entity={entity} id={id} name={name} blocked={Boolean(data.blocked_at)} /></div>}
+      {canEdit && <div className="mt-4 border-t border-neutral-100 pt-4"><BlockButton entity={entity} id={id} name={name} blocked={Boolean(data.blocked_at)} /></div>}
     </Card>
   );
 }

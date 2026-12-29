@@ -25,10 +25,10 @@ export function PublicCalculator() {
         <h2 className="text-xl font-semibold text-navy-950">Seus números</h2>
         <p className="mt-1 text-sm text-neutral-600">O resultado muda enquanto você digita.</p>
         <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
-          {FIELDS.map((f, i) => {
+          {FIELDS.map((f) => {
             const error = raw[f.key]?.trim() ? errors[f.key] : undefined;
             return (
-              <Field key={f.key} label={f.label} htmlFor={f.key} error={error} className={cn("flex flex-col justify-end", i === 0 && "col-span-2")}>
+              <Field key={f.key} label={f.label} htmlFor={f.key} error={error} className="flex flex-col justify-end">
                 <Input id={f.key} inputMode="decimal" autoComplete="off" value={raw[f.key] ?? ""} aria-invalid={Boolean(error)} onChange={(e) => setRaw({ ...raw, [f.key]: e.target.value })} />
               </Field>
             );

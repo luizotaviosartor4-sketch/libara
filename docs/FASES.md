@@ -191,8 +191,8 @@ Produtos. Consultas em `20270103000100_os_kpis.sql`; regras e textos em `src/lib
 
 - [x] Parte 1: lotes de fornecedores (cadastro, análise, publicação, reserva, arquivos, histórico) e calculadora de revenda.
 - [x] Parte 2: perfil do comprador, combinação lote × lojista com nota explicada, preços de mercado e importação de lotes por CSV.
-- [ ] Parte 3: funil do fornecedor, consentimento e base legal, páginas de captação e campanhas.
-- [ ] Parte 4: acesso do fornecedor, comissões e assistente com IA.
+- [x] Parte 3: captação de fornecedores, páginas públicas com formulário, campanhas, consentimento, privacidade, importação com registro de erros e exportação. Construída e testada; falta publicar.
+- [ ] Parte 4: acesso do fornecedor (com envio de planilha por ele), comissões, projetado × negociado × realizado e assistente com IA.
 
 Premissas da Parte 1:
 - A equipe da LIBARA cadastra os lotes. O acesso do próprio fornecedor fica para a Parte 4.
@@ -210,3 +210,14 @@ Premissas da Parte 2:
 - O que a loja não informou nunca elimina: vira "falta confirmar". Aderência não é chance de fechar e isso está escrito nas telas.
 - Pagamento e restrições de venda são texto livre: aparecem para confirmar, não entram na conta.
 - Planilha entra como rascunho e com estoque não verificado, qualquer que seja o conteúdo.
+
+Premissas da Parte 3:
+- Fornecedor em captação (`supplier_leads`) é separado de lojista (`leads`) e de fornecedor cadastrado (`suppliers`). Só vira fornecedor
+  por ação de alguém da equipe, com lote opcional em rascunho.
+- O que a empresa declara no site entra como "possível oportunidade". "Estoque confirmado" exige escrever como foi confirmado.
+- Atribuição: última campanha por onde a pessoa passou, prazo de 90 dias. Critério e prazo mudam em Campanhas, só por quem tem `settings.write`.
+- Custo por lead só aparece com gasto anotado. O sistema não cria anúncio, não lê plataformas e não envia mensagem.
+- Receber oportunidades é opcional e separado da autorização de contato. Ninguém é avisado sozinho: a equipe vê quem pediu.
+- Descadastro vale na hora e continua valendo se o contato voltar numa planilha. Exclusão espera alguém confirmar quem pediu, com prazo de 15 dias.
+- Prazo de revisão de contatos parados: 24 meses, só mostra a lista. O texto de `/privacidade` precisa de revisão jurídica.
+- Exportação exige `crm.export` e motivo, fica registrada, e quem pediu para não ser contatado sai sem telefone e e-mail.

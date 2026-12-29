@@ -84,7 +84,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
         </Card>
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <SpendCard list={spend.data!} months={months} sources={names} canEdit about="Anúncios, listas e ações. Use o nome da campanha como origem." />
-          <CaptureSettings key={`${r.model}-${r.window_days}-${open.supplier}-${open.buyer}`} model={r.model} days={r.window_days} supplier={open.supplier === true} buyer={open.buyer === true} canEdit={can(session, "settings.write")} />
+          <CaptureSettings model={r.model} days={r.window_days} supplier={open.supplier === true} buyer={open.buyer === true} canEdit={can(session, "settings.write")} />
         </div>
         <Card className="p-5 text-sm sm:p-6">
           <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-navy-950">Anúncios automáticos</h2><Badge>Não conectado</Badge></div>
