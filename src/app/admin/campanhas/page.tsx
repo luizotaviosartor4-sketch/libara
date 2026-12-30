@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Badge, ButtonLink, Card, HeroArt, StoreScene } from "@/components/ui";
+import { SideIcon } from "@/components/ui/side";
 import { AUDIENCES, CAMPAIGN_CHANNELS, campaignKpis, campaignLink, campaignTotals, type Audience, type CampaignChannel, type CampaignReport, type CampaignRow } from "@/lib/acquisition";
 import { can, requireStaff } from "@/lib/auth/session";
 import { env } from "@/lib/env";
@@ -50,7 +51,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
             <CampaignButton audience={audience} />
           </div>
           <nav aria-label="Público" className="mt-5 grid max-w-md grid-cols-2 rounded-2xl bg-white/10 p-1">
-            {(["buyer", "supplier"] as const).map((a) => <Link key={a} href={href(a)} scroll={false} aria-current={a === audience ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-xl text-sm font-medium transition active:scale-95", a === audience ? "bg-accent-500 text-navy-950" : "text-white hover:bg-white/10")}>{AUDIENCES[a].label}</Link>)}
+            {(["buyer", "supplier"] as const).map((a) => <Link key={a} href={href(a)} scroll={false} aria-current={a === audience ? "page" : undefined} className={cn("flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-medium transition active:scale-95", a === audience ? "bg-white text-navy-950" : "text-white hover:bg-white/10")}><SideIcon side={a} />{AUDIENCES[a].label}</Link>)}
           </nav>
           <div className="mt-3 max-w-md"><FilterSelect path={PATH} name="periodo" label="Período" value={period.id} options={KPI_PERIODS.map(({ id, name }) => ({ id, name }))} /></div>
         </div>

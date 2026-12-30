@@ -33,10 +33,10 @@ export async function loadTasks({ assignee, related }: TaskScope): Promise<{ tas
     stock.length ? supabase.from("supplier_leads").select("id, company_name").in("id", stock) : null,
   ]);
   const names = new Map<string, Task["related"]>([
-    ...(l?.data ?? []).map((x) => [x.id, { href: `/admin/aquisicao/${x.id}`, name: x.company_name }] as const),
-    ...(c?.data ?? []).map((x) => [x.id, { href: `/admin/clientes/${x.id}`, name: x.trade_name || x.legal_name }] as const),
-    ...(s?.data ?? []).map((x) => [x.id, { href: `/admin/fornecedores/${x.id}`, name: x.trade_name || x.legal_name }] as const),
-    ...(k?.data ?? []).map((x) => [x.id, { href: `/admin/captacao/${x.id}`, name: x.company_name }] as const),
+    ...(l?.data ?? []).map((x) => [x.id, { href: `/admin/aquisicao/${x.id}`, side: "buyer", name: x.company_name }] as const),
+    ...(c?.data ?? []).map((x) => [x.id, { href: `/admin/clientes/${x.id}`, side: "buyer", name: x.trade_name || x.legal_name }] as const),
+    ...(s?.data ?? []).map((x) => [x.id, { href: `/admin/fornecedores/${x.id}`, side: "supplier", name: x.trade_name || x.legal_name }] as const),
+    ...(k?.data ?? []).map((x) => [x.id, { href: `/admin/captacao/${x.id}`, side: "supplier", name: x.company_name }] as const),
   ]);
   return {
     openTotal: open.count ?? 0,

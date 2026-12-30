@@ -1588,6 +1588,7 @@ export type Database = {
           purchase_potential: number | null
           rating: Database["public"]["Enums"]["lead_rating"] | null
           segment_id: string | null
+          side_checked_at: string | null
           source: string | null
           state: string | null
           status: Database["public"]["Enums"]["lead_status"]
@@ -1622,6 +1623,7 @@ export type Database = {
           purchase_potential?: number | null
           rating?: Database["public"]["Enums"]["lead_rating"] | null
           segment_id?: string | null
+          side_checked_at?: string | null
           source?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
@@ -1655,6 +1657,7 @@ export type Database = {
           purchase_potential?: number | null
           rating?: Database["public"]["Enums"]["lead_rating"] | null
           segment_id?: string | null
+          side_checked_at?: string | null
           source?: string | null
           state?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
@@ -4690,6 +4693,7 @@ export type Database = {
           phone: string | null
           products: string | null
           quantity: number | null
+          side_checked_at: string | null
           source: string | null
           stage: string
           stage_at: string
@@ -4729,6 +4733,7 @@ export type Database = {
           phone?: string | null
           products?: string | null
           quantity?: number | null
+          side_checked_at?: string | null
           source?: string | null
           stage?: string
           stage_at?: string
@@ -4767,6 +4772,7 @@ export type Database = {
           phone?: string | null
           products?: string | null
           quantity?: number | null
+          side_checked_at?: string | null
           source?: string | null
           stage?: string
           stage_at?: string
@@ -5168,6 +5174,17 @@ export type Database = {
       }
     }
     Views: {
+      v_both_sides: {
+        Row: {
+          checked: boolean | null
+          lead_id: string | null
+          lead_name: string
+          supplier_lead_id: string | null
+          supplier_name: string
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_buyers: {
         Row: {
           alerts: boolean | null
@@ -6073,6 +6090,8 @@ export type Database = {
           role: Database["public"]["Enums"]["staff_role"]
         }[]
       }
+      company_key: { Args: { p_name: string }; Returns: string }
+      company_side: { Args: { p_name: string }; Returns: string }
       compute_price: {
         Args: { p_customer: string; p_product: string; p_qty?: number }
         Returns: Database["public"]["CompositeTypes"]["price_quote"]
@@ -6646,6 +6665,17 @@ export type Database = {
       }
       setting: { Args: { p_key: string }; Returns: Json }
       ship_order_stock: { Args: { p_id: string }; Returns: undefined }
+      side_suspects: {
+        Args: { p_side: string }
+        Returns: {
+          city: string
+          id: string
+          name: string
+          other_id: string
+          other_name: string
+          state: string
+        }[]
+      }
       slugify: { Args: { txt: string }; Returns: string }
       sold_in_month: {
         Args: { p_month: string; p_user: string }
@@ -6676,6 +6706,7 @@ export type Database = {
         Returns: string
       }
       supplier_funnel: { Args: Record<PropertyKey, never>; Returns: Json }
+      switch_side: { Args: { p_entity: string; p_id: string }; Returns: Json }
       today_br: { Args: Record<PropertyKey, never>; Returns: string }
       undo_payment: { Args: { p_receivable: string }; Returns: undefined }
       undo_stock_movement: { Args: { p_id: number }; Returns: number }

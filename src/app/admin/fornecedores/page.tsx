@@ -97,7 +97,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
               <li key={s.id}>
                 <Card className="flex h-full flex-col gap-4 p-4 transition duration-300 hover:shadow-lg sm:p-5">
                   <div className="flex items-start gap-3.5">
-                    <Avatar name={name} />
+                    <Avatar name={name} side="supplier" />
                     <div className="min-w-0 flex-1">
                       <h2 className="break-words font-semibold leading-snug text-navy-950"><Link href={`${PATH}/${s.id}`} className="hover:underline">{name}</Link></h2>
                       <p className="mt-0.5"><Score score={s.score} count={s.evaluations ?? 0} /></p>

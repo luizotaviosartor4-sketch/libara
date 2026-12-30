@@ -135,7 +135,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               <li key={c.id}>
                 <Card className="flex h-full flex-col gap-4 p-4 transition duration-300 hover:shadow-lg has-data-pending:scale-[0.97] has-data-pending:opacity-60 sm:p-5">
                   <div className="flex items-start gap-3.5">
-                    <Avatar name={name} />
+                    <Avatar name={name} side="buyer" />
                     <div className="min-w-0 flex-1">
                       <h2 className="break-words font-semibold leading-snug text-navy-950"><Link href={`/admin/clientes/${c.id}`} className="hover:underline">{name}</Link></h2>
                       {c.trade_name && c.trade_name !== c.legal_name && <p className="break-words text-sm text-neutral-600">{c.legal_name}</p>}

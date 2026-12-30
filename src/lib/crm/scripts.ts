@@ -7,7 +7,7 @@ export type ScriptAudience = "buyer" | "customer" | "supplier";
 /** Cadastros que têm WhatsApp. O fornecedor já fechado usa as mensagens de fornecedor. */
 export type ContactEntity = "lead" | "customer" | "supplier_lead" | "supplier";
 export const AUDIENCE_OF: Record<ContactEntity, ScriptAudience> = { lead: "buyer", customer: "customer", supplier_lead: "supplier", supplier: "supplier" };
-export const SCRIPT_AUDIENCES: Record<ScriptAudience, string> = { buyer: "Lojas novas", customer: "Clientes", supplier: "Fornecedores" };
+export const SCRIPT_AUDIENCES: Record<ScriptAudience, string> = { buyer: "Lojistas", customer: "Clientes", supplier: "Fornecedores" };
 export const SCRIPT_KINDS: Record<ScriptKind, { label: string; one: string; hint: string }> = {
   main: { label: "Nosso script", one: "etapa", hint: "A conversa padrão da LIBARA, passo a passo." },
   question: { label: "Qualificação", one: "pergunta", hint: "O que perguntar para saber se vale a pena. A resposta vai para o cadastro." },

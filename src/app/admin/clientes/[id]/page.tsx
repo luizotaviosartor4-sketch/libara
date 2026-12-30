@@ -93,7 +93,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <HeroArt />
         <div className="stagger-list relative">
           <div className="flex items-start gap-4">
-            <Avatar name={name} large />
+            <Avatar name={name} large side="buyer" />
             <div className="min-w-0 flex-1">
               <h1 className="break-words text-2xl font-bold leading-tight sm:text-3xl">{name}</h1>
               <p className="mt-2 flex flex-wrap gap-1.5">

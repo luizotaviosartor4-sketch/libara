@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert, Badge, ButtonLink, buttonClass, Card } from "@/components/ui";
 import { Fold } from "@/components/ui/fold";
+import { SideBadge } from "@/components/ui/side";
 import { PageHeader } from "@/components/ui/page-header";
 import { can, requireStaff } from "@/lib/auth/session";
 import { ACTIVITY_LABEL, whatsappUrl } from "@/lib/crm/leads";
@@ -19,6 +20,7 @@ import { handoffEvent, Timeline, type TimelineEvent } from "../timeline";
 import { HandoffButton, type HandoffMode } from "../../funil/handoff";
 import { WhatsAppButton } from "../../whatsapp/button";
 import { OriginCard } from "../origin";
+import { SwitchSideCard } from "../side-switch";
 import { ActivityForm, StageForm } from "./panels";
 
 export const metadata: Metadata = { title: "Lead" };
@@ -35,7 +37,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const sells = can(session, "sales.write");
   const converts = lead.status === "open" && writes && can(session, "customers.write");
 
-  const [activities, history, handoffs, stages, team, closers, { tasks }] = await Promise.all([
+  const [activities, history, handoffs, stages, team, closers, { tasks }, twin] = await Promise.all([
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id")
       .eq("lead_id", id).order("occurred_at", { ascending: false }).limit(100),
     lead.opportunity_id
@@ -49,8 +51,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     supabase.from("profiles").select("id, full_name, email, is_active").eq("kind", "staff").order("full_name"),
     supabase.rpc("closers"),
     loadTasks({ related: { type: "lead", id } }),
+    supabase.from("v_both_sides").select("supplier_name").eq("lead_id", id).order("checked").order("supplier_lead_id").limit(1),
   ]);
-  const failed = activities.error ?? history.error ?? handoffs.error ?? stages.error ?? team.error ?? closers.error;
+  const failed = activities.error ?? history.error ?? handoffs.error ?? stages.error ?? team.error ?? closers.error ?? twin.error;
   if (failed) throw new Error(failed.message);
 
   const person = new Map(team.data!.map((p) => [p.id, p.full_name]));
@@ -100,7 +103,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       <Link href="/admin/aquisicao" className="back-link">Voltar para os leads</Link>
       <PageHeader title={lead.company_name ?? "Lead"}>
         <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2">
-          <StageBadge code={lead.stage_code} name={lead.stage_name} />{lead.rating ? <RatingBadge rating={lead.rating} /> : <Badge>Sem classificação</Badge>}
+          <SideBadge side="buyer" /><StageBadge code={lead.stage_code} name={lead.stage_name} />{lead.rating ? <RatingBadge rating={lead.rating} /> : <Badge>Sem classificação</Badge>}
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Abre o painel de scripts; quem envia a mensagem é a pessoa. */}
@@ -151,6 +154,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <div className="space-y-6">
           <Timeline events={events} />
           <OriginCard entity="lead" id={id} name={lead.company_name ?? "Loja"} data={lead} canEdit={writes} />
+          {writes && lead.status !== "converted" && <SwitchSideCard entity="lead" id={id} name={lead.company_name ?? "Loja"} twin={twin.data![0]?.supplier_name ?? null} />}
         </div>
       </div>
     </div>

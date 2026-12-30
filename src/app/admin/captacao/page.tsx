@@ -5,6 +5,7 @@ import { BarList } from "@/components/charts/bar-list";
 import { Alert, Badge, ButtonLink, Card, HeroArt } from "@/components/ui";
 import { CountTabs } from "@/components/ui/count-tabs";
 import { Fold } from "@/components/ui/fold";
+import { SideTabs } from "@/components/ui/side";
 import { SearchBox } from "@/components/ui/search-box";
 import { SupplyScene } from "@/components/ui/supply-scene";
 import { SUPPLIER_STAGES, type SupplierStage } from "@/lib/acquisition";
@@ -16,6 +17,8 @@ import { formatBRL } from "@/lib/utils/format";
 import { NextContact } from "../aquisicao/badges";
 import { ExportButton } from "../aquisicao/export-button";
 import { leadOptions } from "../aquisicao/options";
+import { SideSuspects } from "../aquisicao/side-switch";
+import { sideSuspects, sideTabs } from "../aquisicao/sides";
 import { readFilters, SUPPLIER_FILTERS as FILTERS, supplierLeadQuery, usedTags } from "../aquisicao/query";
 import { Avatar } from "../clientes/parts";
 import { FilterSelect } from "../funil/filter-select";
@@ -30,8 +33,9 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).trim() : "");
   const f = readFilters(FILTERS, one), page = Math.max(1, Math.trunc(Number(one("pagina"))) || 1), writes = can(session, "crm.write");
   const supabase = await createClient();
-  const [list, funnel, { team }, categories, tags] = await Promise.all([
+  const [list, funnel, { team }, categories, tags, sides, suspects] = await Promise.all([
     supplierLeadQuery(supabase, f).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1), supabase.rpc("supplier_funnel"), leadOptions({ owner: f.responsavel }), categoryTree(supabase, f.categoria), usedTags(supabase, "supplier_leads"),
+    sideTabs(supabase, "supplier"), writes ? sideSuspects(supabase, "supplier") : [],
   ]);
   if (list.error && list.error.code !== "PGRST103") throw new Error(list.error.message);
   if (funnel.error) throw new Error(funnel.error.message);
@@ -56,7 +60,8 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
               {can(session, "crm.export") && count > 0 && <ExportButton audience="supplier" count={count} />}
             </div>
           </div>
-          <div className="mt-5 max-w-xl">
+          <div className="mt-5"><SideTabs label="Lojistas ou fornecedores" tabs={sides} /></div>
+          <div className="mt-3 max-w-xl">
             <SearchBox path={PATH} params={params} q={f.q} label="Buscar empresas" placeholder="Empresa, telefone ou produto" />
           </div>
           <details open={more > 0} className="group mt-2 max-w-4xl">
@@ -90,6 +95,7 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
           <BarList empty="Nenhuma empresa no funil." bars={stages.map((s) => ({ key: s, name: SUPPLIER_STAGES[s].label, value: n.stages[s] ?? 0, href: `${PATH}?etapa=${s}` }))} />
         </Fold>
       )}
+      {writes && !filtered && page === 1 && <SideSuspects entity="supplier_lead" items={suspects} />}
       {!rows.length ? (
         <Card className="overflow-hidden px-6 pb-9 pt-7 text-center">
           <SupplyScene className="mx-auto w-52" />
@@ -107,7 +113,7 @@ export default async function SupplierLeadsPage({ searchParams }: { searchParams
               return (
                 <li key={l.id}>
                   <Link href={`${PATH}/${l.id}`} className="group flex h-full items-start gap-3.5 rounded-2xl border border-neutral-200/80 bg-white p-4 text-sm shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]">
-                    <Avatar name={l.company_name!} />
+                    <Avatar name={l.company_name!} side="supplier" />
                     <div className="min-w-0 flex-1">
                       <p className="break-words text-base font-semibold leading-snug text-navy-950">{l.company_name}</p>
                       <p className="mt-0.5 break-words text-neutral-600">{[[l.city, l.state].filter(Boolean).join(" / "), l.category_name].filter(Boolean).join(" · ") || "Cidade não informada"}</p>
