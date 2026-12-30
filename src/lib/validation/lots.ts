@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { CONDITIONS, EVIDENCE, FREIGHTS, LOT_STATUS, type Condition, type Evidence, type Freight, type LotStatus } from "../lots";
+import { CHANNELS, type Channel } from "../match/match";
+import { readCities } from "../resale";
 import { isFractional, isValidEan, parseQty, UNITS } from "../products";
 import { optionalId, optionalText } from "./admin";
 import { money } from "./leads";
@@ -32,6 +34,14 @@ export const lotSchema = z.object({
   state: z.union([z.literal(""), z.enum(UF)], "Estado inválido").transform((v) => v || null),
   stock_since: date, available_until: date, manufactured_on: date, expires_on: date,
   certification: optionalText(300), warranty: optionalText(300), restrictions: optionalText(1000), legal_issue: optionalText(500), notes: optionalText(2000),
+  blocked_channels: z.array(z.enum(keys<Channel>(CHANNELS), "Opção inválida")).max(4, "Deixe pelo menos um lugar onde a loja possa revender").default([]),
+  blocked_states: z.array(z.enum(UF, "Estado inválido")).max(26, "Deixe pelo menos um estado").default([]),
+  blocked_cities: z.string().default("").transform((v, ctx) => {
+    const { cities, bad } = readCities(v);
+    if (bad.length) ctx.addIssue({ code: "custom", message: `Escreva a cidade com o estado: ${bad[0]!.slice(0, 40)}/RS` });
+    else if (cities.length > 60) ctx.addIssue({ code: "custom", message: "Máximo de 60 cidades" });
+    return cities;
+  }),
   evidence: z.enum(keys<Evidence>(EVIDENCE), "Escolha a comprovação"),
 }).superRefine((v, ctx) => {
   const bad = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });

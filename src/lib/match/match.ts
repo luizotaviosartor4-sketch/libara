@@ -1,4 +1,5 @@
 import { CONDITIONS, type Condition } from "../lots";
+import { placeBlocked, type ResalePlaces } from "../resale";
 import { plural, scale } from "./score";
 
 /**
@@ -8,13 +9,13 @@ import { plural, scale } from "./score";
 export const CHANNELS = { store: "Loja física", site: "Site próprio", marketplace: "Marketplace", social: "Redes sociais e WhatsApp", wholesale: "Revende no atacado" } as const;
 export type Channel = keyof typeof CHANNELS;
 
-export type Needs = { category_ids: string[]; conditions: string[]; states: string[]; budget: number | null; min_quantity: number | null };
-export type Buyer = Needs & { state: string | null; channels: string[]; target_margin_pct: number | null; max_turnover_days: number | null; freight: string | null; payment_terms: string | null };
-export type Offer = {
+export type Needs = { category_ids: string[]; conditions: string[]; states: string[]; budget: number | null; min_quantity: number | null; /** onde vende e onde fica */ channels: string[]; city: string | null; state: string | null };
+export type Buyer = Needs & { target_margin_pct: number | null; max_turnover_days: number | null; freight: string | null; payment_terms: string | null };
+export type Offer = ResalePlaces & {
   /** A categoria do lote e as que estão acima dela. */
   categoryPath: string[];
   quantity: number | null; asking_price: number | null; min_order_qty: number | null; condition: string | null; state: string | null;
-  freight: string | null; payment_terms: string | null; restrictions: string | null; evidence: string;
+  freight: string | null; payment_terms: string | null; restrictions: string | null; blocked_channels: string[]; resale_rule: string | null; evidence: string;
   contributionPct: number | null; turnoverDays: number | null;
 };
 const money = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -29,6 +30,8 @@ export function blocks(o: Offer, b: Needs): string[] {
   if (b.min_quantity !== null && o.quantity !== null && o.quantity < b.min_quantity) out.push(`Precisa de pelo menos ${b.min_quantity.toLocaleString("pt-BR")} unidades`);
   const min = minimumCost(o);
   if (b.budget !== null && min !== null && min > b.budget) out.push(`O pedido mínimo custa ${money(min)}, e a loja investe até ${money(b.budget)}`);
+  if (placeBlocked(o, b.city, b.state)) out.push(`O fornecedor não permite vender em ${[b.city, b.state].filter(Boolean).join("/")}`);
+  if (b.channels.length && b.channels.every((c) => o.blocked_channels.includes(c))) out.push("O fornecedor não permite revender onde ela vende");
   return out;
 }
 const minimumCost = (o: Offer) => (o.min_order_qty !== null && o.asking_price !== null ? o.min_order_qty * o.asking_price : null);
@@ -72,7 +75,8 @@ export function matchBuyer(o: Offer, b: Buyer): Match {
   else add("place", b.state === o.state ? 100 : 30, b.state === o.state ? `Loja e lote estão em ${o.state}` : `O lote está em ${o.state}, e a loja, em ${b.state}`);
 
   if (o.evidence !== "confirmed") check.push("Se o estoque existe: ainda não foi confirmado");
-  if (o.restrictions) check.push(`As restrições do lote: ${o.restrictions}${b.channels.length ? `. A loja vende em: ${b.channels.map((c) => CHANNELS[c as Channel]?.toLowerCase()).filter(Boolean).join(", ")}` : ""}`);
+  const limits = [o.resale_rule, o.restrictions].filter(Boolean).join(" ").replace(/\.$/, "");
+  if (limits) check.push(`As restrições do lote: ${limits}${b.channels.length ? `. A loja vende em: ${b.channels.map((c) => CHANNELS[c as Channel]?.toLowerCase()).filter(Boolean).join(", ")}` : ""}`);
   const pay = [b.payment_terms && `a loja quer “${b.payment_terms}”`, o.payment_terms && `o lote oferece “${o.payment_terms}”`].filter(Boolean);
   if (pay.length) check.push(`O pagamento: ${pay.join(", e ")}`);
 

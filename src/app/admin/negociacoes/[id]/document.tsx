@@ -4,7 +4,7 @@ import { dayText, lineTotal } from "@/lib/proposals";
 import { formatDocument } from "@/lib/validation/documents";
 import { formatBRL, formatDate, formatPhone } from "@/lib/utils/format";
 
-export type DocumentItem = { id: string; name: string; sku: string; unit: string; quantity: number; price: number; list: number };
+export type DocumentItem = { id: string; name: string; sku: string; unit: string; quantity: number; price: number; list: number; /** regra de revenda */ rule?: string | null };
 type Proposal = { number: string; party: string; contact: string | null; document: string | null; phone: string | null; draft: boolean; date: string; validUntil: string | null; items: DocumentItem[];
   discount: number; listTotal: number; itemsTotal: number; shipping: number; total: number; payment: string | null; delivery: string | null; conditions: string | null };
 
@@ -26,7 +26,7 @@ export function ProposalDocument({ p, company, title = `Proposta ${p.number}`, r
         <tbody>
           {p.items.map((i) => (
             <tr key={i.id} className="break-inside-avoid border-b border-neutral-200 align-top">
-              <td className="py-2 pr-3"><span className="font-medium">{i.name}</span><span className="block text-[8.5pt] text-neutral-600">{i.sku}</span></td>
+              <td className="py-2 pr-3"><span className="font-medium">{i.name}</span><span className="block text-[8.5pt] text-neutral-600">{i.sku}</span>{i.rule && <span className="mt-0.5 block text-[8.5pt]">Regra de revenda: {i.rule}</span>}</td>
               <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{formatQty(i.quantity, i.unit)}</td>
               <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{i.list > i.price && <s className="mr-1.5 text-neutral-500">{formatBRL(i.list)}</s>}{formatBRL(i.price)}</td>
               <td className="whitespace-nowrap py-2 pl-3 text-right font-medium tabular-nums">{formatBRL(lineTotal(i.price, i.quantity))}</td>

@@ -1,3 +1,4 @@
+import { ResaleNote } from "@/components/store/resale";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,7 +33,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const seesCustomer = can(session, "customers.read");
   const [order, items, reserved, parcels, history, notes, team, company, costs] = await Promise.all([
     supabase.from("v_orders").select("*").eq("id", id).maybeSingle(),
-    supabase.from("order_items").select("id, product_id, sku, product_name, quantity, unit_list_price, unit_price, line_total, products(unit)").eq("order_id", id).order("product_name"),
+    supabase.from("order_items").select("id, product_id, sku, product_name, quantity, unit_list_price, unit_price, line_total, resale_rule, products(unit)").eq("order_id", id).order("product_name"),
     supabase.from("stock_reservations").select("product_id, quantity").eq("order_id", id).eq("status", "active"),
     supabase.from("receivables").select("id, amount, paid_amount, due_date, status, installment, installments, paid_at").eq("order_id", id).order("installment"),
     supabase.from("order_status_history").select("id, from_status, to_status, changed_by, note, created_at").eq("order_id", id).order("created_at"),
@@ -65,7 +66,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const held = new Map<string, number>();
   for (const r of reserved.data!) held.set(r.product_id, (held.get(r.product_id) ?? 0) + r.quantity);
   const waiting = status === "pending" || status === "confirmed" || status === "picking" || status === "ready";
-  const rows = items.data!.map((i) => ({ id: i.id, productId: i.product_id, name: i.product_name, sku: i.sku, unit: i.products?.unit ?? "un", quantity: i.quantity, price: i.unit_price, list: i.unit_list_price, total: i.line_total, missing: waiting ? Math.max(0, i.quantity - (held.get(i.product_id) ?? 0)) : 0 }));
+  const rows = items.data!.map((i) => ({ id: i.id, productId: i.product_id, name: i.product_name, sku: i.sku, unit: i.products?.unit ?? "un", quantity: i.quantity, price: i.unit_price, list: i.unit_list_price, total: i.line_total, rule: i.resale_rule, missing: waiting ? Math.max(0, i.quantity - (held.get(i.product_id) ?? 0)) : 0 }));
   const unitCost = new Map(costs.data!.map((c) => [c.order_item_id, c.unit_cost]));
   const itemsTotal = rows.reduce((n, r) => n + r.total, 0);
   const margin = !cancelled && rows.length > 0 && rows.every((r) => unitCost.has(r.id)) ? grossMargin(itemsTotal, rows.reduce((n, r) => n + unitCost.get(r.id)! * r.quantity, 0)) : null;
@@ -116,6 +117,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       <p className="break-words font-medium text-navy-950">{r.name}</p>
                       <p className="tabular-nums text-neutral-600">{formatQty(r.quantity, r.unit)} × {r.list > r.price && <s className="text-neutral-500">{formatBRL(r.list)}</s>} {formatBRL(r.price)}</p>
                       <p className="text-xs text-neutral-600">{r.sku}</p>
+                      {r.rule && <ResaleNote rule={r.rule} className="mt-1.5 text-xs" />}
                       {r.missing > 0 && <p className="text-xs font-medium text-amber-800">{r.missing < r.quantity ? `Reservado em parte: faltam ${formatQty(r.missing, r.unit)}` : "Nada reservado: sem estoque"}</p>}
                     </div>
                     <p className="shrink-0 font-semibold tabular-nums text-navy-950">{formatBRL(r.total)}</p>
@@ -128,6 +130,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 {margin !== null && <Line label="Margem bruta"><span className={margin < 0 ? "text-red-700" : undefined}>{formatPercent(margin)}</span></Line>}
                 <div className="flex items-end justify-between gap-3 pt-1"><dt className="text-neutral-600">Total</dt><dd className="text-xl font-semibold tabular-nums text-navy-950">{formatBRL(o.total)}</dd></div>
               </dl>
+              {rows.some((r) => r.rule) && <p className="mt-4 border-t border-neutral-100 pt-4 text-sm text-neutral-800">{o.resale_accepted_at ? `O lojista aceitou a regra de revenda em ${formatDateTime(o.resale_accepted_at)}.` : "O lojista não marcou o aceite da regra de revenda, porque a equipe fez este pedido. Avise antes de entregar: a regra também sai no comprovante."}</p>}
               {o.customer_notes && <p className="mt-4 whitespace-pre-line break-words border-t border-neutral-100 pt-4 text-sm text-neutral-800"><span className="block text-neutral-600">Observações</span>{o.customer_notes}</p>}
             </Card>
           {/* No celular, pagamento e entrega vêm antes do histórico. */}

@@ -53,7 +53,7 @@ export default async function SupplierLeadPage({ params }: { params: Promise<{ i
   const evidence = EVIDENCE[l.evidence as Evidence];
   const stock: [string, React.ReactNode][] = [
     ["O que ela tem", l.products], ["Categoria", l.category_name], ["Quantidade", l.quantity !== null && lotQty(l.quantity, l.unit!)], ["Valor desejado pelo total", l.asked_value !== null && formatBRL(l.asked_value)],
-    ["Condição", CONDITIONS[l.condition as Condition]], ["Parado há", IDLE_TIMES[l.idle_time as IdleTime]],
+    ["Condição", CONDITIONS[l.condition as Condition]], ["Parado há", IDLE_TIMES[l.idle_time as IdleTime]], ["Onde não pode ser vendido", l.resale_note],
   ];
   const facts: [string, React.ReactNode][] = [
     ["CNPJ", l.document && formatDocument(l.document)], ["Com quem falar", l.contact_name], ["WhatsApp", l.whatsapp && formatPhone(l.whatsapp)], ["Telefone", l.phone && formatPhone(l.phone)], ["E-mail", l.email],

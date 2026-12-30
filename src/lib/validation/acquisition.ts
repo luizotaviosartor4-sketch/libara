@@ -34,7 +34,7 @@ const base = newLeadSchema.pick({ document: true, contact_name: true, phone: tru
 const supplierObject = base.extend({
   company_name: z.string().trim().min(2, "Informe o nome da empresa").max(160, "Máximo de 160 caracteres"),
   products: optionalText(500), category_id: optionalId, quantity: qty, unit: z.enum(UNITS.map(([u]) => u) as [string, ...string[]], "Escolha a unidade"), asked_value: positive,
-  condition: choice(CONDITIONS), idle_time: choice(IDLE_TIMES), evidence: z.enum(keys(EVIDENCE), "Escolha a situação do estoque"), evidence_note: optionalText(500), ...originShape,
+  condition: choice(CONDITIONS), idle_time: choice(IDLE_TIMES), resale_note: optionalText(300).default(null), evidence: z.enum(keys(EVIDENCE), "Escolha a situação do estoque"), evidence_note: optionalText(500), ...originShape,
 });
 const proven = (v: { evidence: string; evidence_note: string | null }) => v.evidence !== "confirmed" || Boolean(v.evidence_note);
 const PROOF = { path: ["evidence_note"], message: "Diga como o estoque foi confirmado", when: () => true };
@@ -76,7 +76,7 @@ const reachable = <T extends { phone: string | null; email: string | null }>(v: 
 const oneWay = { path: ["phone"], message: "Informe o WhatsApp ou o e-mail", when: () => true };
 export const supplierFormSchema = z.object({ ...contact,
   products: z.string().trim().min(2, "Conte o que você tem em estoque").max(500, "Máximo de 500 caracteres"), quantity: qty, unit: z.enum(UNITS.map(([u]) => u) as [string, ...string[]], "Escolha a unidade"), asked_value: positive,
-  condition: choice(CONDITIONS), idle_time: choice(IDLE_TIMES),
+  condition: choice(CONDITIONS), idle_time: choice(IDLE_TIMES), resale_note: optionalText(300).default(null),
 }).refine(reachable, oneWay);
 export const buyerFormSchema = z.object({ ...contact, products: optionalText(500), budget: positive, channel: choice(CHANNELS), alerts: z.string().optional().transform((v) => v === "on") }).refine(reachable, oneWay);
 export const privacyFormSchema = z.object({

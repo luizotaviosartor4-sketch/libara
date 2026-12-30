@@ -2014,6 +2014,9 @@ export type Database = {
           asking_price: number | null
           available_until: string | null
           batch_code: string | null
+          blocked_channels: string[]
+          blocked_cities: string[]
+          blocked_states: string[]
           brand: string | null
           category_id: string | null
           certification: string | null
@@ -2053,12 +2056,20 @@ export type Database = {
           lot_blockers: string[] | null
           lot_missing: string[] | null
           lot_specs: Json | null
+          resale_text: string | null
         }
-        ComputedFields: "lot_blockers" | "lot_missing" | "lot_specs"
+        ComputedFields:
+          | "lot_blockers"
+          | "lot_missing"
+          | "lot_specs"
+          | "resale_text"
         Insert: {
           asking_price?: number | null
           available_until?: string | null
           batch_code?: string | null
+          blocked_channels?: string[]
+          blocked_cities?: string[]
+          blocked_states?: string[]
           brand?: string | null
           category_id?: string | null
           certification?: string | null
@@ -2100,6 +2111,9 @@ export type Database = {
           asking_price?: number | null
           available_until?: string | null
           batch_code?: string | null
+          blocked_channels?: string[]
+          blocked_cities?: string[]
+          blocked_states?: string[]
           brand?: string | null
           category_id?: string | null
           certification?: string | null
@@ -2737,6 +2751,7 @@ export type Database = {
           product_id: string
           product_name: string
           quantity: number
+          resale_rule: string | null
           sku: string
           unit_list_price: number
           unit_price: number
@@ -2751,6 +2766,7 @@ export type Database = {
           product_id: string
           product_name: string
           quantity: number
+          resale_rule?: string | null
           sku: string
           unit_list_price: number
           unit_price: number
@@ -2764,6 +2780,7 @@ export type Database = {
           product_id?: string
           product_name?: string
           quantity?: number
+          resale_rule?: string | null
           sku?: string
           unit_list_price?: number
           unit_price?: number
@@ -2951,6 +2968,7 @@ export type Database = {
           pickup: boolean
           placed_by: string | null
           proposal_id: string | null
+          resale_accepted_at: string | null
           seller_id: string | null
           shipped_at: string | null
           shipping_address: NonNullable<Json>
@@ -2988,6 +3006,7 @@ export type Database = {
           pickup?: boolean
           placed_by?: string | null
           proposal_id?: string | null
+          resale_accepted_at?: string | null
           seller_id?: string | null
           shipped_at?: string | null
           shipping_address?: NonNullable<Json>
@@ -3024,6 +3043,7 @@ export type Database = {
           pickup?: boolean
           placed_by?: string | null
           proposal_id?: string | null
+          resale_accepted_at?: string | null
           seller_id?: string | null
           shipped_at?: string | null
           shipping_address?: NonNullable<Json>
@@ -4865,6 +4885,7 @@ export type Database = {
           phone: string | null
           products: string | null
           quantity: number | null
+          resale_note: string | null
           side_checked_at: string | null
           source: string | null
           stage: string
@@ -4905,6 +4926,7 @@ export type Database = {
           phone?: string | null
           products?: string | null
           quantity?: number | null
+          resale_note?: string | null
           side_checked_at?: string | null
           source?: string | null
           stage?: string
@@ -4944,6 +4966,7 @@ export type Database = {
           phone?: string | null
           products?: string | null
           quantity?: number | null
+          resale_note?: string | null
           side_checked_at?: string | null
           source?: string | null
           stage?: string
@@ -5712,6 +5735,9 @@ export type Database = {
           asking_price: number | null
           available_until: string | null
           batch_code: string | null
+          blocked_channels: string[]
+          blocked_cities: string[]
+          blocked_states: string[]
           blockers: string[] | null
           brand: string | null
           category_id: string | null
@@ -5739,6 +5765,7 @@ export type Database = {
           number: string
           payment_terms: string | null
           quantity: number | null
+          resale_rule: string | null
           restrictions: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -5830,6 +5857,7 @@ export type Database = {
           placed_by: string | null
           proposal_id: string | null
           proposal_number: string | null
+          resale_accepted_at: string | null
           search: string | null
           seller_id: string | null
           shipped_at: string | null
@@ -6152,6 +6180,7 @@ export type Database = {
           phone: string | null
           products: string | null
           quantity: number | null
+          resale_note: string | null
           search: string | null
           source: string | null
           stage: string
@@ -6288,6 +6317,10 @@ export type Database = {
       }
     }
     Functions: {
+      accept_resale: {
+        Args: { p_order: string; p_rules: string[] }
+        Returns: undefined
+      }
       add_order_note: {
         Args: { p_id: string; p_note: string }
         Returns: undefined
@@ -6353,8 +6386,11 @@ export type Database = {
         Returns: {
           budget: number
           category_ids: string[]
+          channels: string[]
+          city: string
           conditions: string[]
           min_quantity: number
+          state: string
           states: string[]
         }[]
       }
@@ -6378,6 +6414,7 @@ export type Database = {
           p_pickup: boolean
           p_price: number
           p_quantity: number
+          p_rules?: string[]
         }
         Returns: string
       }
@@ -6543,6 +6580,7 @@ export type Database = {
           pickup: boolean
           placed_by: string | null
           proposal_id: string | null
+          resale_accepted_at: string | null
           seller_id: string | null
           shipped_at: string | null
           shipping_address: NonNullable<Json>
@@ -6720,6 +6758,7 @@ export type Database = {
           p_expected: number
           p_notes?: string
           p_pickup: boolean
+          p_rules?: string[]
         }
         Returns: string
       }
@@ -6860,6 +6899,38 @@ export type Database = {
         Returns: Json
       }
       report_team: { Args: { p_from: string; p_to: string }; Returns: Json }
+      resale_block: {
+        Args: { p_address?: Json; p_customer: string; p_lot: string }
+        Returns: string
+      }
+      resale_place_blocked: {
+        Args: {
+          l: Omit<
+            Database["public"]["Tables"]["lots"]["Row"],
+            Database["public"]["Tables"]["lots"]["ComputedFields"]
+          >
+          p_city: string
+          p_state: string
+        }
+        Returns: boolean
+      }
+      resale_rules: {
+        Args: { p_customer?: string; p_products: string[] }
+        Returns: {
+          blocked: string
+          product_id: string
+          rule: string
+        }[]
+      }
+      resale_text: {
+        Args: {
+          l: Omit<
+            Database["public"]["Tables"]["lots"]["Row"],
+            Database["public"]["Tables"]["lots"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       reserve_order: { Args: { p_id: string }; Returns: number }
       reserve_stock: {
         Args: {

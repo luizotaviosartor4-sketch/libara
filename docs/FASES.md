@@ -270,3 +270,12 @@ Lote na loja (migração `20270107000100_os_lot_store.sql`):
 - Responder com os mesmos números aceita; com outros, é contraproposta. A resposta tem prazo de 1, 2, 3 ou 7 dias e a oferta não segura estoque.
 - Vender abaixo do que o fornecedor pede, ou além do limite de desconto, exige `pricing.write`. O lojista nunca vê custo, mínimo do fornecedor nem número do lote.
 - Uma oferta por vez em cada produto, até 5 por dia. Nada é enviado sozinho: o aviso ao lojista é um botão do WhatsApp com o texto pronto.
+
+**Regra de revenda** (migração `20270110000100_os_resale_rules.sql`)
+
+- No lote: canais, estados e cidades onde o fornecedor não quer a mercadoria (`lots.blocked_channels`, `blocked_states`, `blocked_cities`). O texto sai só de `resale_text()`.
+- `resale_block()` impede a compra quando nenhum endereço da loja serve, quando a entrega vai para um lugar proibido ou quando a loja só vende onde é proibido (`buyer_profiles.channels`). Vale no carrinho, na oferta, no pedido da loja, no pedido da equipe (gatilho em `order_items`) e na troca do endereço de entrega (gatilho em `orders`).
+- O lojista marca que leu. `place_order` e `close_offer` recebem os textos aceitos (`p_rules`) e comparam com a regra atual; se ela mudou, ele lê de novo. O pedido guarda a regra (`order_items.resale_rule`) e a hora do aceite (`orders.resale_accepted_at`). Pedido feito pela equipe leva a regra, sem aceite.
+- Visitante não vê a regra. O nome do fornecedor nunca aparece, mas uma cidade proibida pode dar pista de onde ele fica.
+- `/vender-estoque` e a captação têm "Onde não pode ser vendido" (`supplier_leads.resale_note`), em texto livre. Ao criar o lote, vira observação da equipe; alguém marca a regra no lote.
+- O sistema não fiscaliza anúncios: o aceite é o registro para cobrar depois.

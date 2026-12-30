@@ -48,7 +48,7 @@ export function ProductCard({ p, price, note, quantity, favorite }: { p: CardRow
         </span>
       </Link>
       {quantity !== undefined && <FavoriteButton id={p.id!} name={p.name!} on={Boolean(favorite)} className="absolute right-1 top-1" />}
-      {quantity !== undefined && !sold && price && <div className="px-3.5 pb-3.5"><CartControl product={b} quantity={quantity} /></div>}
+      {quantity !== undefined && !sold && price && <div className="px-3.5 pb-3.5">{price.blocked && !quantity ? <p className="rounded-xl bg-neutral-100 px-3 py-2.5 text-center text-xs font-medium text-neutral-700">Não disponível para a sua loja</p> : <CartControl product={b} quantity={quantity} />}</div>}
     </li>
   );
 }

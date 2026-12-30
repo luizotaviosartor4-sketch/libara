@@ -1,3 +1,5 @@
+import { loadRules } from "@/lib/store-data";
+import { ResaleNote } from "@/components/store/resale";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,7 +40,8 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
   if (failed) throw new Error(failed.message);
   const p = proposal.data;
   if (!p) notFound();
-  const [products, versions, orders] = await Promise.all([
+  const [rules, products, versions, orders] = await Promise.all([
+    loadRules(items.data!.map((i) => i.product_id), p.customer_id),
     supabase.from("v_products").select("id, name, sku, unit, cover, available_quantity, cost").in("id", items.data!.map((i) => i.product_id)),
     p.opportunity_id ? supabase.from("v_proposals").select("id, number, situation, total, valid_until, closed_at, created_at").eq("opportunity_id", p.opportunity_id).neq("id", id).order("created_at", { ascending: false }).limit(20) : { data: [], error: null },
     supabase.from("orders").select("id, number").eq("proposal_id", id).neq("status", "cancelled").limit(1),
@@ -53,7 +56,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
   const who = (user: string | null) => person.get(user ?? "") ?? "Sistema";
   const product = new Map(products.data!.map((x) => [x.id, x]));
   const cost = seesCost(session);
-  const rows = items.data!.map((i) => { const x = product.get(i.product_id); return { id: i.id, productId: i.product_id, name: x?.name ?? "Produto", sku: String(x?.sku ?? ""), unit: x?.unit ?? "un", cover: x?.cover ?? null, available: x?.available_quantity ?? 0, cost: x?.cost ?? null, quantity: i.quantity, price: i.unit_price, list: i.list_price }; });
+  const rows = items.data!.map((i) => { const x = product.get(i.product_id); return { id: i.id, productId: i.product_id, name: x?.name ?? "Produto", sku: String(x?.sku ?? ""), unit: x?.unit ?? "un", cover: x?.cover ?? null, available: x?.available_quantity ?? 0, cost: x?.cost ?? null, quantity: i.quantity, price: i.unit_price, list: i.list_price, rule: rules.get(i.product_id)?.rule ?? null, blocked: rules.get(i.product_id)?.blocked ?? null }; });
   const margin = cost && rows.length > 0 && rows.every((r) => r.cost !== null) ? grossMargin(p.items_total, rows.reduce((n, r) => n + r.cost! * r.quantity, 0)) : null;
   const info = (company.data?.value ?? {}) as Record<string, string | undefined>;
   const party = p.party_name ?? "Cliente";
@@ -99,6 +102,8 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
                     <Link href={`/admin/produtos/${r.productId}`} className="break-words font-medium text-navy-950 hover:underline">{r.name}</Link>
                     <p className="tabular-nums text-neutral-600">{formatQty(r.quantity, r.unit)} × {r.list > r.price && <s className="text-neutral-500">{formatBRL(r.list)}</s>} {formatBRL(r.price)}</p>
                     {r.list > r.price && <p className="text-xs font-medium text-accent-700">{formatPercent(discountOf(r.list, r.price))} de desconto</p>}
+                    {r.rule && <ResaleNote rule={r.rule} className="mt-1.5 text-xs" />}
+                    {r.blocked && !order && <p className="mt-1 text-xs font-medium text-red-700">{r.blocked}. O pedido não vai ser gerado com este produto.</p>}
                     {open && r.quantity > r.available && <p className="text-xs font-medium text-amber-800">{r.available > 0 ? `Só há ${formatQty(r.available, r.unit)} no estoque` : "Sem estoque agora"}</p>}
                   </div>
                   <p className="shrink-0 font-semibold tabular-nums text-navy-950">{formatBRL(lineTotal(r.price, r.quantity))}</p>

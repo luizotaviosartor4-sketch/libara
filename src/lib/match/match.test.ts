@@ -74,8 +74,8 @@ test("nota: pesos do banco", () => {
   assert.deepEqual([80, 79, 60, 59, 40, 39].map(bandOf), ["priority", "good", "good", "review", "review", "low"]);
 });
 
-const offer: Offer = { categoryPath: ["tenis", "calcados"], quantity: 100, asking_price: 40, min_order_qty: 20, condition: "new", state: "SP", freight: "supplier", payment_terms: null, restrictions: null, evidence: "confirmed", contributionPct: 30, turnoverDays: 60 };
-const buyer: Buyer = { category_ids: ["calcados"], conditions: ["new"], states: ["SP"], budget: 5000, min_quantity: 50, state: "SP", channels: ["store"], target_margin_pct: 25, max_turnover_days: 90, freight: "supplier", payment_terms: null };
+const offer: Offer = { categoryPath: ["tenis", "calcados"], quantity: 100, asking_price: 40, min_order_qty: 20, condition: "new", state: "SP", freight: "supplier", payment_terms: null, restrictions: null, blocked_channels: [], blocked_states: [], blocked_cities: [], resale_rule: null, evidence: "confirmed", contributionPct: 30, turnoverDays: 60 };
+const buyer: Buyer = { category_ids: ["calcados"], conditions: ["new"], states: ["SP"], budget: 5000, min_quantity: 50, city: "Campinas", state: "SP", channels: ["store"], target_margin_pct: 25, max_turnover_days: 90, freight: "supplier", payment_terms: null };
 test("combinação: tudo certo", () => {
   const m = matchBuyer(offer, buyer);
   assert.deepEqual([m.blocked, m.fit, m.coverage, m.hard, m.check], [[], 100, 100, [], []]);
@@ -90,8 +90,17 @@ test("combinação: cada regra eliminatória", () => {
   assert.deepEqual(blocks(offer, { ...buyer, budget: 800 }), [], "exatamente o orçamento passa");
   assert.equal(matchBuyer({ ...offer, state: "BA" }, buyer).fit, null);
 });
+test("combinação: regra de revenda do fornecedor", () => {
+  const rule = { ...offer, resale_rule: "Não pode ser revendido em marketplace." };
+  assert.match(blocks({ ...offer, blocked_states: ["SP"] }, buyer)[0]!, /vender em Campinas\/SP/);
+  assert.match(blocks({ ...offer, blocked_cities: ["CAMPINAS/SP"] }, buyer)[0]!, /Campinas/);
+  assert.match(blocks({ ...offer, blocked_channels: ["store", "site"] }, buyer)[0]!, /onde ela vende/);
+  assert.deepEqual(blocks({ ...rule, blocked_channels: ["marketplace"] }, { ...buyer, channels: ["store", "marketplace"] }), [], "vende também onde pode: segue, com a regra a combinar");
+  assert.deepEqual(blocks({ ...offer, blocked_channels: ["store"], blocked_cities: ["Campinas/SP"] }, { ...buyer, channels: [], city: null }), [], "o que não se sabe não elimina");
+  assert.match(matchBuyer(rule, buyer).check.join(), /marketplace\. A loja vende em: loja física/);
+});
 test("combinação: o que não foi informado não elimina, vira pergunta", () => {
-  const empty: Buyer = { category_ids: [], conditions: [], states: [], budget: null, min_quantity: null, state: null, channels: [], target_margin_pct: null, max_turnover_days: null, freight: null, payment_terms: null };
+  const empty: Buyer = { category_ids: [], conditions: [], states: [], budget: null, min_quantity: null, city: null, state: null, channels: [], target_margin_pct: null, max_turnover_days: null, freight: null, payment_terms: null };
   const m = matchBuyer(offer, empty);
   assert.deepEqual([m.blocked, m.fit, m.coverage, m.check.length], [[], null, 0, 6]);
   assert.equal(wants(offer, empty), false, "perfil vazio não conta como interesse");

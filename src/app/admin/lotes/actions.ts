@@ -21,7 +21,8 @@ const refresh = () => revalidatePath("/admin", "layout");
 export async function saveLotAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireStaff("lots.write");
   const values = textValues(formData);
-  const parsed = lotSchema.safeParse(values);
+  const list = (k: string) => formData.getAll(k).map(String);
+  const parsed = lotSchema.safeParse({ ...values, blocked_channels: list("blocked_channels"), blocked_states: list("blocked_states") });
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
   if (values.id && !uuid.safeParse(values.id).success) return { error: DENIED, values };
   const supabase = await createClient();

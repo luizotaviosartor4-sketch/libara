@@ -7,6 +7,7 @@ import { ProductPhoto } from "@/app/admin/produtos/parts";
 import { ABOVE_TABS } from "@/components/store/cart-bar";
 import { CartControl } from "@/components/store/cart-control";
 import { PICKUP, PlacePicker, type Place } from "@/components/store/place-picker";
+import { ResaleConsent, ResaleNote } from "@/components/store/resale";
 import { useCartSaving } from "@/components/store/store-shell";
 import { Alert, Button, Card, Field, inputClass } from "@/components/ui";
 import { buzz } from "@/components/ui/buzz";
@@ -14,6 +15,7 @@ import { Toast, type Notice } from "@/components/ui/toast";
 import { prefersCalm } from "@/components/ui/use-slide";
 import type { ActionState } from "@/lib/actions/result";
 import { unitLabel } from "@/lib/products";
+import { rulesOf } from "@/lib/resale";
 import type { Cart } from "@/lib/store";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { placeOrderAction, setCartAction } from "../actions";
@@ -21,6 +23,10 @@ import { placeOrderAction, setCartAction } from "../actions";
 export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses: Place[]; recipient: string }) {
   const [where, setWhere] = useState(addresses[0]?.id ?? "");
   const [notes, setNotes] = useState("");
+  // O aceite vale para o texto lido: se as regras do carrinho mudam, precisa marcar de novo.
+  const rules = rulesOf(cart.items), text = rules.join("\n");
+  const [agreed, setAgreed] = useState("");
+  const [missing, setMissing] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const { saving, track } = useCartSaving();
@@ -49,9 +55,10 @@ export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses
 
   function send() {
     if (!where) return (buzz("error"), setError("Escolha onde receber, ou marque que vai retirar."));
+    if (rules.length && agreed !== text) return (buzz("error"), setMissing(true), setError("Leia a regra de revenda e marque que vai cumprir."));
     setError("");
     start(async () => {
-      const r = await placeOrderAction({ total: cart.total, pickup: where === PICKUP, address: where === PICKUP ? null : where, notes }).catch((e): ActionState => {
+      const r = await placeOrderAction({ total: cart.total, pickup: where === PICKUP, address: where === PICKUP ? null : where, notes, rules }).catch((e): ActionState => {
         if (String((e as { digest?: string })?.digest).startsWith("NEXT_REDIRECT")) throw e;
         return { error: "Sem conexão. Veja em Meus pedidos se ele foi enviado antes de tentar de novo." };
       });
@@ -72,6 +79,7 @@ export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses
                 <div className="min-w-0 flex-1">
                   <Link href={`/loja/${i.slug}`} className="hit block break-words pr-9 text-sm font-semibold leading-snug text-navy-950 hover:underline">{i.name}</Link>
                   {i.unit_price !== null && <p className="mt-0.5 text-sm tabular-nums text-neutral-600">{(i.list_price ?? 0) > i.unit_price && <><s className="text-neutral-500">{formatBRL(i.list_price)}</s> </>}{formatBRL(i.unit_price)} / {unitLabel(i.unit)}</p>}
+                  {i.resale_rule && <ResaleNote rule={i.resale_rule} className="mt-1.5 text-xs" />}
                   {i.problem && <p role="alert" className="mt-1 text-sm font-medium text-red-700">{i.problem}</p>}
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="w-36 sm:w-44"><CartControl product={{ id: i.id, name: i.name, unit: i.unit, fraction: i.allow_fraction, min: i.min_order_qty, multiple: i.order_multiple }} quantity={i.quantity} /></div>{i.line_total !== null && <span className="ml-auto font-semibold tabular-nums text-navy-950">{formatBRL(i.line_total)}</span>}</div>
                 </div>
@@ -100,6 +108,7 @@ export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses
           </div>
         )}
         <Field label="Recado para a LIBARA (opcional)" htmlFor="recado"><textarea id="recado" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Horário de entrega, forma de pagamento…" className={inputClass} /></Field>
+        <ResaleConsent rules={rules} checked={agreed === text} missing={missing} onChange={(on) => { setAgreed(on ? text : ""); setMissing(false); setError(""); }} />
         {error && <Alert tone="error">{error}</Alert>}
         <Button type="button" size="lg" className="w-full" disabled={pending || saving || problems > 0 || short > 0} onClick={send}><Send aria-hidden className="h-[1.125rem] w-[1.125rem]" />{pending ? "Enviando…" : "Enviar pedido"}</Button>
         <p className="text-xs leading-relaxed text-neutral-600">{problems > 0 ? "Acerte os produtos marcados em vermelho para enviar." : "Nada é cobrado agora. A LIBARA confirma o frete e o pagamento com você."}</p>

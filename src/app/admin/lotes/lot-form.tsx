@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { startTransition, useActionState } from "react";
 import { Alert, Button, ButtonLink, Card, Field, Input, inputClass, Select } from "@/components/ui";
+import { Chips } from "@/components/ui/chips";
+import { CHANNELS } from "@/lib/match/match";
 import type { ActionState } from "@/lib/actions/result";
 import { CONDITIONS, EVIDENCE, FREIGHTS } from "@/lib/lots";
 import { UNITS } from "@/lib/products";
@@ -84,6 +86,17 @@ export function LotForm({ id, initial = {}, categories, suppliers, back }: { id?
           {text("stock_since", "Parado em estoque desde", { type: "date" })}
         </div>
       </Card>
+      <Card className="space-y-5 p-5 sm:p-6">
+        <div>
+          <h2 className="font-semibold text-navy-950">Regra de revenda</h2>
+          <p className="mt-1 text-sm text-neutral-600">Marque só o que o fornecedor pediu. O lojista lê e aceita antes de comprar, sem saber quem é o fornecedor. Quem está num lugar proibido não consegue comprar.</p>
+        </div>
+        <Chips name="blocked_channels" legend="Onde o lojista não pode revender" options={Object.entries(CHANNELS)} chosen={(initial.blocked_channels ?? "").split(",")} error={err.blocked_channels} />
+        <Field label="Cidades onde não pode vender" htmlFor="blocked_cities" error={err.blocked_cities} hint="Separe por vírgula, sempre com o estado.">
+          <Input id="blocked_cities" name="blocked_cities" aria-invalid={Boolean(err.blocked_cities)} defaultValue={initial.blocked_cities} placeholder="Caxias do Sul/RS, Joinville/SC" />
+        </Field>
+        <Chips name="blocked_states" legend="Estados onde não pode vender" options={UF.map((u) => [u, u] as const)} chosen={(initial.blocked_states ?? "").split(",")} error={err.blocked_states} />
+      </Card>
       <Card className="p-5 sm:p-6">
         <h2 className="font-semibold text-navy-950">Comprovação e exigências</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -92,7 +105,7 @@ export function LotForm({ id, initial = {}, categories, suppliers, back }: { id?
           {text("expires_on", "Validade", { type: "date" })}
           {text("certification", "Certificação", { maxLength: 300, placeholder: "Inmetro, Anvisa, Anatel" })}
           {text("warranty", "Garantia", { maxLength: 300, placeholder: "90 dias com o fabricante" })}
-          {area("restrictions", "Restrições de venda", 1000, "Só no Brasil, não vender em site, retirar etiqueta")}
+          {area("restrictions", "Outras restrições", 1000, "Retirar a etiqueta, não anunciar com a marca", "O lojista vê.")}
           {area("legal_issue", "Impedimento legal", 500, "Falta o registro obrigatório na Anvisa", "Preencha só se existir. O lote não pode ser publicado enquanto houver impedimento.")}
           {area("notes", "Observações da equipe", 2000, "O que ficou combinado com o fornecedor")}
         </div>

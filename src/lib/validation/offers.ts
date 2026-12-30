@@ -16,6 +16,7 @@ export const offerSchema = z.object({ product: z.string().uuid(), quantity, pric
 /** O lojista confirma o que a LIBARA respondeu. */
 export const closeOfferSchema = z.object({
   id: z.string().uuid(), quantity: z.number().positive(), price: z.number().positive(), pickup: z.boolean(), address: z.string().uuid().nullable(), notes: z.string().max(500, "Máximo de 500 caracteres"),
+  rules: z.array(z.string().max(8000)).max(1),
 });
 /** A equipe responde. "from" é a situação que estava na tela. */
 export const answerSchema = z.object({

@@ -42,6 +42,7 @@ export function SupplierForm({ categories }: { categories: { id: string; name: s
             <Field label="Condição" htmlFor="condition" error={err.condition}><Select id="condition" name="condition" defaultValue={v.condition ?? ""}><option value="">Escolha</option>{options(CONDITIONS)}</Select></Field>
             <Field label="Há quanto tempo está parado" htmlFor="idle_time" error={err.idle_time}><Select id="idle_time" name="idle_time" defaultValue={v.idle_time ?? ""}><option value="">Escolha</option>{options(IDLE_TIMES)}</Select></Field>
           </div>
+          <Field label="Tem algum lugar onde não pode ser vendido?" htmlFor="resale_note" error={err.resale_note} hint="Opcional. A LIBARA repassa a regra ao lojista, sem dizer o nome da sua empresa."><Input id="resale_note" name="resale_note" maxLength={300} defaultValue={v.resale_note} placeholder="Por exemplo: não vender na internet nem em Caxias do Sul" /></Field>
         </div>
         <div className="space-y-4 border-t border-neutral-100 pt-6"><h3 className="font-semibold text-navy-950">Com quem falamos</h3><ContactFields v={v} err={err} /></div>
         <Tick name="consent" checked={v.consent === "on"} error={err.consent}>Autorizo a LIBARA a falar comigo sobre este estoque. Posso pedir para parar quando quiser. <PrivacyLink /></Tick>

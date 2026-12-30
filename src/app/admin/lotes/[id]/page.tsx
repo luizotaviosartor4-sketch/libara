@@ -118,7 +118,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
           </Card>
           {(canSell || product) && <StoreCard lot={{ id, title: l.title!, description: l.description, cost: l.asking_price ?? 0, min: l.min_order_qty, unit: l.unit!, quantity: l.quantity ?? 0 }} product={product}
             photos={files.data!.flatMap((f) => (f.kind === "photo" && url.get(f.storage_path) ? [{ id: f.id, url: url.get(f.storage_path)! }] : []))}
-            facts={storeFacts(l)} live={Boolean(product?.active) && status === "published" && !blockers.length} canSell={canSell} storeOpen={store.data?.value === true} waiting={bids && (bids.count ?? 0)} />}
+            facts={[...storeFacts(l), ...(l.resale_rule ? [["Revenda", l.resale_rule] as [string, string]] : [])]} live={Boolean(product?.active) && status === "published" && !blockers.length} canSell={canSell} storeOpen={store.data?.value === true} waiting={bids && (bids.count ?? 0)} />}
           {open && <ScoreCard score={insight.score} />}
         </div>
         <div className="min-w-0 space-y-5">
@@ -142,7 +142,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
               ["Onde está", [l.city, l.state].filter(Boolean).join(" / ")],
               ["Disponível até", l.available_until && dateOnly(l.available_until)],
               ["Parado há", age],
-              ...optional([["Fabricação", l.manufactured_on && dateOnly(l.manufactured_on)], ["Validade", l.expires_on && dateOnly(l.expires_on)], ["Certificação", l.certification], ["Garantia", l.warranty], ["Restrições de venda", l.restrictions], ["Impedimento legal", l.legal_issue], ["Observações da equipe", l.notes]]),
+              ...optional([["Fabricação", l.manufactured_on && dateOnly(l.manufactured_on)], ["Validade", l.expires_on && dateOnly(l.expires_on)], ["Certificação", l.certification], ["Garantia", l.warranty], ["Regra de revenda", l.resale_rule], ["Outras restrições", l.restrictions], ["Impedimento legal", l.legal_issue], ["Observações da equipe", l.notes]]),
             ]} />
             <p className="mt-4 border-t border-neutral-100 pt-3 text-xs leading-relaxed text-neutral-600">Dados informados pelo fornecedor. Comprovação: {ev.label.toLowerCase()}. {ev.hint}</p>
           </Card>
