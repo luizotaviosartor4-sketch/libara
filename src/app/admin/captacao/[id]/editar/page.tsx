@@ -31,7 +31,7 @@ export default async function EditSupplierLeadPage({ params }: { params: Promise
       <SupplierLeadForm id={id} team={team} categories={categoryOptions(categories)} tags={tags} sources={sources} initial={{
         company_name: l.company_name, document: l.document ? formatDocument(l.document) : "", contact_name: l.contact_name ?? "", phone: phone(l.phone), whatsapp: phone(l.whatsapp), email: String(l.email ?? ""),
         city: l.city ?? "", state: l.state ?? "", products: l.products ?? "", category_id: l.category_id ?? "", quantity: l.quantity === null ? "" : l.quantity.toLocaleString("pt-BR", { maximumFractionDigits: 3, useGrouping: false }), unit: l.unit,
-        asked_value: l.asked_value === null ? "" : moneyText(l.asked_value), condition: l.condition ?? "", idle_time: l.idle_time ?? "", evidence: l.evidence, evidence_note: l.evidence_note ?? "", source: l.source ?? "", owner_id: l.owner_id ?? "",
+        asked_value: l.asked_value === null ? "" : moneyText(l.asked_value), condition: l.condition ?? "", idle_time: l.idle_time ?? "", resale_note: l.resale_note ?? "", evidence: l.evidence, evidence_note: l.evidence_note ?? "", source: l.source ?? "", owner_id: l.owner_id ?? "",
         notes: l.notes ?? "", tags: l.tags.join(", "), legal_basis: l.legal_basis ?? "", contact_kind: l.contact_kind ?? "", obtained_on: l.obtained_on ?? "",
       }} />
     </div>

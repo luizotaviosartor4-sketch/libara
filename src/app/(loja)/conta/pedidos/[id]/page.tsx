@@ -1,3 +1,4 @@
+import { ResaleNote } from "@/components/store/resale";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,7 +28,7 @@ export default async function MyOrderPage({ params, searchParams }: { params: Pr
   // As políticas do banco só devolvem pedidos da empresa de quem está logado.
   const [order, items, parcels, company, open] = await Promise.all([
     supabase.from("orders").select("id, number, status, subtotal, discount_total, shipping_total, total, pickup, shipping_address, carrier, tracking_code, customer_notes, cancel_reason, payment_method, payment_terms, delivery_terms, proposal_id, created_at").eq("id", id).maybeSingle(),
-    supabase.from("order_items").select("id, product_id, product_name, quantity, unit_price, line_total").eq("order_id", id).order("product_name"),
+    supabase.from("order_items").select("id, product_id, product_name, quantity, unit_price, line_total, resale_rule").eq("order_id", id).order("product_name"),
     supabase.from("receivables").select("id, amount, paid_amount, due_date, status, installment, installments").eq("order_id", id).neq("status", "cancelled").order("installment"),
     companyInfo(), storeIsOpen(),
   ]);
@@ -78,6 +79,7 @@ export default async function MyOrderPage({ params, searchParams }: { params: Pr
                   <div className="min-w-0 flex-1">
                     <p className="break-words font-medium text-navy-950">{p?.slug ? <Link href={`/loja/${p.slug}`} className="hover:underline">{i.product_name}</Link> : i.product_name}</p>
                     <p className="mt-0.5 flex flex-wrap justify-between gap-x-3 tabular-nums text-neutral-600"><span>{formatQty(i.quantity, p?.unit ?? "un")} × {formatBRL(i.unit_price)}</span><span className="font-semibold text-navy-950">{formatBRL(i.line_total)}</span></p>
+                    {i.resale_rule && <ResaleNote rule={i.resale_rule} className="mt-1.5 text-xs" />}
                   </div>
                 </li>
               );

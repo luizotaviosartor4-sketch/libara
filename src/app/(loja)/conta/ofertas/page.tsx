@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireCustomer } from "@/lib/auth/session";
 import { deadlineText, isAnswered, isLive, OFFERS, offerText, type OfferSituation } from "@/lib/offers";
 import { addressLines } from "@/lib/orders";
-import { answeredOffers, isBuyer, storeIsOpen } from "@/lib/store-data";
+import { answeredOffers, isBuyer, loadRules, storeIsOpen } from "@/lib/store-data";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDate } from "@/lib/utils/format";
 import { PurchaseTabs } from "../purchase-tabs";
@@ -30,7 +30,7 @@ export default async function MyOffersPage() {
   const live = offers.data!.filter((o) => isLive(o.situation)), past = offers.data!.filter((o) => !isLive(o.situation));
   const ids = [...new Set(live.map((o) => o.product_id!))];
   // Só o que ainda está à venda aparece no catálogo.
-  const onSale = ids.length ? await supabase.from("v_catalog").select("id, slug, cover_image, accepts_offers").in("id", ids) : { data: [], error: null };
+  const [onSale, rules] = await Promise.all([ids.length ? supabase.from("v_catalog").select("id, slug, cover_image, accepts_offers").in("id", ids) : { data: [], error: null }, loadRules(ids)]);
   if (onSale.error) throw new Error(onSale.error.message);
   const products = new Map(onSale.data!.map((p) => [p.id, p]));
   const places = addresses.data!.map((a) => ({ id: a.id, label: a.label, lines: [a.recipient, ...addressLines(a)] }));
@@ -43,7 +43,7 @@ export default async function MyOffersPage() {
         <ul className="stagger-list grid gap-3 lg:grid-cols-2">
           {live.map((o) => {
             const s = OFFERS[o.situation as OfferSituation], yes = isAnswered(o.situation), p = products.get(o.product_id);
-            const quantity = yes ? o.answer_quantity! : o.quantity!, price = yes ? o.answer_price! : o.unit_price!, text = offerText(quantity, o.unit!, price);
+            const quantity = yes ? o.answer_quantity! : o.quantity!, price = yes ? o.answer_price! : o.unit_price!, resale = rules.get(o.product_id!), text = offerText(quantity, o.unit!, price);
             return (
               <li key={o.id}>
                 <Card className="flex h-full flex-col p-4 sm:p-5">
@@ -58,8 +58,8 @@ export default async function MyOffersPage() {
                   <p className="text-sm text-neutral-700">{text}</p>
                   {o.situation === "counter" && <p className="mt-1 text-sm text-neutral-600">Você ofereceu {offerText(o.quantity!, o.unit!, o.unit_price!)}.</p>}
                   {yes && o.answer_note && <p className="mt-3 whitespace-pre-line break-words rounded-xl bg-neutral-50 p-3 text-sm text-neutral-900">{o.answer_note}</p>}
-                  <p className="mt-2 text-sm font-medium text-neutral-800">{!p ? "Este produto não está mais à venda." : yes ? `${deadlineText(o.expires_at)}. A mercadoria só fica separada quando você fecha.` : `Enviada em ${formatDate(o.created_at)}.`}</p>
-                  <div className="mt-auto"><OfferControls id={o.id!} name={o.product_name!} text={text} quantity={quantity} price={price} answered={yes} canClose={canBuy && Boolean(p)} again={canBuy && p?.accepts_offers ? `/loja/${p.slug}?oferta=1` : null}
+                  <p className="mt-2 text-sm font-medium text-neutral-800">{!p ? "Este produto não está mais à venda." : resale?.blocked ? `${resale.blocked}.` : yes ? `${deadlineText(o.expires_at)}. A mercadoria só fica separada quando você fecha.` : `Enviada em ${formatDate(o.created_at)}.`}</p>
+                  <div className="mt-auto"><OfferControls id={o.id!} name={o.product_name!} text={text} quantity={quantity} price={price} answered={yes} canClose={canBuy && Boolean(p) && !resale?.blocked} rule={resale?.rule ?? null} again={canBuy && p?.accepts_offers && !resale?.blocked ? `/loja/${p.slug}?oferta=1` : null}
                     addresses={places} recipient={session.customer!.trade_name || session.customer!.legal_name} /></div>
                 </Card>
               </li>

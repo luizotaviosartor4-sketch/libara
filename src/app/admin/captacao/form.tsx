@@ -70,6 +70,7 @@ export function SupplierLeadForm({ initial, id, categories, team, tags, sources 
                 <Field label="Valor desejado pelo total (R$)" htmlFor="asked_value" error={err.asked_value}>{text("asked_value", { inputMode: "decimal", placeholder: "20.000,00" })}</Field>
                 <Field label="Condição" htmlFor="condition" error={err.condition}>{select("condition", "Não informada", list(CONDITIONS))}</Field>
                 <Field label="Parado há quanto tempo" htmlFor="idle_time" error={err.idle_time}>{select("idle_time", "Não informado", list(IDLE_TIMES))}</Field>
+                <Field label="Onde não pode ser vendido" htmlFor="resale_note" error={err.resale_note} className="sm:col-span-2">{text("resale_note", { maxLength: 300, placeholder: "Não vender em marketplace nem em Caxias do Sul" })}</Field>
                 <Field label="Situação do estoque" htmlFor="evidence" error={err.evidence} hint={EVIDENCE[evidence as Evidence]?.hint}>
                   <Select id="evidence" name="evidence" value={evidence} onChange={(e) => setEvidence(e.target.value)}>{Object.entries(EVIDENCE).map(([k, e]) => <option key={k} value={k}>{e.label}</option>)}</Select>
                 </Field>

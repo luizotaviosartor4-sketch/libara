@@ -24,7 +24,14 @@ export const loadCart = cache(async (): Promise<Cart | null> => {
   return data as unknown as Cart | null;
 });
 
-export type Price = { value: number; list: number; promo: boolean };
+/** "rule" é a regra de revenda do fornecedor; "blocked", o motivo de esta loja não poder comprar. */
+export type Price = { value: number; list: number; promo: boolean; rule?: string; blocked?: string };
+export async function loadRules(products: string[], customer?: string | null): Promise<Map<string, { rule: string; blocked: string | null }>> {
+  if (!products.length) return new Map();
+  const { data, error } = await (await createClient()).rpc("resale_rules", { p_products: products, ...(customer && { p_customer: customer }) });
+  if (error) throw new Error(error.message);
+  return new Map(data.map((r) => [r.product_id, { rule: r.rule, blocked: r.blocked as string | null }]));
+}
 /** Preço de cada produto para quem está olhando: o do lojista, o de tabela (equipe) ou o público, se a LIBARA o mostra. */
 export async function loadPrices(session: Session | null, rows: { id: string | null; public_price: number | null }[]): Promise<Map<string, Price>> {
   const ids = rows.map((r) => r.id!);
@@ -35,12 +42,12 @@ export async function loadPrices(session: Session | null, rows: { id: string | n
   const parts = <T,>(size: number, load: (part: string[]) => Promise<T[]>) =>
     Promise.all(Array.from({ length: Math.ceil(ids.length / size) }, (_, i) => load(ids.slice(i * size, (i + 1) * size)))).then((r) => r.flat());
   if (isBuyer(session)) {
-    const quotes = await parts(500, async (part) => {
+    const [quotes, rules] = await Promise.all([parts(500, async (part) => {
       const { data, error } = await supabase.rpc("my_prices", { p_products: part });
       if (error) throw new Error(error.message);
       return data as unknown as { product_id: string; unit_price: number; list_price: number; is_promotion: boolean }[];
-    });
-    for (const q of quotes) if (q.unit_price > 0) prices.set(q.product_id, { value: q.unit_price, list: q.list_price, promo: q.is_promotion });
+    }), parts(500, async (part) => [...await loadRules(part)]).then((r) => new Map(r))]);
+    for (const q of quotes) if (q.unit_price > 0) prices.set(q.product_id, { value: q.unit_price, list: q.list_price, promo: q.is_promotion, rule: rules.get(q.product_id)?.rule, blocked: rules.get(q.product_id)?.blocked ?? undefined });
   } else if (session && can(session, "products.read")) {
     const list = await parts(100, async (part) => {
       const { data, error } = await supabase.from("products").select("id, base_price").in("id", part);

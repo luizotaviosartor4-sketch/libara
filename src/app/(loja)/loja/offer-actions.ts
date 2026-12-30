@@ -37,8 +37,8 @@ export async function closeOfferAction(input: z.input<typeof closeOfferSchema>):
   await requireCustomer();
   const parsed = closeOfferSchema.safeParse(input);
   if (!parsed.success) return { error: "Confira os dados e tente de novo." };
-  const { id, quantity, price, pickup, address, notes } = parsed.data;
-  const { data, error } = await (await createClient()).rpc("close_offer", { p_id: id, p_quantity: quantity, p_price: price, p_pickup: pickup, p_address: address ?? undefined, p_notes: notes });
+  const { id, quantity, price, pickup, address, notes, rules } = parsed.data;
+  const { data, error } = await (await createClient()).rpc("close_offer", { p_id: id, p_quantity: quantity, p_price: price, p_pickup: pickup, p_address: address ?? undefined, p_notes: notes, p_rules: rules });
   refresh();
   if (error) return { error: dbErrorMessage(error) };
   redirect(`/conta/pedidos/${data}?novo=1`);

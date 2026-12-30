@@ -12,7 +12,7 @@ import { todayBR } from "@/lib/proposals";
 type Client = Awaited<ReturnType<typeof createClient>>;
 type LotRow = Database["public"]["Views"]["v_lots"]["Row"];
 /** O que a nota e a combinação leem do lote. */
-export type InsightLot = Pick<LotRow, "id" | "category_id" | "quantity" | "asking_price" | "min_price" | "min_order_qty" | "condition" | "state" | "evidence" | "description" | "brand" | "gtin" | "freight" | "payment_terms" | "restrictions" | "available_until" | "expires_on" | "blockers">;
+export type InsightLot = Pick<LotRow, "id" | "category_id" | "quantity" | "asking_price" | "min_price" | "min_order_qty" | "condition" | "state" | "evidence" | "description" | "brand" | "gtin" | "freight" | "payment_terms" | "restrictions" | "blocked_channels" | "blocked_states" | "blocked_cities" | "resale_rule" | "available_until" | "expires_on" | "blockers">;
 export type SavedPrice = MarketPrice & { id: string; lot_id: string; url: string | null; freight: number | null; variant: string | null; note: string | null; created_by: string };
 export type Insight = { offer: Offer; score: Score; consumer: Reference | null; reseller: Reference | null; prices: SavedPrice[] };
 
@@ -46,7 +46,7 @@ export async function loadInsights(supabase: Client, lots: InsightLot[]): Promis
       .map((s) => ({ input: readCalc(s.inputs as Raw).input, base: (s.results as unknown as Results).base })).find((s) => s.input.buyPrice >= floor);
     const offer: Offer = {
       categoryPath: path(l.category_id), quantity: l.quantity, asking_price: l.asking_price, min_order_qty: l.min_order_qty, condition: l.condition, state: l.state, freight: l.freight,
-      payment_terms: l.payment_terms, restrictions: l.restrictions, evidence: l.evidence!, contributionPct: sim?.base.contributionPct ?? null, turnoverDays: sim?.input.turnoverDays ?? null,
+      payment_terms: l.payment_terms, restrictions: l.restrictions, blocked_channels: l.blocked_channels!, blocked_states: l.blocked_states!, blocked_cities: l.blocked_cities!, resale_rule: l.resale_rule, evidence: l.evidence!, contributionPct: sim?.base.contributionPct ?? null, turnoverDays: sim?.input.turnoverDays ?? null,
     };
     const have = files.data!.filter((f) => f.lot_id === l.id);
     const score = scoreLot({
@@ -59,14 +59,14 @@ export async function loadInsights(supabase: Client, lots: InsightLot[]): Promis
   }));
 }
 
-export const INSIGHT_COLUMNS = "id, category_id, quantity, asking_price, min_price, min_order_qty, condition, state, evidence, description, brand, gtin, freight, payment_terms, restrictions, available_until, expires_on, blockers" as const;
+export const INSIGHT_COLUMNS = "id, category_id, quantity, asking_price, min_price, min_order_qty, condition, state, evidence, description, brand, gtin, freight, payment_terms, restrictions, blocked_channels, blocked_states, blocked_cities, resale_rule, available_until, expires_on, blockers" as const;
 
 type BuyerRow = Database["public"]["Views"]["v_buyers"]["Row"];
 export type RankedBuyer = { id: string; name: string; place: string; href: string; client: boolean; /** pediu para ser avisada de oportunidades */ alerts: boolean; owner: string | null; match: Match };
 export const MAX_BUYERS = 1000;
 export const asBuyer = (b: BuyerRow): Buyer => ({
   category_ids: b.category_ids!, conditions: b.conditions!, states: b.states!, channels: b.channels!, budget: b.budget, min_quantity: b.min_quantity,
-  state: b.state, target_margin_pct: b.target_margin_pct, max_turnover_days: b.max_turnover_days, freight: b.freight, payment_terms: b.payment_terms,
+  city: b.city, state: b.state, target_margin_pct: b.target_margin_pct, max_turnover_days: b.max_turnover_days, freight: b.freight, payment_terms: b.payment_terms,
 });
 /** As lojas que esta pessoa pode ver e que podem receber oferta. */
 export async function loadBuyers(supabase: Client): Promise<{ rows: BuyerRow[]; total: number }> {

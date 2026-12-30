@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, ButtonLink, Card } from "@/components/ui";
+import { Alert, Badge, ButtonLink, Card } from "@/components/ui";
 import { CartControl } from "@/components/store/cart-control";
+import { ResaleNote } from "@/components/store/resale";
 import { FavoriteButton } from "@/components/store/favorite-button";
 import { CARD_COLUMNS, minText, PriceText, ProductCard, toBuyable } from "@/components/store/product-card";
 import { can, getSession } from "@/lib/auth/session";
@@ -82,11 +83,12 @@ export default async function ProductPage({ params, searchParams }: Props) {
               {price && price.list > price.value && <p className="mt-1.5 text-sm font-medium text-accent-700">{formatPercent((1 - price.value / price.list) * 100)} abaixo da tabela{price.promo ? ", em oferta" : ""}</p>}
               {minText(b) && <p className="mt-1.5 text-sm text-neutral-600">{minText(b)}</p>}
             </div>
-            {buyer && !sold && price ? (
+            {price?.rule && <div className="rounded-2xl bg-amber-50 p-3.5 ring-1 ring-inset ring-amber-200"><h2 className="mb-1.5 text-sm font-semibold text-navy-950">Regra de revenda</h2><ResaleNote rule={price.rule} /></div>}
+            {buyer && !sold && price?.blocked && !inCart.get(p.id!) ? <Alert tone="warning" title="Não disponível para a sua loja">{price.blocked}.</Alert> : buyer && !sold && price ? (
               <>
                 <BuyBar product={b} quantity={inCart.get(p.id!) ?? 0} price={line?.unit_price ?? price.value} cover={p.cover_image}><div className="space-y-3"><CartControl large product={b} quantity={inCart.get(p.id!) ?? 0} tiers={tiers} /></div></BuyBar>
                 {line && <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-700"><span>No carrinho: <span className="font-semibold tabular-nums text-navy-950">{formatBRL(line.line_total)}</span>{line.unit_price !== null && line.unit_price < price.value && <span className="block text-accent-700">{formatBRL(line.unit_price)} cada, por levar mais</span>}</span><Link href="/loja/carrinho" className="hit font-medium text-accent-700 underline underline-offset-2">Ver carrinho</Link></p>}
-                {p.accepts_offers && <OfferBox product={b} price={line?.unit_price ?? price.value} quantity={inCart.get(p.id!) ?? 0} startOpen={oferta === "1"}
+                {p.accepts_offers && !price.blocked && <OfferBox product={b} price={line?.unit_price ?? price.value} quantity={inCart.get(p.id!) ?? 0} startOpen={oferta === "1"}
                   live={o && { situation: o.situation as OfferSituation, quantity: o.answer_quantity ?? o.quantity!, price: o.answer_price ?? o.unit_price! }} />}
               </>
             ) : !session ? (
@@ -94,7 +96,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             ) : sold ? <p className="text-sm text-neutral-700">Este produto acabou. Fale com a LIBARA para saber quando volta.</p>
               : can(session, "products.read") ? <ButtonLink href={`/admin/produtos/${p.id}`} variant="outline" className="w-full">Abrir no painel</ButtonLink> : null}
           </Card>
-          {buyer && !sold && price && <ResaleBox product={b} price={line?.unit_price ?? price.value} quantity={inCart.get(p.id!) ?? 0} suggested={p.public_suggested_retail_price} />}
+          {buyer && !sold && price && !price.blocked && <ResaleBox product={b} price={line?.unit_price ?? price.value} quantity={inCart.get(p.id!) ?? 0} suggested={p.public_suggested_retail_price} />}
           {facts.length > 0 && (
             <dl className="mt-5 space-y-2 rounded-2xl border border-neutral-200 bg-white p-4 text-sm">
               {facts.map((k) => <div key={k} className="flex gap-4"><dt className="w-24 shrink-0 text-neutral-600">{k}</dt><dd className="min-w-0 flex-1 whitespace-pre-line break-words font-medium text-neutral-900">{specs[k]}</dd></div>)}

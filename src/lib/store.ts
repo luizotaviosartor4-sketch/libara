@@ -20,7 +20,7 @@ export function firstQty(p: Pick<Buyable, "fraction" | "min" | "multiple">): num
 
 export type CartItem = {
   id: string; name: string; slug: string; sku: string; unit: string; allow_fraction: boolean; min_order_qty: number; order_multiple: number;
-  quantity: number; available: number; cover: string | null; list_price: number | null; unit_price: number | null; line_total: number | null; problem: string | null;
+  quantity: number; available: number; cover: string | null; list_price: number | null; unit_price: number | null; line_total: number | null; problem: string | null; resale_rule: string | null;
 };
 /** Resposta de my_cart(). Nula para quem não é lojista aprovado. */
 export type Cart = { items: CartItem[]; subtotal: number; total: number; min_order: number };

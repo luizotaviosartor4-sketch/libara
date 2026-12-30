@@ -30,13 +30,13 @@ export async function setFavoriteAction(product: string, on: boolean): Promise<A
   return { ok: true };
 }
 
-const orderSchema = z.object({ total: z.number().finite(), pickup: z.boolean(), address: uuid.nullable(), notes: z.string().max(500, "Máximo de 500 caracteres") });
+const orderSchema = z.object({ total: z.number().finite(), pickup: z.boolean(), address: uuid.nullable(), notes: z.string().max(500, "Máximo de 500 caracteres"), /** regras de revenda que estavam na tela quando ele aceitou */ rules: z.array(z.string().max(8000)).max(200) });
 export async function placeOrderAction(input: z.input<typeof orderSchema>): Promise<ActionState> {
   await requireCustomer();
   const parsed = orderSchema.safeParse(input);
   if (!parsed.success) return { error: "Confira os dados do pedido e tente de novo." };
-  const { total, pickup, address, notes } = parsed.data;
-  const { data, error } = await (await createClient()).rpc("place_order", { p_expected: total, p_pickup: pickup, p_address: address ?? undefined, p_notes: notes });
+  const { total, pickup, address, notes, rules } = parsed.data;
+  const { data, error } = await (await createClient()).rpc("place_order", { p_expected: total, p_pickup: pickup, p_address: address ?? undefined, p_notes: notes, p_rules: rules });
   revalidatePath("/loja", "layout");
   if (error) return { error: dbErrorMessage(error) };
   redirect(`/conta/pedidos/${data}?novo=1`);

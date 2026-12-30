@@ -34,7 +34,8 @@ export default async function EditLotPage({ params }: { params: Promise<{ id: st
       <PageHeader title="Editar lote" description={`${l.number} · ${l.title}`} />
       {review && <Alert tone="warning" title="Este lote já foi aprovado">Se você mudar os dados, ele volta para análise. Só as observações podem mudar sem isso.</Alert>}
       <LotForm id={id} categories={categoryOptions(categories)} suppliers={suppliers} back={`/admin/lotes/${id}`}
-        initial={{ ...plain, quantity: amount(l.quantity), min_order_qty: amount(l.min_order_qty), asking_price: money(l.asking_price), min_price: money(l.min_price) }} />
+        initial={{ ...plain, quantity: amount(l.quantity), min_order_qty: amount(l.min_order_qty), asking_price: money(l.asking_price), min_price: money(l.min_price),
+          blocked_channels: l.blocked_channels!.join(","), blocked_states: l.blocked_states!.join(","), blocked_cities: l.blocked_cities!.join(", ") }} />
     </div>
   );
 }
