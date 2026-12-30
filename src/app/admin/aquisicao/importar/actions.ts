@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import type { Audience } from "@/lib/acquisition";
+import { AUDIENCES, companySide, type Audience } from "@/lib/acquisition";
 import { dbErrorMessage } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
 import { IMPORT_FIELDS, IMPORT_LIMIT, plain, SUPPLIER_IMPORT_FIELDS, type ImportRow } from "@/lib/crm/import";
@@ -75,20 +75,28 @@ export async function importContactsAction(input: ImportInput, save: boolean): P
   }
 
   // Mesmo CNPJ, telefone ou WhatsApp, ou mesmo nome e cidade: já é a mesma empresa.
-  const table = buyer ? "leads" as const : "supplier_leads" as const, columns = "company_name, city, phone, whatsapp, document";
+  const columns = "company_name, city, phone, whatsapp, document";
   const numbersOf = (l: { phone: string | null; whatsapp: string | null }) => [l.phone, l.whatsapp].filter((n): n is string => Boolean(n));
   const placeOf = (l: { company_name: string; city: string | null }) => `${plain(l.company_name)}|${plain(l.city ?? "")}`;
-  const phones = new Set<string>(), places = new Set<string>(), documents = new Set<string>();
-  const queries = [
+  const lookup = (table: "leads" | "supplier_leads") => [
     ...chunks([...new Set(valid.flatMap((v) => numbersOf(v.lead)))], 100).map((list) => supabase.from(table).select(columns).or(`phone.in.(${list.join(",")}),whatsapp.in.(${list.join(",")})`)),
     ...chunks([...new Set(valid.flatMap((v) => v.lead.document ?? []))], 100).map((list) => supabase.from(table).select(columns).in("document", list)),
     // ilike ignora maiúsculas; o nome e a cidade são comparados de novo abaixo.
     ...chunks([...new Set(valid.map((v) => v.lead.company_name))], 25).map((list) => supabase.from(table).select(columns).or(list.map((n) => `company_name.ilike."${n.replace(/["\\]/g, "\\$&")}"`).join(","))),
   ];
-  for (const { data, error } of await Promise.all(queries)) {
-    if (error) return { error: dbErrorMessage(error) };
-    for (const l of data) { numbersOf(l).forEach((n) => phones.add(n)); places.add(placeOf(l)); if (l.document) documents.add(l.document); }
-  }
+  // As duas listas são olhadas: repetida na mesma não entra; repetida na outra entra com aviso.
+  const read = async (table: "leads" | "supplier_leads") => {
+    const phones = new Set<string>(), places = new Set<string>(), documents = new Set<string>();
+    for (const { data, error } of await Promise.all(lookup(table))) {
+      if (error) return { error: dbErrorMessage(error) };
+      for (const l of data) { numbersOf(l).forEach((n) => phones.add(n)); places.add(placeOf(l)); if (l.document) documents.add(l.document); }
+    }
+    return { phones, places, documents };
+  };
+  const [same, across] = await Promise.all([read(buyer ? "leads" : "supplier_leads"), read(buyer ? "supplier_leads" : "leads")]);
+  if ("error" in same) return same;
+  if ("error" in across) return across;
+  const { phones, places, documents } = same, other = AUDIENCES[buyer ? "supplier" : "buyer"];
   const fresh: typeof valid = [], seenPhones = new Set<string>(), seenPlaces = new Set<string>(), seenDocuments = new Set<string>();
   for (const v of valid) {
     const numbers = numbersOf(v.lead), place = placeOf(v.lead), doc = v.lead.document;
@@ -97,7 +105,12 @@ export async function importContactsAction(input: ImportInput, save: boolean): P
       : places.has(place) ? `Já existe ${what} com este nome e cidade`
       : (doc && seenDocuments.has(doc)) || numbers.some((n) => seenPhones.has(n)) || seenPlaces.has(place) ? "Repetida na própria planilha" : null;
     if (reason) duplicates.push({ line: v.line, name: v.lead.company_name, reason });
-    else { fresh.push(v); numbers.forEach((n) => seenPhones.add(n)); seenPlaces.add(place); if (doc) seenDocuments.add(doc); }
+    else {
+      const twin = (doc && across.documents.has(doc)) || numbers.some((n) => across.phones.has(n)) || across.places.has(place), side = companySide(v.lead.company_name);
+      if (twin) warnings.push({ line: v.line, name: v.lead.company_name, reason: `Já está em ${other.label}. Confira se é ${AUDIENCES[audience].one} mesmo` });
+      else if (side && side !== audience) warnings.push({ line: v.line, name: v.lead.company_name, reason: `Pelo nome, parece ${other.one}` });
+      fresh.push(v); numbers.forEach((n) => seenPhones.add(n)); seenPlaces.add(place); if (doc) seenDocuments.add(doc);
+    }
   }
   const kept = new Set(fresh.map((v) => v.line));
   const previous = runs.data![0];

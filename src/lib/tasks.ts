@@ -12,7 +12,7 @@ export const TASK_PRIORITY_LABEL: Record<TaskPriority, string> = { urgent: "Urge
 export type Task = {
   id: string; title: string; description: string | null; status: TaskStatus; priority: TaskPriority;
   assignee_id: string; created_by: string | null; due_at: string | null;
-  related: { href: string; name: string } | null;
+  related: { href: string; name: string; side: "buyer" | "supplier" } | null;
 };
 
 export const TASK_GROUPS = ["overdue", "today", "next", "someday", "closed"] as const;

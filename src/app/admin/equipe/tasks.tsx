@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState } from "react";
 import { CalendarDays, Check, Plus } from "lucide-react";
 import { Alert, Button, Card, Field, Input, inputClass, Select } from "@/components/ui";
+import { SideIcon, SIDES } from "@/components/ui/side";
 import { Sheet } from "@/components/ui/sheet";
 import { Toast, type Notice } from "@/components/ui/toast";
 import { useSlide } from "@/components/ui/use-slide";
@@ -128,7 +129,7 @@ function TaskRow({ task: t, editable, who, onToggle, onOpen }: { task: Task; edi
           {!closed && (t.priority === "urgent" || t.priority === "high") && <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", t.priority === "urgent" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800")}>{TASK_PRIORITY_LABEL[t.priority]}</span>}
           {(t.status === "in_progress" || t.status === "cancelled") && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700">{TASK_STATUS_LABEL[t.status]}</span>}
           {who && <span>{who}</span>}
-          {t.related && <Link href={t.related.href} className="break-words font-medium text-accent-700 hover:underline">{t.related.name}</Link>}
+          {t.related && <Link href={t.related.href} className="inline-flex items-center gap-1.5 break-words font-medium text-accent-700 hover:underline"><SideIcon side={t.related.side} className="h-5 w-5 rounded-md" /><span className="sr-only">{SIDES[t.related.side].one}: </span>{t.related.name}</Link>}
         </p>
       </div>
     </li>

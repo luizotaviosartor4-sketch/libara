@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { campaignCode, campaignKpis, campaignLink, campaignTotals, readTags, readTrack, type CampaignRow } from "./acquisition.ts";
+import { campaignCode, campaignKpis, campaignLink, campaignTotals, companySide, readTags, readTrack, type CampaignRow } from "./acquisition.ts";
 import { buildRows, cleanValue, csv, guessColumns, SUPPLIER_IMPORT_FIELDS, SUPPLIER_TEMPLATE } from "./crm/import.ts";
 import { buyerFormSchema, campaignSchema, newSupplierLeadSchema, privacyFormSchema, supplierFormSchema, supplierRowSchema } from "./validation/acquisition.ts";
 
@@ -69,4 +69,8 @@ test("planilha de fornecedores: colunas, linhas e CSV sem fórmula", () => {
   const blank = Object.fromEntries([...SUPPLIER_IMPORT_FIELDS.map((f) => f.id), "owner_id", "tags", "legal_basis", "contact_kind", "obtained_on"].map((k) => [k, ""]));
   assert.ok(supplierRowSchema.safeParse({ ...blank, ...r!.values }).success);
   assert.equal(csv([[2, '=SOMA(1)"', "ok"]]), `"2";"'=SOMA(1)""";"ok"`);
+});
+
+test("nome da empresa dá um palpite de lojista ou fornecedor", () => {
+  assert.deepEqual(["Papelaria Central", "Distribuidora de Papelaria X", "Indústria de Cadernos Y", "Lojas Ponto (Atacado e Varejo)", "Loja da Ana", "Comercial RM"].map(companySide), ["buyer", "supplier", "supplier", "supplier", "buyer", null]);
 });

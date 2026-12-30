@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Alert, Badge, buttonClass, ButtonLink, Card } from "@/components/ui";
 import { WhatsAppButton } from "../../whatsapp/button";
 import { Fold } from "@/components/ui/fold";
+import { SideBadge } from "@/components/ui/side";
 import { PageHeader } from "@/components/ui/page-header";
 import { IDLE_TIMES, isOpenStage, SUPPLIER_STAGES, type IdleTime, type SupplierStage } from "@/lib/acquisition";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -15,6 +16,7 @@ import { formatDocument } from "@/lib/validation/documents";
 import { ActivityForm } from "../../aquisicao/[id]/panels";
 import { NextContact } from "../../aquisicao/badges";
 import { OriginCard } from "../../aquisicao/origin";
+import { SwitchSideCard } from "../../aquisicao/side-switch";
 import { Timeline, type TimelineEvent } from "../../aquisicao/timeline";
 import { loadTasks } from "../../equipe/task-data";
 import { Tasks } from "../../equipe/tasks";
@@ -27,14 +29,15 @@ export default async function SupplierLeadPage({ params }: { params: Promise<{ i
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [lead, activities, history, team, { tasks }] = await Promise.all([
+  const [lead, activities, history, team, { tasks }, twin] = await Promise.all([
     supabase.from("v_supplier_leads").select("*").eq("id", id).maybeSingle(),
     supabase.from("crm_activities").select("id, type, description, occurred_at, next_action_at, user_id").eq("supplier_lead_id", id).order("occurred_at", { ascending: false }).limit(100),
     supabase.from("supplier_lead_history").select("id, from_stage, to_stage, note, changed_by, created_at").eq("supplier_lead_id", id).order("id", { ascending: false }).limit(100),
     supabase.from("profiles").select("id, full_name, email, is_active").eq("kind", "staff").order("full_name"),
     loadTasks({ related: { type: "supplier_lead", id } }),
+    supabase.from("v_both_sides").select("lead_name").eq("supplier_lead_id", id).order("checked").order("lead_id").limit(1),
   ]);
-  const failed = lead.error ?? activities.error ?? history.error ?? team.error;
+  const failed = lead.error ?? activities.error ?? history.error ?? team.error ?? twin.error;
   if (failed) throw new Error(failed.message);
   const l = lead.data;
   if (!l) notFound();
@@ -60,7 +63,7 @@ export default async function SupplierLeadPage({ params }: { params: Promise<{ i
     <div className="space-y-6">
       <Link href="/admin/captacao" className="back-link">Voltar para a captação</Link>
       <PageHeader title={name}>
-        <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2"><Badge tone={SUPPLIER_STAGES[stage].tone}>{SUPPLIER_STAGES[stage].label}</Badge><Badge tone={evidence.tone}>{evidence.label}</Badge></div>
+        <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2"><SideBadge side="supplier" /><Badge tone={SUPPLIER_STAGES[stage].tone}>{SUPPLIER_STAGES[stage].label}</Badge><Badge tone={evidence.tone}>{evidence.label}</Badge></div>
         <div className="flex flex-wrap gap-2">
           {wa && <WhatsAppButton entity="supplier_lead" id={id} name={name} className={buttonClass("primary")}>WhatsApp</WhatsAppButton>}
           {call && <a href={`tel:+55${call}`} className={buttonClass("outlineInverted")}>Ligar</a>}
@@ -91,6 +94,7 @@ export default async function SupplierLeadPage({ params }: { params: Promise<{ i
         <div className="space-y-6">
           <Timeline events={events} />
           <OriginCard entity="supplier_lead" id={id} name={name} data={l} canEdit={writes} />
+          {writes && stage !== "won" && <SwitchSideCard entity="supplier_lead" id={id} name={name} twin={twin.data![0]?.lead_name ?? null} />}
         </div>
       </div>
     </div>

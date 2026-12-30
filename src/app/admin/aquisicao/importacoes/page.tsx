@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, ButtonLink, Card } from "@/components/ui";
 import { PageHeader } from "@/components/ui/page-header";
+import { SideBadge } from "@/components/ui/side";
 import { AUDIENCES, type Audience } from "@/lib/acquisition";
 import { can, requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -36,7 +37,7 @@ export default async function ImportRunsPage() {
               <li key={r.id}><Card className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0"><h2 className="break-words font-semibold text-navy-950">{r.file_name}</h2><p className="text-sm text-neutral-600">{formatDateTime(r.created_at)} · {person.get(r.created_by) ?? "Equipe"}</p></div>
-                  <Badge>{AUDIENCES[r.audience as Audience].label}</Badge>
+                  <SideBadge side={r.audience as Audience}>{AUDIENCES[r.audience as Audience].label}</SideBadge>
                 </div>
                 <p className="mt-3 text-sm text-neutral-800"><strong className="font-semibold text-navy-950">{n(r.imported, "cadastrado", "cadastrados")}</strong> de {n(r.total, "linha", "linhas")}{r.source && `. Origem: ${r.source}`}.</p>
                 <Issues title="Precisam de correção" items={of("problem")} />

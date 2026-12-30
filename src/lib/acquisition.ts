@@ -5,6 +5,13 @@ export const AUDIENCES: Record<Audience, { label: string; one: string; path: str
   supplier: { label: "Fornecedores", one: "fornecedor", path: "/vender-estoque" },
 };
 
+/** Palpite pelo nome da empresa; quem decide é a equipe. As mesmas palavras estão em company_side(), no banco. */
+export function companySide(name: string): Audience | null {
+  const n = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/distribuid|atacad|industria|fabrica|importador/.test(n)) return "supplier";
+  return /papelaria|livraria|bazar|boutique|\blojas?\b|mercado|mercearia|magazine/.test(n) ? "buyer" : null;
+}
+
 /** Funil do fornecedor, separado do funil de lojistas. */
 export const SUPPLIER_STAGES = {
   new: { label: "Novo", tone: "blue" }, qualified: { label: "Qualificado", tone: "blue" }, contacted: { label: "Contato feito", tone: "blue" }, diagnosis: { label: "Diagnóstico", tone: "blue" },

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { Check, Copy, MessageCircle, PenLine } from "lucide-react";
 import { Alert, Button, buttonClass, Field, Input, inputClass, Select } from "@/components/ui";
 import { Sheet } from "@/components/ui/sheet";
+import { SideBadge } from "@/components/ui/side";
 import { answerField, AUDIENCE_OF, fillScript, missingIn, SCRIPT_KINDS, SCRIPT_VARS, waLink, type ContactEntity, type Script } from "@/lib/crm/scripts";
 import { addDays, todayBR } from "@/lib/proposals";
 import type { ActionState } from "@/lib/actions/result";
@@ -42,6 +43,7 @@ export function Conversation({ entity, id, name, onClose }: { entity: ContactEnt
   const of = (kind: Script["kind"]) => data!.scripts.filter((s) => s.kind === kind);
   return (
     <Sheet title="WhatsApp" subtitle={data ? `${data.name} · ${data.phone}` : name} onClose={onClose}>
+      <p className="mb-3"><SideBadge side={AUDIENCE_OF[entity] === "supplier" ? "supplier" : "buyer"}>{entity === "customer" ? "Lojista cliente" : undefined}</SideBadge></p>
       {error ? <Alert tone="error">{error}</Alert> : !data ? (
         <div role="status" className="grid min-h-60 place-items-center text-sm text-neutral-600"><span className="animate-pulse">Abrindo os scripts…</span></div>
       ) : (

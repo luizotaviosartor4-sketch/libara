@@ -1,4 +1,6 @@
 import { Mail, MessageCircle, Phone } from "lucide-react";
+import { SideIcon } from "@/components/ui/side";
+import type { Audience } from "@/lib/acquisition";
 import { whatsappUrl } from "@/lib/crm/leads";
 import type { ContactEntity } from "@/lib/crm/scripts";
 import { WhatsAppButton } from "../whatsapp/button";
@@ -9,11 +11,12 @@ export function initials(name: string) {
   return ((words[0]?.[0] ?? "?") + (words[1]?.[0] ?? "")).toUpperCase();
 }
 
-export function Avatar({ name, large }: { name: string; large?: boolean }) {
+/** Com "side", o canto mostra se é lojista (carrinho) ou fornecedor (caixa). */
+export function Avatar({ name, large, side }: { name: string; large?: boolean; side?: Audience }) {
   return (
     <span aria-hidden className={cn("relative grid shrink-0 place-items-center rounded-2xl font-brand font-semibold", large ? "h-16 w-16 bg-white text-xl text-navy-950" : "brand-surface h-12 w-12 text-base text-white")}>
       {initials(name)}
-      <span className={cn("animate-dot-drop absolute -right-1 -top-1 rounded-[22%] bg-accent-500 ring-2", large ? "h-4.5 w-4.5 ring-navy-950" : "h-3.5 w-3.5 ring-white")} />
+      {side ? <SideIcon side={side} className={cn("absolute -right-1.5 -top-1.5 ring-2", large ? "h-7 w-7 ring-navy-950" : "h-6 w-6 ring-white")} /> : <span className={cn("animate-dot-drop absolute -right-1 -top-1 rounded-[22%] bg-accent-500 ring-2", large ? "h-4.5 w-4.5 ring-navy-950" : "h-3.5 w-3.5 ring-white")} />}
     </span>
   );
 }

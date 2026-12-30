@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Alert, Badge, ButtonLink, Card, HeroArt, StoreScene } from "@/components/ui";
 import { CountTabs } from "@/components/ui/count-tabs";
+import { SideTabs } from "@/components/ui/side";
 import { SearchBox } from "@/components/ui/search-box";
 import { can, requireStaff } from "@/lib/auth/session";
 import { CONTACT_FILTERS, endOfToday, LEAD_RATINGS, type ContactFilter } from "@/lib/crm/leads";
@@ -14,6 +15,8 @@ import { FilterSelect } from "../funil/filter-select";
 import { NextContact, RatingBadge, StageBadge } from "./badges";
 import { ExportButton } from "./export-button";
 import { leadOptions } from "./options";
+import { SideSuspects } from "./side-switch";
+import { sideSuspects, sideTabs } from "./sides";
 import { LEAD_FILTERS as FILTERS, leadQuery, readFilters, usedTags } from "./query";
 
 export const metadata: Metadata = { title: "Leads" };
@@ -33,12 +36,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const today = endOfToday().toISOString();
 
   const open = () => supabase.from("v_leads").select("id", { count: "exact", head: true }).eq("status", "open");
-  const [list, options, stages, tags, total, overdue, due, unset] = await Promise.all([
+  const [list, options, stages, tags, total, overdue, due, unset, sides, suspects] = await Promise.all([
     leadQuery(supabase, f).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     leadOptions({ segment: f.segmento, owner: f.responsavel }),
     supabase.from("pipeline_stages").select("code, name").order("sort_order"),
     usedTags(supabase, "leads"),
     open(), open().lt("next_contact_at", now), open().gte("next_contact_at", now).lte("next_contact_at", today), open().is("next_contact_at", null).is("blocked_at", null),
+    sideTabs(supabase, "buyer"), writes ? sideSuspects(supabase, "buyer") : [],
   ]);
   // PGRST103: página além do fim (ex.: link antigo). Mostra vazio em vez de erro.
   if (list.error && list.error.code !== "PGRST103") throw new Error(list.error.message);
@@ -64,7 +68,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <div>
               <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Leads</h1>
               <p className="mt-1.5 text-sm text-navy-100">
-                {filtered ? `${count.toLocaleString("pt-BR")} ${count === 1 ? "lead encontrado" : "leads encontrados"}` : "Lojas em prospecção e os próximos contatos."}
+                {filtered ? `${count.toLocaleString("pt-BR")} ${count === 1 ? "lead encontrado" : "leads encontrados"}` : "Lojistas em prospecção e os próximos contatos."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 empty:hidden">
@@ -73,7 +77,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
               {can(session, "crm.export") && count > 0 && <ExportButton audience="buyer" count={count} />}
             </div>
           </div>
-          <div className="mt-5 max-w-xl">
+          <div className="mt-5"><SideTabs label="Lojistas ou fornecedores" tabs={sides} /></div>
+          <div className="mt-3 max-w-xl">
             <SearchBox path={PATH} params={params} q={f.q} label="Buscar leads" placeholder="Loja, telefone, cidade ou produto" />
           </div>
           <details open={more > 0} className="group mt-2 max-w-4xl">
@@ -105,6 +110,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         ]} />
       )}
 
+      {writes && !filtered && page === 1 && <SideSuspects entity="lead" items={suspects} />}
       {!leads.length ? (
         <Card key={`vazio-${filtered}`} className="overflow-hidden px-6 pb-9 pt-7 text-center">
           <StoreScene className="mx-auto w-52" />
@@ -125,7 +131,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             {leads.map((l) => (
               <li key={l.id}>
                 <Link href={`${PATH}/${l.id}`} className="group flex h-full items-start gap-3.5 rounded-2xl border border-neutral-200/80 bg-white p-4 text-sm shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]">
-                  <Avatar name={l.company_name ?? ""} />
+                  <Avatar name={l.company_name ?? ""} side="buyer" />
                   <div className="min-w-0 flex-1">
                     <p className="break-words text-base font-semibold leading-snug text-navy-950">{l.company_name}</p>
                     <p className="mt-0.5 break-words text-neutral-600">{[[l.city, l.state].filter(Boolean).join(" / "), l.segment_name].filter(Boolean).join(" · ") || "Cidade não informada"}</p>

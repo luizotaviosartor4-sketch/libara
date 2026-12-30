@@ -254,3 +254,11 @@ Lote na loja (migração `20270107000100_os_lot_store.sql`):
 - Lote fora do ar ou com impedimento (prazo, validade) sai da vitrine e do carrinho na hora. Não se reserva nem encerra lote com pedido da loja em aberto.
 - A mercadoria está com o fornecedor: não soma no valor do estoque e não aceita entrada, saída ou contagem manual.
 - O lojista vê condição, validade, garantia, certificação e restrições (`products.specs`), nunca o fornecedor. As fotos são copiadas uma a uma, por escolha.
+
+**Lojista ou fornecedor**
+
+- Cor e ícone únicos no sistema (`src/components/ui/side.tsx`): carrinho azul = lojista (`leads`, `customers`); caixa laranja = fornecedor (`supplier_leads`, `suppliers`).
+- `/admin/aquisicao` e `/admin/captacao` têm a mesma troca no topo; `/admin/whatsapp` separa Lojistas, Fornecedores, Clientes e Todos.
+- `side_suspects()` aponta quem parece estar do lado errado: mesma empresa nos dois (`v_both_sides`: CNPJ, telefone ou nome e cidade) ou palpite pelo nome (`company_side()`). A equipe decide: "É lojista"/"É fornecedor" grava `side_checked_at`.
+- `switch_side()` muda de lado ou junta os dois cadastros, com contatos, tarefas, autorizações, bloqueio e origem; o que só existe de um lado vira anotação. Não vale para quem já é cliente, já virou fornecedor, está com o closer ou tem proposta.
+- A importação avisa quando a empresa já está do outro lado ou o nome parece de outro tipo.
