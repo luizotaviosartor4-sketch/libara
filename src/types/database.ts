@@ -1740,6 +1740,13 @@ export type Database = {
             foreignKeyName: "lot_events_lot_id_fkey"
             columns: ["lot_id"]
             isOneToOne: false
+            referencedRelation: "v_lot_offers"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "lot_events_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
             referencedRelation: "v_lots"
             referencedColumns: ["id"]
           },
@@ -1793,7 +1800,148 @@ export type Database = {
             foreignKeyName: "lot_files_lot_id_fkey"
             columns: ["lot_id"]
             isOneToOne: false
+            referencedRelation: "v_lot_offers"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "lot_files_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
             referencedRelation: "v_lots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lot_offers: {
+        Row: {
+          answer_note: string | null
+          answer_price: number | null
+          answer_quantity: number | null
+          answered_at: string | null
+          answered_by: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          expires_at: string | null
+          id: string
+          list_price: number
+          note: string | null
+          order_id: string | null
+          product_id: string
+          product_name: string
+          quantity: number
+          status: string
+          unit: string
+          unit_price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer_note?: string | null
+          answer_price?: number | null
+          answer_quantity?: number | null
+          answered_at?: string | null
+          answered_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          expires_at?: string | null
+          id?: string
+          list_price: number
+          note?: string | null
+          order_id?: string | null
+          product_id: string
+          product_name: string
+          quantity: number
+          status?: string
+          unit: string
+          unit_price: number
+          updated_at?: string
+        }
+        Update: {
+          answer_note?: string | null
+          answer_price?: number | null
+          answer_quantity?: number | null
+          answered_at?: string | null
+          answered_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          expires_at?: string | null
+          id?: string
+          list_price?: number
+          note?: string | null
+          order_id?: string | null
+          product_id?: string
+          product_name?: string
+          quantity?: number
+          status?: string
+          unit?: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lot_offers_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
         ]
@@ -1844,6 +1992,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lots"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_simulations_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "v_lot_offers"
+            referencedColumns: ["lot_id"]
           },
           {
             foreignKeyName: "lot_simulations_lot_id_fkey"
@@ -2087,6 +2242,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lots"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_prices_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "v_lot_offers"
+            referencedColumns: ["lot_id"]
           },
           {
             foreignKeyName: "market_prices_lot_id_fkey"
@@ -3433,6 +3595,7 @@ export type Database = {
       }
       products: {
         Row: {
+          accepts_offers: boolean
           active: boolean
           allow_fraction: boolean
           base_price: number
@@ -3467,6 +3630,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accepts_offers?: boolean
           active?: boolean
           allow_fraction?: boolean
           base_price: number
@@ -3500,6 +3664,7 @@ export type Database = {
           width_cm?: number | null
         }
         Update: {
+          accepts_offers?: boolean
           active?: boolean
           allow_fraction?: boolean
           base_price?: number
@@ -3553,6 +3718,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "lots"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "v_lot_offers"
+            referencedColumns: ["lot_id"]
           },
           {
             foreignKeyName: "products_lot_id_fkey"
@@ -5246,6 +5418,7 @@ export type Database = {
       }
       v_catalog: {
         Row: {
+          accepts_offers: boolean | null
           allow_fraction: boolean
           availability: string | null
           brand_id: string | null
@@ -5436,6 +5609,100 @@ export type Database = {
             columns: ["sdr_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_lot_offers: {
+        Row: {
+          allow_fraction: boolean | null
+          answer_note: string | null
+          answer_price: number | null
+          answer_quantity: number | null
+          answer_total: number | null
+          answered_at: string | null
+          answered_by: string | null
+          available: number | null
+          contact_name: string
+          cost: number | null
+          created_at: string
+          customer_id: string
+          customer_name: string
+          customer_phone: string
+          expires_at: string | null
+          id: string
+          list_price: number
+          lot_id: string | null
+          lot_number: string | null
+          min_order_qty: number | null
+          note: string | null
+          order_id: string | null
+          order_multiple: number | null
+          product_id: string
+          product_name: string
+          quantity: number
+          situation: string | null
+          supplier_min: number | null
+          total: number | null
+          unit: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "lot_offers_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "v_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_stock"
             referencedColumns: ["id"]
           },
         ]
@@ -5687,6 +5954,13 @@ export type Database = {
             foreignKeyName: "products_lot_id_fkey"
             columns: ["lot_id"]
             isOneToOne: true
+            referencedRelation: "v_lot_offers"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
             referencedRelation: "v_lots"
             referencedColumns: ["id"]
           },
@@ -5830,6 +6104,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "lots"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "v_lot_offers"
+            referencedColumns: ["lot_id"]
           },
           {
             foreignKeyName: "products_lot_id_fkey"
@@ -6042,6 +6323,17 @@ export type Database = {
       ai_forget: { Args: { p_conversation: string }; Returns: undefined }
       ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
       ai_usage: { Args: Record<PropertyKey, never>; Returns: Json }
+      answer_offer: {
+        Args: {
+          p_days: number
+          p_from: string
+          p_id: string
+          p_note?: string
+          p_price: number
+          p_quantity: number
+        }
+        Returns: undefined
+      }
       answer_privacy_request: {
         Args: { p_answer: string; p_id: string; p_status: string }
         Returns: undefined
@@ -6078,6 +6370,17 @@ export type Database = {
       }
       category_ancestors: { Args: { p_category: string }; Returns: string[] }
       check_reminders_now: { Args: Record<PropertyKey, never>; Returns: number }
+      close_offer: {
+        Args: {
+          p_address?: string
+          p_id: string
+          p_notes?: string
+          p_pickup: boolean
+          p_price: number
+          p_quantity: number
+        }
+        Returns: string
+      }
       close_proposal: {
         Args: { p_accepted: boolean; p_id: string; p_reason?: string }
         Returns: undefined
@@ -6312,6 +6615,15 @@ export type Database = {
       }
       lot_to_store: { Args: { p_data: Json; p_lot: string }; Returns: string }
       lots_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      make_offer: {
+        Args: {
+          p_note?: string
+          p_price: number
+          p_product: string
+          p_quantity: number
+        }
+        Returns: string
+      }
       min_order_amount_for: { Args: { p_customer: string }; Returns: number }
       my_cart: { Args: Record<PropertyKey, never>; Returns: Json }
       my_min_order_amount: { Args: Record<PropertyKey, never>; Returns: number }
@@ -6474,6 +6786,10 @@ export type Database = {
       recalc_proposal: { Args: { p_id: string }; Returns: undefined }
       receive_payment: {
         Args: { p_amount: number; p_date?: string; p_receivable: string }
+        Returns: undefined
+      }
+      refuse_offer: {
+        Args: { p_from: string; p_id: string; p_note?: string }
         Returns: undefined
       }
       register_stock: {
@@ -6710,6 +7026,7 @@ export type Database = {
       today_br: { Args: Record<PropertyKey, never>; Returns: string }
       undo_payment: { Args: { p_receivable: string }; Returns: undefined }
       undo_stock_movement: { Args: { p_id: number }; Returns: number }
+      withdraw_offer: { Args: { p_id: string }; Returns: undefined }
     }
     Enums: {
       activity_type:

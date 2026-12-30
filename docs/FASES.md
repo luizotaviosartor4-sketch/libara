@@ -262,3 +262,11 @@ Lote na loja (migração `20270107000100_os_lot_store.sql`):
 - `side_suspects()` aponta quem parece estar do lado errado: mesma empresa nos dois (`v_both_sides`: CNPJ, telefone ou nome e cidade) ou palpite pelo nome (`company_side()`). A equipe decide: "É lojista"/"É fornecedor" grava `side_checked_at`.
 - `switch_side()` muda de lado ou junta os dois cadastros, com contatos, tarefas, autorizações, bloqueio e origem; o que só existe de um lado vira anotação. Não vale para quem já é cliente, já virou fornecedor, está com o closer ou tem proposta.
 - A importação avisa quando a empresa já está do outro lado ou o nome parece de outro tipo.
+
+**Oferta no lote**
+
+- Só para produto que veio de um lote e aceita ofertas (`products.accepts_offers`, escolhido em "Colocar na loja").
+- `lot_offers` + `v_lot_offers`: o lojista propõe quantidade e preço (`make_offer`), a equipe responde em `/admin/negociacoes/ofertas` (`answer_offer`, `refuse_offer`) e o lojista fecha em `/conta/ofertas` (`close_offer`). O pedido só nasce nessa confirmação, com o preço combinado e o estoque reservado.
+- Responder com os mesmos números aceita; com outros, é contraproposta. A resposta tem prazo de 1, 2, 3 ou 7 dias e a oferta não segura estoque.
+- Vender abaixo do que o fornecedor pede, ou além do limite de desconto, exige `pricing.write`. O lojista nunca vê custo, mínimo do fornecedor nem número do lote.
+- Uma oferta por vez em cada produto, até 5 por dia. Nada é enviado sozinho: o aviso ao lojista é um botão do WhatsApp com o texto pronto.

@@ -62,6 +62,14 @@ export async function companyInfo(): Promise<Record<string, string | undefined>>
   return (data?.value ?? {}) as Record<string, string | undefined>;
 }
 
+/** Respostas da LIBARA esperando o lojista fechar. */
+export const answeredOffers = cache(async (session: Session | null): Promise<number> => {
+  if (!isBuyer(session)) return 0;
+  const { count, error } = await (await createClient()).from("lot_offers").select("id", { count: "exact", head: true }).eq("status", "answered").gt("expires_at", new Date().toISOString());
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+});
+
 /** Produtos marcados com o coração pela empresa de quem está olhando. */
 export const loadFavorites = cache(async (session: Session | null): Promise<Set<string>> => {
   if (!isBuyer(session)) return new Set();

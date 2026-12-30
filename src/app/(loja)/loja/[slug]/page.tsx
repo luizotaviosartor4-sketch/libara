@@ -9,16 +9,18 @@ import { CARD_COLUMNS, minText, PriceText, ProductCard, toBuyable } from "@/comp
 import { can, getSession } from "@/lib/auth/session";
 import { Shelf } from "@/components/store/shelf";
 import { formatPercent } from "@/lib/products";
+import type { OfferSituation } from "@/lib/offers";
 import type { Tier } from "@/lib/store";
 import { isBuyer, loadCart, loadFavorites, loadPrices, priceNote } from "@/lib/store-data";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL } from "@/lib/utils/format";
 import { BuyBar, ResaleBox, ShareButton } from "./extras";
 import { Gallery } from "./gallery";
+import { OfferBox } from "./offer";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ oferta?: string }> };
 const load = cache(async (slug: string) => {
-  const { data, error } = await (await createClient()).from("v_catalog").select(`${CARD_COLUMNS}, description, short_description, brand_name, category_id, category_slug, images, specs, public_suggested_retail_price`).eq("slug", slug).maybeSingle();
+  const { data, error } = await (await createClient()).from("v_catalog").select(`${CARD_COLUMNS}, description, short_description, brand_name, category_id, category_slug, images, specs, public_suggested_retail_price, accepts_offers`).eq("slug", slug).maybeSingle();
   if (error) throw new Error(error.message);
   return data;
 });
@@ -27,17 +29,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: p?.name ?? "Produto", description: p?.short_description ?? undefined };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const [session, p] = await Promise.all([getSession(), params.then(({ slug }) => load(slug))]);
   if (!p) notFound();
   const buyer = isBuyer(session);
   const supabase = await createClient();
-  const [more, cart, favorites] = await Promise.all([
+  const [more, cart, favorites, offer, { oferta }] = await Promise.all([
     p.category_id ? supabase.from("v_catalog").select(CARD_COLUMNS).eq("category_id", p.category_id).neq("id", p.id!).order("availability").order("name").limit(10) : { data: [], error: null },
     buyer ? loadCart() : null,
     loadFavorites(session),
+    buyer && p.accepts_offers ? supabase.from("v_lot_offers").select("situation, quantity, unit_price, answer_quantity, answer_price").eq("product_id", p.id!).in("situation", ["open", "accepted", "counter"]).maybeSingle() : { data: null, error: null },
+    searchParams,
   ]);
-  if (more.error) throw new Error(more.error.message);
+  const failed = more.error ?? offer.error;
+  if (failed) throw new Error(failed.message);
+  const o = offer.data;
   const prices = await loadPrices(session, [p, ...more.data!]);
   const price = prices.get(p.id!);
   const note = priceNote(session);
@@ -80,6 +86,8 @@ export default async function ProductPage({ params }: Props) {
               <>
                 <BuyBar product={b} quantity={inCart.get(p.id!) ?? 0} price={line?.unit_price ?? price.value} cover={p.cover_image}><div className="space-y-3"><CartControl large product={b} quantity={inCart.get(p.id!) ?? 0} tiers={tiers} /></div></BuyBar>
                 {line && <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-700"><span>No carrinho: <span className="font-semibold tabular-nums text-navy-950">{formatBRL(line.line_total)}</span>{line.unit_price !== null && line.unit_price < price.value && <span className="block text-accent-700">{formatBRL(line.unit_price)} cada, por levar mais</span>}</span><Link href="/loja/carrinho" className="hit font-medium text-accent-700 underline underline-offset-2">Ver carrinho</Link></p>}
+                {p.accepts_offers && <OfferBox product={b} price={line?.unit_price ?? price.value} quantity={inCart.get(p.id!) ?? 0} startOpen={oferta === "1"}
+                  live={o && { situation: o.situation as OfferSituation, quantity: o.answer_quantity ?? o.quantity!, price: o.answer_price ?? o.unit_price! }} />}
               </>
             ) : !session ? (
               <div className="flex flex-wrap gap-2.5"><ButtonLink href={`/entrar?next=/loja/${p.slug}`} className="grow">Entrar</ButtonLink><ButtonLink href="/cadastro" variant="outline" className="grow">Cadastrar minha loja</ButtonLink></div>

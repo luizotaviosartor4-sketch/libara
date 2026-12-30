@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, Handshake, ListChecks, PackageX, Target, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, Check, ClipboardCheck, HandCoins, Handshake, ListChecks, PackageX, Target, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
 import { Card, HeroArt, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { PERIODS } from "@/lib/crm/dashboard";
@@ -39,7 +39,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const seesSales = can(session, "orders.read") && seesCustomers;
   const manages = can(session, "settings.write");
 
-  const [leads, overdue, approved, pending, team, segments, categories, tasks, company, stock, proposals, orders] = await Promise.all([
+  const [leads, overdue, approved, pending, team, segments, categories, tasks, company, stock, proposals, orders, bids] = await Promise.all([
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open")) : null,
     seesLeads ? countOf(supabase.from("leads").select("id", exact).eq("status", "open").lt("next_contact_at", new Date().toISOString())) : null,
     seesCustomers ? countOf(supabase.from("customers").select("id", exact).eq("status", "approved")) : null,
@@ -52,6 +52,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     can(session, "inventory.read") ? supabase.rpc("stock_summary") : null,
     can(session, "sales.write") ? supabase.rpc("proposals_summary") : null,
     can(session, "orders.read") ? supabase.rpc("orders_summary") : null,
+    can(session, "sales.write") ? countOf(supabase.from("lot_offers").select("id", exact).eq("status", "open")) : 0,
   ]);
   if (proposals?.error) throw new Error(proposals.error.message);
   const offers = proposals?.data as { total: number; open: number; pending: number } | undefined;
@@ -72,6 +73,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const issues = deals?.stages.issue ?? 0;
   // Só o que pede uma atitude. O que está em zero não ocupa a tela.
   const todo = [
+    { icon: HandCoins, count: bids, text: plural(bids, "oferta de lojista para responder", "ofertas de lojistas para responder"), href: "/admin/negociacoes/ofertas", urgent: true },
     { icon: TriangleAlert, count: issues, text: plural(issues, "entrega com problema", "entregas com problema"), href: "/admin/distribuicao?etapa=issue", urgent: true },
     { icon: CalendarClock, count: overdue ?? 0, text: plural(overdue ?? 0, "contato atrasado na prospecção", "contatos atrasados na prospecção"), href: "/admin/aquisicao?contato=overdue", urgent: true },
     { icon: ClipboardCheck, count: pending ?? 0, text: plural(pending ?? 0, "cadastro de cliente para aprovar", "cadastros de clientes para aprovar"), href: "/admin/clientes?status=pending", urgent: true },

@@ -52,6 +52,7 @@ export const lotStoreSchema = z.object({
   base_price: money.refine((v) => v !== null && v > 0, "Informe o preço para o lojista"),
   suggested_retail_price: price,
   min_order_qty: quantity,
+  accepts_offers: z.string().optional().transform((v) => v === "on"),
 });
 
 export const simulationSchema = z.object({ title: z.string().trim().min(2, "Dê um nome à simulação").max(120, "Máximo de 120 letras"), lot_id: optionalId });

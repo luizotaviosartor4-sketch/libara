@@ -11,6 +11,20 @@ type Row = { id: string | null; number: string | null; situation: string | null;
 export const whenText = (p: Pick<Row, "situation" | "valid_until" | "closed_at" | "created_at">) =>
   p.situation === "sent" || p.situation === "expired" ? validityText(p.valid_until) : p.closed_at ? `Encerrada em ${formatDate(p.closed_at)}` : `Criada em ${formatDate(p.created_at)}`;
 
+/** Propostas da equipe e ofertas dos lojistas, sobre o fundo escuro do topo. */
+export function DealTabs({ on, offers }: { on: "proposals" | "offers"; /** ofertas para responder */ offers: number }) {
+  return (
+    <nav aria-label="Negociações" className="mt-5 grid max-w-md grid-cols-2 gap-1.5 rounded-2xl bg-white/10 p-1.5">
+      {([["proposals", "/admin/negociacoes", "Propostas"], ["offers", "/admin/negociacoes/ofertas", "Ofertas da loja"]] as const).map(([key, href, label]) => (
+        <Link key={key} href={href} aria-current={on === key ? "page" : undefined}
+          className={cn("flex h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-medium transition active:scale-95", on === key ? "bg-white text-navy-950 shadow-sm" : "text-white hover:bg-white/10")}>
+          {label}{key === "offers" && offers > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent-500 px-1.5 text-xs font-semibold tabular-nums text-navy-950">{offers}<span className="sr-only"> para responder</span></span>}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /** Propostas de um lead ou cliente, na ficha dele. */
 export async function ProposalsCard({ column, id, newHref }: { column: "lead_id" | "customer_id"; id: string; newHref: string | null }) {
   const supabase = await createClient();

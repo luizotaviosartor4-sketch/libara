@@ -7,23 +7,27 @@ import { TruckScene } from "@/components/ui/truck-scene";
 import { requireCustomer } from "@/lib/auth/session";
 import type { OrderStatus } from "@/lib/orders";
 import { MY_ORDER } from "@/lib/store";
+import { answeredOffers } from "@/lib/store-data";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDate } from "@/lib/utils/format";
+import { PurchaseTabs } from "../purchase-tabs";
 
 export const metadata: Metadata = { title: "Meus pedidos", robots: { index: false } };
 const PAGE_SIZE = 20;
 
 export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
-  await requireCustomer();
+  const session = await requireCustomer();
   const page = Math.max(1, Math.trunc(Number((await searchParams).pagina)) || 1);
   const { data, count, error } = await (await createClient()).from("orders").select("id, number, status, total, created_at, order_items(product_name)", { count: "exact" })
     .order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error && error.code !== "PGRST103") throw new Error(error.message);
+  const answered = await answeredOffers(session);
   const orders = data ?? [];
   const pages = Math.ceil((count ?? 0) / PAGE_SIZE);
   return (
     <div className="space-y-5">
       <PageHeader title="Meus pedidos" description={count ? `${count} ${count === 1 ? "pedido" : "pedidos"}. Toque para acompanhar ou comprar de novo.` : "Acompanhe suas compras do pedido até a entrega."} />
+      <PurchaseTabs on="orders" answered={answered} />
       {orders.length ? (
         <ul className="stagger-list space-y-3">
           {orders.map((o) => {
