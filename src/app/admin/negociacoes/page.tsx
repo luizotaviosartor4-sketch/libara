@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { Avatar } from "../clientes/parts";
 import { FilterSelect } from "../funil/filter-select";
-import { SituationBadge, whenText } from "./parts";
+import { DealTabs, SituationBadge, whenText } from "./parts";
 
 export const metadata: Metadata = { title: "Negociações" };
 
@@ -35,14 +35,16 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
   if (situation) list = list.eq("situation", situation);
   if (owner) list = list.eq("created_by", owner);
   for (const word of searchTerm(q).split("%").filter(Boolean).slice(0, 8)) list = list.like("search", `%${word}%`);
-  const [{ data, count, error }, summary, team] = await Promise.all([
+  const [{ data, count, error }, summary, team, waiting] = await Promise.all([
     list.order("created_at", { ascending: false }).order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     supabase.rpc("proposals_summary"),
     supabase.from("profiles").select("id, full_name, email").eq("kind", "staff").order("full_name"),
+    supabase.from("lot_offers").select("id", { count: "exact", head: true }).eq("status", "open"),
   ]);
   // PGRST103: página além do fim (ex.: link antigo). Mostra vazio em vez de erro.
   if (error && error.code !== "PGRST103") throw new Error(error.message);
-  if (summary.error ?? team.error) throw new Error((summary.error ?? team.error)!.message);
+  const failed = summary.error ?? team.error ?? waiting.error;
+  if (failed) throw new Error(failed.message);
 
   const s = summary.data as Summary;
   const items = data ?? [];
@@ -66,6 +68,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
             </div>
             {writes && s.total > 0 && <ButtonLink href={`${PATH}/nova`}>Nova proposta</ButtonLink>}
           </div>
+          <DealTabs on="proposals" offers={waiting.count ?? 0} />
           {s.total > 0 && (
             <div className="mt-5 grid max-w-3xl grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <div className="col-span-2 lg:col-span-1"><SearchBox path={PATH} params={filters} q={q} label="Buscar proposta" placeholder="Cliente ou número" /></div>

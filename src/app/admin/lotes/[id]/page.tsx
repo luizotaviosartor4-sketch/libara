@@ -52,9 +52,14 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
   const sp = inStore.data;
   const pictures = sp ? await supabase.from("product_images").select("id", { count: "exact", head: true }).eq("product_id", sp.id!) : null;
   if (pictures?.error) throw new Error(pictures.error.message);
+  const [choice, bids] = sp ? await Promise.all([
+    supabase.from("products").select("accepts_offers").eq("id", sp.id!).single(),
+    can(session, "sales.write") ? supabase.from("lot_offers").select("id", { count: "exact", head: true }).eq("product_id", sp.id!).eq("status", "open") : null,
+  ]) : [null, null];
+  if (choice?.error ?? bids?.error) throw new Error((choice?.error ?? bids?.error)!.message);
   const product: StoreProduct | null = sp && {
     id: sp.id!, name: sp.name!, description: sp.description, sku: sp.sku!, price: sp.base_price!, retail: sp.suggested_retail_price, min: sp.min_order_qty!, active: sp.active!,
-    available: sp.available_quantity!, reserved: sp.reserved_quantity!, photos: pictures!.count ?? 0,
+    available: sp.available_quantity!, reserved: sp.reserved_quantity!, photos: pictures!.count ?? 0, offers: choice!.data!.accepts_offers,
   };
   const paths = files.data!.map((f) => f.storage_path);
   const signed = paths.length ? (await supabase.storage.from("lots").createSignedUrls(paths, 3600)).data ?? [] : [];
@@ -113,7 +118,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
           </Card>
           {(canSell || product) && <StoreCard lot={{ id, title: l.title!, description: l.description, cost: l.asking_price ?? 0, min: l.min_order_qty, unit: l.unit!, quantity: l.quantity ?? 0 }} product={product}
             photos={files.data!.flatMap((f) => (f.kind === "photo" && url.get(f.storage_path) ? [{ id: f.id, url: url.get(f.storage_path)! }] : []))}
-            facts={storeFacts(l)} live={Boolean(product?.active) && status === "published" && !blockers.length} canSell={canSell} storeOpen={store.data?.value === true} />}
+            facts={storeFacts(l)} live={Boolean(product?.active) && status === "published" && !blockers.length} canSell={canSell} storeOpen={store.data?.value === true} waiting={bids && (bids.count ?? 0)} />}
           {open && <ScoreCard score={insight.score} />}
         </div>
         <div className="min-w-0 space-y-5">

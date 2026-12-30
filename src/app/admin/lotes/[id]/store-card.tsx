@@ -15,7 +15,7 @@ import { addPhotoAction, setProductActiveAction } from "../../produtos/actions";
 import { Margin } from "../../produtos/product-form";
 import { lotToStoreAction } from "../actions";
 
-export type StoreProduct = { id: string; name: string; description: string | null; sku: string; price: number; retail: number | null; min: number; active: boolean; available: number; reserved: number; photos: number };
+export type StoreProduct = { id: string; name: string; description: string | null; sku: string; price: number; retail: number | null; min: number; active: boolean; available: number; reserved: number; photos: number; offers: boolean };
 export type StoreLot = { id: string; title: string; description: string | null; cost: number; min: number | null; unit: string; quantity: number };
 type Photo = { id: string; url: string };
 
@@ -23,10 +23,10 @@ const reais = (n: number | null) => (n === null ? "" : n.toLocaleString("pt-BR",
 const qty = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
 
 /** O lote na loja: um toque cria o produto; a quantidade e a situação seguem o lote. */
-export function StoreCard({ lot, product: p, photos, facts, live, canSell, storeOpen }: {
+export function StoreCard({ lot, product: p, photos, facts, live, canSell, storeOpen, waiting }: {
   lot: StoreLot; product: StoreProduct | null; photos: Photo[]; facts: [string, string][];
   /** Aparece na vitrine agora (produto ativo e lote em ordem). */
-  live: boolean; canSell: boolean; storeOpen: boolean;
+  live: boolean; canSell: boolean; storeOpen: boolean; /** ofertas para responder; nulo para quem não vende */ waiting: number | null;
 }) {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -96,6 +96,8 @@ export function StoreCard({ lot, product: p, photos, facts, live, canSell, store
             <div><dt className="text-neutral-600">Preço ao lojista</dt><dd className="font-semibold tabular-nums text-navy-950">{formatBRL(p.price)}</dd></div>
             <div><dt className="text-neutral-600">Disponível</dt><dd className="font-semibold tabular-nums text-navy-950">{formatQty(p.available, lot.unit)}</dd></div>
           </dl>
+          <p className="mt-2 text-sm text-neutral-700">{p.offers ? "Aceita ofertas dos lojistas." : "Preço fixo, sem ofertas."}</p>
+          {waiting !== null && waiting > 0 && <Link href={`/admin/negociacoes/ofertas?lote=${lot.id}`} className={buttonClass("primary", "sm", "mt-3 w-full")}>{waiting === 1 ? "1 oferta para responder" : `${waiting} ofertas para responder`}</Link>}
           {p.reserved > 0 && <p className="mt-2 text-sm text-neutral-700">{formatQty(p.reserved, lot.unit)} em pedidos que ainda não saíram.</p>}
           {p.price <= lot.cost && <div className="mt-3"><Alert tone="warning" title="Sem lucro">O fornecedor pede {formatBRL(lot.cost)}. Reveja o preço da loja.</Alert></div>}
         </>
@@ -128,6 +130,10 @@ export function StoreCard({ lot, product: p, photos, facts, live, canSell, store
               <Field label="Revenda sugerida" htmlFor="st-retail" error={err.suggested_retail_price}><Input id="st-retail" name="suggested_retail_price" inputMode="decimal" placeholder="Opcional" defaultValue={reais(p?.retail ?? null)} aria-invalid={Boolean(err.suggested_retail_price)} /></Field>
             </div>
             <Field label="Texto para o lojista" htmlFor="st-text" error={err.description} hint="Não coloque o nome do fornecedor."><textarea id="st-text" name="description" rows={4} maxLength={4000} defaultValue={(p ? p.description : lot.description) ?? ""} className={inputClass} /></Field>
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-neutral-50 p-4 text-sm">
+              <input type="checkbox" name="accepts_offers" defaultChecked={p?.offers ?? true} className="mt-0.5 h-5 w-5 shrink-0 accent-accent-700" />
+              <span><span className="block font-medium text-navy-950">Aceitar ofertas</span><span className="text-neutral-600">O lojista pode propor outro preço. Vocês decidem.</span></span>
+            </label>
             {facts.length > 0 && <div className="rounded-2xl bg-neutral-50 p-4 text-sm"><p className="font-medium text-navy-950">O lojista também vai ver</p><ul className="mt-1 text-neutral-800">{facts.map(([k, v]) => <li key={k} className="break-words">{k}: {v}</li>)}</ul></div>}
             {offered.length > 0 ? (
               <fieldset>

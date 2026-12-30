@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ArrowDown, MapPin, Plus, Send, Store, X } from "lucide-react";
+import { ArrowDown, Send, X } from "lucide-react";
 import { ProductPhoto } from "@/app/admin/produtos/parts";
-import { AddressSheet } from "@/components/store/address-sheet";
 import { ABOVE_TABS } from "@/components/store/cart-bar";
 import { CartControl } from "@/components/store/cart-control";
+import { PICKUP, PlacePicker, type Place } from "@/components/store/place-picker";
 import { useCartSaving } from "@/components/store/store-shell";
 import { Alert, Button, Card, Field, inputClass } from "@/components/ui";
 import { buzz } from "@/components/ui/buzz";
@@ -18,13 +18,9 @@ import type { Cart } from "@/lib/store";
 import { cn, formatBRL } from "@/lib/utils/format";
 import { placeOrderAction, setCartAction } from "../actions";
 
-type Place = { id: string; label: string; lines: string[] };
-const PICKUP = "retirar";
-
 export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses: Place[]; recipient: string }) {
   const [where, setWhere] = useState(addresses[0]?.id ?? "");
   const [notes, setNotes] = useState("");
-  const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const { saving, track } = useCartSaving();
@@ -62,13 +58,6 @@ export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses
       start(() => { if (r?.error) { buzz("error"); setError(r.error); } });
     });
   }
-  const option = (id: string, icon: React.ReactNode, title: string, lines: string[]) => (
-    <label key={id} className={cn("flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 text-sm ring-1 ring-inset transition duration-200 active:scale-[0.99]", where === id ? "bg-accent-50 ring-2 ring-accent-600" : "bg-white ring-neutral-200 hover:bg-neutral-50")}>
-      <input type="radio" name="entrega" value={id} checked={where === id} onChange={() => { setWhere(id); setError(""); }} className="sr-only" />
-      <span aria-hidden className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl transition", where === id ? "bg-navy-950 text-accent-500" : "bg-neutral-100 text-neutral-700")}>{icon}</span>
-      <span className="min-w-0 break-words"><span className="block font-medium text-navy-950">{title}</span>{lines.map((l) => <span key={l} className="block text-neutral-600">{l}</span>)}</span>
-    </label>
-  );
   const row = "flex justify-between gap-3";
 
   return (
@@ -92,11 +81,7 @@ export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses
         </Card>
         <Card ref={place} className="scroll-mt-20 space-y-3 p-4 sm:p-5">
           <h2 className="font-semibold text-navy-950">Onde receber</h2>
-          <div role="radiogroup" aria-label="Onde receber" className="space-y-2.5">
-            {addresses.map((a) => option(a.id, <MapPin className="h-[1.125rem] w-[1.125rem]" />, a.lines[0] ?? a.label, a.lines.slice(1)))}
-            {option(PICKUP, <Store className="h-[1.125rem] w-[1.125rem]" />, "Vou retirar na LIBARA", ["A equipe combina o dia com você"])}
-          </div>
-          <Button type="button" variant="outline" className="w-full" onClick={() => setAdding(true)}><Plus aria-hidden className="h-4 w-4" />Outro endereço</Button>
+          <PlacePicker addresses={addresses} recipient={recipient} value={where} onChange={(id) => { setWhere(id); setError(""); }} />
         </Card>
       </div>
 
@@ -128,7 +113,6 @@ export function CartView({ cart, addresses, recipient }: { cart: Cart; addresses
         </div>
       )}
       <Toast notice={notice} onClose={() => setNotice(null)} />
-      {adding && <AddressSheet recipient={recipient} onClose={() => setAdding(false)} onSaved={(id) => { setAdding(false); setWhere(id); setError(""); }} />}
     </div>
   );
 }

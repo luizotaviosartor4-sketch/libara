@@ -20,10 +20,10 @@ const FOOTER = [["/vender-estoque", "Vender estoque parado"], ["/calculadora", "
 type Visitor = "visitor" | "staff" | "customer";
 const TABS: [string, string, LucideIcon][] = [["/loja", "Loja", Store], ["/conta/pedidos", "Pedidos", ClipboardList], ["/loja/carrinho", "Carrinho", ShoppingCart], ["/conta", "Conta", UserRound]];
 const active = (href: string, path: string) =>
-  href === "/conta" ? path === href : href === "/loja" ? path === href || (path.startsWith("/loja/") && path !== "/loja/carrinho") : path === href || path.startsWith(`${href}/`);
+  href === "/conta" ? path === href : href === "/conta/pedidos" ? path.startsWith(href) || path.startsWith("/conta/ofertas") : href === "/loja" ? path === href || (path.startsWith("/loja/") && path !== "/loja/carrinho") : path === href || path.startsWith(`${href}/`);
 
 /** Moldura da loja e da conta do lojista: barra da marca, atalhos embaixo no celular e em cima no computador. */
-export function StoreShell({ who, cart: { count: cart, total, min }, showStore, children }: { who: Visitor; cart: { count: number; total: number; min: number }; showStore: boolean; children: React.ReactNode }) {
+export function StoreShell({ who, cart: { count: cart, total, min }, answered, showStore, children }: { who: Visitor; cart: { count: number; total: number; min: number }; /** ofertas respondidas, esperando o lojista */ answered: number; showStore: boolean; children: React.ReactNode }) {
   const path = usePathname();
   const [count, setCount] = useState(0);
   const track = useCallback((delta: 1 | -1) => setCount((n) => n + delta), []);
@@ -31,10 +31,12 @@ export function StoreShell({ who, cart: { count: cart, total, min }, showStore, 
   const customer = who === "customer";
   const bar = customer && cart > 0 && path === "/loja";
   useEffect(() => { rememberTrack(); }, []);
-  const badge = (className: string) => cart > 0 && (
-    <span key={cart} aria-hidden className={cn("animate-pop absolute grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold tabular-nums text-navy-950", className)}>{cart > 99 ? "99+" : cart}</span>
-  );
-  const say = (href: string, label: string) => (href === "/loja/carrinho" && cart > 0 ? `Carrinho: ${cart} ${cart === 1 ? "produto" : "produtos"}` : label);
+  const badges: Record<string, number> = { "/loja/carrinho": cart, "/conta/pedidos": answered };
+  const badge = (href: string, className: string) => { const n = badges[href] ?? 0; return n > 0 && (
+    <span key={n} aria-hidden className={cn("animate-pop absolute grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-semibold tabular-nums text-navy-950", className)}>{n > 99 ? "99+" : n}</span>
+  ); };
+  const say = (href: string, label: string) => (href === "/loja/carrinho" && cart > 0 ? `Carrinho: ${cart} ${cart === 1 ? "produto" : "produtos"}`
+    : href === "/conta/pedidos" && answered > 0 ? `Pedidos: ${answered} ${answered === 1 ? "oferta respondida" : "ofertas respondidas"}` : label);
   return (
     <Saving.Provider value={saving}>
       <div className="shell flex min-h-dvh flex-col">
@@ -49,7 +51,7 @@ export function StoreShell({ who, cart: { count: cart, total, min }, showStore, 
                   {TABS.map(([href, label, Icon]) => (
                     <Link key={href} href={href} aria-label={say(href, label)} aria-current={active(href, path) ? "page" : undefined}
                       className={cn("relative flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition hover:bg-neutral-100", active(href, path) ? "text-navy-950" : "text-neutral-600")}>
-                      <Icon aria-hidden className={cn("h-[1.125rem] w-[1.125rem]", active(href, path) && "text-accent-700")} />{label}{href === "/loja/carrinho" && badge("-top-0.5 left-6")}
+                      <Icon aria-hidden className={cn("h-[1.125rem] w-[1.125rem]", active(href, path) && "text-accent-700")} />{label}{badge(href, "-top-0.5 left-6")}
                     </Link>
                   ))}
                 </nav>
@@ -87,7 +89,7 @@ export function StoreShell({ who, cart: { count: cart, total, min }, showStore, 
                 <Link key={href} href={href} aria-label={say(href, label)} aria-current={on ? "page" : undefined}
                   className={cn("relative flex h-full flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-medium transition duration-200 active:scale-90", on ? "text-white" : "text-navy-300")}>
                   <span aria-hidden className={cn("absolute top-1 h-1 w-1 rounded-[30%] bg-accent-500 transition duration-300 ease-spring", on ? "scale-150 rotate-45" : "scale-0")} />
-                  <span className="relative"><Icon aria-hidden className={cn("h-[1.375rem] w-[1.375rem] transition duration-300", on && "text-accent-500")} />{href === "/loja/carrinho" && badge("-right-2.5 -top-2")}</span>{label}
+                  <span className="relative"><Icon aria-hidden className={cn("h-[1.375rem] w-[1.375rem] transition duration-300", on && "text-accent-500")} />{badge(href, "-right-2.5 -top-2")}</span>{label}
                 </Link>
               );
             })}
