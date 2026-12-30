@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { AccessState } from "@/components/access-card";
 import { dbErrorMessage, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
 import { env } from "@/lib/env";
@@ -10,8 +11,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/schemas";
 
-export type AccessState = ActionState & { created?: { name: string; email: string; password: string; url: string } };
-const schema = z.object({ customer: z.string().uuid(), name: z.string().trim().min(2, "Informe o nome").max(120), email: z.string().trim().toLowerCase().email("E-mail inválido").max(200) });
+const schema = z.object({ owner: z.string().uuid(), name: z.string().trim().min(2, "Informe o nome").max(120), email: z.string().trim().toLowerCase().email("E-mail inválido").max(200) });
 const newPassword = () => `${randomBytes(9).toString("base64url")}7a`;
 const NO_KEY = "Falta configurar SUPABASE_SERVICE_ROLE_KEY na Vercel para criar acessos.";
 function adminClient() { try { return createAdminClient(); } catch { return null; } }
@@ -24,7 +24,7 @@ export async function createAccessAction(input: z.input<typeof schema>): Promise
   await requireStaff("customers.write");
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { fields: fieldErrors(parsed.error) };
-  const { customer, name, email } = parsed.data;
+  const { owner: customer, name, email } = parsed.data;
   const supabase = await createClient();
   const { data: found, error: readError } = await supabase.from("customers").select("id, phone, status").eq("id", customer).maybeSingle();
   if (readError) return { error: dbErrorMessage(readError) };

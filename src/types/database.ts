@@ -2057,12 +2057,16 @@ export type Database = {
           lot_missing: string[] | null
           lot_specs: Json | null
           resale_text: string | null
+          supplier_lot_json: Json | null
+          supplier_stage: string | null
         }
         ComputedFields:
           | "lot_blockers"
           | "lot_missing"
           | "lot_specs"
           | "resale_text"
+          | "supplier_lot_json"
+          | "supplier_stage"
         Insert: {
           asking_price?: number | null
           available_until?: string | null
@@ -5186,6 +5190,47 @@ export type Database = {
           },
         ]
       }
+      supplier_users: {
+        Row: {
+          created_at: string
+          supplier_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          supplier_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          supplier_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_users_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_users_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "v_suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_users_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           active: boolean
@@ -6489,6 +6534,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      current_supplier_id: { Args: Record<PropertyKey, never>; Returns: string }
       dashboard_commercial: {
         Args: { p_owner?: string; p_period?: string; p_segment?: string }
         Returns: Json
@@ -6686,6 +6732,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      my_supplier: { Args: Record<PropertyKey, never>; Returns: Json }
       next_product_sku: { Args: Record<PropertyKey, never>; Returns: string }
       normalize_document: { Args: { doc: string }; Returns: string }
       notify_staff: {
@@ -7092,7 +7139,31 @@ export type Database = {
         }
         Returns: string
       }
+      supplier_can_edit_photos: { Args: { p_lot: string }; Returns: boolean }
       supplier_funnel: { Args: Record<PropertyKey, never>; Returns: Json }
+      supplier_lot: { Args: { p_id: string }; Returns: Json }
+      supplier_lot_json: {
+        Args: {
+          l: Omit<
+            Database["public"]["Tables"]["lots"]["Row"],
+            Database["public"]["Tables"]["lots"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      supplier_lots: { Args: Record<PropertyKey, never>; Returns: Json }
+      supplier_offer_lot: { Args: { p_data: Json }; Returns: string }
+      supplier_photo_room: { Args: { p_lot: string }; Returns: boolean }
+      supplier_sees_photo: { Args: { p_path: string }; Returns: boolean }
+      supplier_stage: {
+        Args: {
+          l: Omit<
+            Database["public"]["Tables"]["lots"]["Row"],
+            Database["public"]["Tables"]["lots"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       switch_side: { Args: { p_entity: string; p_id: string }; Returns: Json }
       today_br: { Args: Record<PropertyKey, never>; Returns: string }
       undo_payment: { Args: { p_receivable: string }; Returns: undefined }
@@ -7171,7 +7242,7 @@ export type Database = {
       supplier_negotiation_status: "open" | "agreed" | "lost"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "todo" | "in_progress" | "done" | "cancelled"
-      user_kind: "staff" | "customer"
+      user_kind: "staff" | "customer" | "supplier"
     }
     CompositeTypes: {
       price_quote: {
@@ -7384,7 +7455,7 @@ export const Constants = {
       supplier_negotiation_status: ["open", "agreed", "lost"],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["todo", "in_progress", "done", "cancelled"],
-      user_kind: ["staff", "customer"],
+      user_kind: ["staff", "customer", "supplier"],
     },
   },
 } as const

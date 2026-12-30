@@ -279,3 +279,13 @@ Lote na loja (migração `20270107000100_os_lot_store.sql`):
 - Visitante não vê a regra. O nome do fornecedor nunca aparece, mas uma cidade proibida pode dar pista de onde ele fica.
 - `/vender-estoque` e a captação têm "Onde não pode ser vendido" (`supplier_leads.resale_note`), em texto livre. Ao criar o lote, vira observação da equipe; alguém marca a regra no lote.
 - O sistema não fiscaliza anúncios: o aceite é o registro para cobrar depois.
+
+**Área do fornecedor** (migrações `20270111000100_os_supplier_kind.sql` e `20270111000200_os_supplier_area.sql`)
+
+- Terceiro tipo de login (`profiles.kind = 'supplier'`, ligado por `supplier_users`). A equipe com `suppliers.write` libera, troca a senha e retira na ficha do fornecedor; precisa de `SUPABASE_SERVICE_ROLE_KEY`. Fornecedor inativo ou acesso retirado: sai na tela seguinte. Um e-mail serve a um lado só.
+- `/fornecedor` mostra os lotes por momento (separar, atenção, à venda, em análise, encerrados); `/fornecedor/lotes/[id]` traz quantidades, vendas e fotos; `/fornecedor/oferecer` cria um lote em rascunho; `/fornecedor/conta` tem os dados e a senha.
+- Ele não lê tabela de lote, pedido ou cliente: só `my_supplier()`, `supplier_lots()` e `supplier_lot()`, que descobrem quem é pelo login. Nunca saem comprador, cidade da entrega, preço da loja, nota, comprovações nem textos da equipe. Lote devolvido aparece como "Precisa de ajuste", com o que falta e sem o motivo escrito.
+- Contas do lote: restam + aguardando confirmação + vendido = total. "Para separar" faz parte do vendido. Lote marcado como vendido fora da loja conta inteiro.
+- `supplier_offer_lot()` aceita só os campos do fornecedor, exige autorização e avisa quem tem `lots.write`; até 20 por dia. "Onde não pode ser vendido" vira observação para a equipe marcar a regra.
+- Fotos: ele envia e remove as próprias até o lote ser aprovado (8 por lote). Documentos são só da equipe.
+- O app não mostra valor a receber nem data de pagamento: isso ainda não é controlado aqui.

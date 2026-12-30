@@ -161,7 +161,8 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
           {can(session, "settings.write") && <> <Link href="/admin/configuracoes/loja" className="font-medium underline">{open ? "Configurar a loja" : "Abrir a loja"}</Link></>}
         </Alert>
       )}
-      {session && !staff && !buyer && <Alert tone="info" title={session.customer?.status === "pending" ? "Seu cadastro está em análise" : "Sua conta não pode comprar agora"}>{session.customer?.status === "pending" ? "Você já pode conhecer os produtos. Preços e pedidos são liberados com a aprovação." : <>Veja o motivo em <Link href="/conta" className="font-medium underline">Conta</Link>.</>}</Alert>}
+      {session?.profile.kind === "supplier" && <Alert tone="info" title="Você entrou como fornecedor">A compra é para lojistas aprovados. Sua mercadoria está em <Link href="/fornecedor" className="font-medium underline">Meus lotes</Link>.</Alert>}
+      {session?.profile.kind === "customer" && !buyer && <Alert tone="info" title={session.customer?.status === "pending" ? "Seu cadastro está em análise" : "Sua conta não pode comprar agora"}>{session.customer?.status === "pending" ? "Você já pode conhecer os produtos. Preços e pedidos são liberados com a aprovação." : <>Veja o motivo em <Link href="/conta" className="font-medium underline">Conta</Link>.</>}</Alert>}
 
       {tree.length > 0 && (home ? (
         <nav aria-label="Categorias">

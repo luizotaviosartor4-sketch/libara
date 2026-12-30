@@ -17,7 +17,7 @@ export const useCartSaving = () => useContext(Saving);
 
 const BAR_LINK = "rounded-lg px-2 py-3 text-sm min-[24rem]:px-3 font-medium text-white transition hover:bg-white/10 active:scale-95 lg:text-neutral-700 lg:hover:bg-neutral-100";
 const FOOTER = [["/vender-estoque", "Vender estoque parado"], ["/calculadora", "Calculadora de revenda"], ["/privacidade", "Privacidade"]] as const;
-type Visitor = "visitor" | "staff" | "customer";
+type Visitor = "visitor" | "staff" | "customer" | "supplier";
 const TABS: [string, string, LucideIcon][] = [["/loja", "Loja", Store], ["/conta/pedidos", "Pedidos", ClipboardList], ["/loja/carrinho", "Carrinho", ShoppingCart], ["/conta", "Conta", UserRound]];
 const active = (href: string, path: string) =>
   href === "/conta" ? path === href : href === "/conta/pedidos" ? path.startsWith(href) || path.startsWith("/conta/ofertas") : href === "/loja" ? path === href || (path.startsWith("/loja/") && path !== "/loja/carrinho") : path === href || path.startsWith(`${href}/`);
@@ -57,10 +57,10 @@ export function StoreShell({ who, cart: { count: cart, total, min }, answered, s
                 </nav>
                 <span className="hidden lg:block"><SignOutButton /></span>
               </>
-            ) : who === "staff" ? (
+            ) : who !== "visitor" ? (
               <>
                 {showStore && path !== "/loja" && <Link href="/loja" className={BAR_LINK}>Loja</Link>}
-                <ButtonLink href="/admin" size="sm"><LayoutDashboard aria-hidden className="h-4 w-4" />Painel</ButtonLink>
+                <ButtonLink href={who === "staff" ? "/admin" : "/fornecedor"} size="sm"><LayoutDashboard aria-hidden className="h-4 w-4" />{who === "staff" ? "Painel" : "Meus lotes"}</ButtonLink>
               </>
             ) : (
               <>

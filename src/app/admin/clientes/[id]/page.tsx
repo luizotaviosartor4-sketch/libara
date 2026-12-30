@@ -18,7 +18,8 @@ import { Tasks } from "../../equipe/tasks";
 import { BuyerCard } from "../../lotes/buyer-card";
 import { Avatar, ContactShortcuts } from "../parts";
 import { StatusActions } from "../status-actions";
-import { StoreAccess } from "./access";
+import { AccessCard } from "@/components/access-card";
+import { createAccessAction, removeAccessAction, resetAccessAction } from "./access-actions";
 import { Deals } from "./deals";
 import { TierSelect } from "./tier";
 
@@ -146,7 +147,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             <TierSelect customerId={id} value={c.tier_id ?? ""} tiers={tiers.data!.map((t) => ({ id: t.id, label: t.discount_percent > 0 ? `${t.name}, ${formatPercent(t.discount_percent)} de desconto` : `${t.name}, preço de tabela` }))} />
           )}
           {can(session, "customers.write") && (
-            <StoreAccess customerId={id} approved={c.status === "approved"} contact={c.contact_name} email={String(c.email)} whatsapp={whatsappUrl(c.phone)}
+            <AccessCard side="store" owner={id} actions={{ create: createAccessAction, reset: resetAccessAction, remove: removeAccessAction }} open={c.status === "approved"} contact={c.contact_name} email={String(c.email)} whatsapp={whatsappUrl(c.phone)}
               people={logins.data!.map((l) => ({ id: l.user_id, name: l.profiles?.full_name ?? "", email: String(l.profiles?.email ?? "") }))} />
           )}
           {can(session, "customers.approve") && (
