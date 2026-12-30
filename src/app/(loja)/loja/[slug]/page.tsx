@@ -18,7 +18,7 @@ import { Gallery } from "./gallery";
 
 type Props = { params: Promise<{ slug: string }> };
 const load = cache(async (slug: string) => {
-  const { data, error } = await (await createClient()).from("v_catalog").select(`${CARD_COLUMNS}, description, short_description, brand_name, category_id, category_slug, images, public_suggested_retail_price`).eq("slug", slug).maybeSingle();
+  const { data, error } = await (await createClient()).from("v_catalog").select(`${CARD_COLUMNS}, description, short_description, brand_name, category_id, category_slug, images, specs, public_suggested_retail_price`).eq("slug", slug).maybeSingle();
   if (error) throw new Error(error.message);
   return data;
 });
@@ -53,6 +53,8 @@ export default async function ProductPage({ params }: Props) {
   const inCart = new Map(cart?.items.map((i) => [i.id, i.quantity]));
   const b = toBuyable(p);
   const sold = p.availability === "out_of_stock";
+  const specs = (p.specs ?? {}) as Record<string, string>;
+  const facts = ["Condição", "Validade", "Garantia", "Certificação", "Restrições"].filter((k) => specs[k]);
   const line = cart?.items.find((i) => i.id === p.id);
 
   return (
@@ -66,6 +68,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="stagger-list min-w-0 lg:sticky lg:top-24">
           <p className="flex flex-wrap items-center gap-2 text-sm text-neutral-600">{p.brand_name && <span className="font-medium">{p.brand_name}</span>}<span>Código {p.sku}</span>{sold ? <Badge>Sem estoque</Badge> : p.availability === "low_stock" ? <Badge tone="amber">Últimas unidades</Badge> : <Badge tone="green">Em estoque</Badge>}</p>
           <h1 className="mt-2 break-words text-2xl font-bold leading-tight text-navy-950 sm:text-3xl">{p.name}</h1>
+          {specs["Condição"] && specs["Condição"] !== "Novo" && <p className="mt-2 text-sm"><Badge tone="amber">{specs["Condição"]}</Badge></p>}
           {p.short_description && <p className="mt-2 break-words leading-relaxed text-neutral-700">{p.short_description}</p>}
           <Card className="mt-5 space-y-4 p-5">
             <div>
@@ -84,6 +87,11 @@ export default async function ProductPage({ params }: Props) {
               : can(session, "products.read") ? <ButtonLink href={`/admin/produtos/${p.id}`} variant="outline" className="w-full">Abrir no painel</ButtonLink> : null}
           </Card>
           {buyer && !sold && price && <ResaleBox product={b} price={line?.unit_price ?? price.value} quantity={inCart.get(p.id!) ?? 0} suggested={p.public_suggested_retail_price} />}
+          {facts.length > 0 && (
+            <dl className="mt-5 space-y-2 rounded-2xl border border-neutral-200 bg-white p-4 text-sm">
+              {facts.map((k) => <div key={k} className="flex gap-4"><dt className="w-24 shrink-0 text-neutral-600">{k}</dt><dd className="min-w-0 flex-1 whitespace-pre-line break-words font-medium text-neutral-900">{specs[k]}</dd></div>)}
+            </dl>
+          )}
           {p.description && <div className="mt-6"><h2 className="font-semibold text-navy-950">Sobre o produto</h2><p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-700">{p.description}</p></div>}
         </div>
       </div>

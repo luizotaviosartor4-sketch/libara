@@ -85,6 +85,13 @@ export function describeChanges(changes: Record<string, [unknown, unknown]>): st
 /** Data sem hora ("2026-12-31"): ao meio-dia UTC, para não virar o dia anterior no Brasil. */
 export const dateOnly = (v: string) => formatDate(`${v.slice(0, 10)}T12:00:00Z`);
 
+type StoreFacts = { condition: string | null; expires_on: string | null; warranty: string | null; certification: string | null; restrictions: string | null };
+/** O que o lojista lê sobre a mercadoria. O banco grava o mesmo em products.specs (lot_specs). */
+export const storeFacts = (l: StoreFacts): [string, string][] => ([
+  ["Condição", l.condition && CONDITIONS[l.condition as Condition]], ["Validade", l.expires_on && dateOnly(l.expires_on)],
+  ["Garantia", l.warranty], ["Certificação", l.certification], ["Restrições", l.restrictions],
+] as [string, string | null][]).filter((f): f is [string, string] => Boolean(f[1]));
+
 /** Há quanto tempo a mercadoria está parada. */
 export function stockAge(since: string | null, now = new Date()): string | null {
   if (!since) return null;
@@ -94,4 +101,4 @@ export function stockAge(since: string | null, now = new Date()): string | null 
   const months = Math.floor(days / 30.44);
   return months < 24 ? `${months} meses` : `${Math.floor(months / 12)} anos`;
 }
-export const lotQty = (quantity: number | null, unit: string) => (quantity ? formatQty(quantity, unit) : "Quantidade não informada");
+export const lotQty = (quantity: number | null, unit: string) => (quantity ? formatQty(quantity, unit) : quantity === 0 ? "Quantidade esgotada" : "Quantidade não informada");

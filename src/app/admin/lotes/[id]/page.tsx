@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Calculator } from "lucide-react";
 import { Alert, Badge, buttonClass, ButtonLink, Card, HeroArt } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
-import { canEditLot, CONDITIONS, dateOnly, describeChanges, EVIDENCE, FREIGHTS, LOT_STATUS, lotQty, movesFor, stockAge, type Condition, type Evidence, type Freight, type LotStatus } from "@/lib/lots";
+import { canEditLot, CONDITIONS, dateOnly, describeChanges, EVIDENCE, FREIGHTS, LOT_STATUS, lotQty, movesFor, stockAge, storeFacts, type Condition, type Evidence, type Freight, type LotStatus } from "@/lib/lots";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDateTime } from "@/lib/utils/format";
 import { byFit } from "@/lib/match/match";
@@ -16,6 +16,7 @@ import { Simulations } from "../simulations";
 import { LotFiles, type LotFile } from "./files";
 import { LotFlow } from "./flow";
 import { MarketPrices } from "./prices";
+import { StoreCard, type StoreProduct } from "./store-card";
 
 export const metadata: Metadata = { title: "Lote" };
 
@@ -36,16 +37,25 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const writes = can(session, "lots.write");
   const supabase = await createClient();
-  const [lot, events, files, simulations] = await Promise.all([
+  const [lot, events, files, simulations, inStore, store] = await Promise.all([
     supabase.from("v_lots").select("*").eq("id", id).maybeSingle(),
     supabase.from("lot_events").select("id, kind, status, note, changes, created_at, profiles(full_name, email)").eq("lot_id", id).order("id", { ascending: false }).limit(100),
     supabase.from("lot_files").select("id, kind, name, storage_path").eq("lot_id", id).order("created_at").order("id"),
     loadSimulations(supabase, session.userId, id),
+    supabase.from("v_products").select("id, name, description, sku, base_price, suggested_retail_price, min_order_qty, active, available_quantity, reserved_quantity").eq("lot_id", id).maybeSingle(),
+    supabase.from("settings").select("value").eq("key", "store_open").maybeSingle(),
   ]);
-  const failed = lot.error ?? events.error ?? files.error;
+  const failed = lot.error ?? events.error ?? files.error ?? inStore.error;
   if (failed) throw new Error(failed.message);
   const l = lot.data;
   if (!l) notFound();
+  const sp = inStore.data;
+  const pictures = sp ? await supabase.from("product_images").select("id", { count: "exact", head: true }).eq("product_id", sp.id!) : null;
+  if (pictures?.error) throw new Error(pictures.error.message);
+  const product: StoreProduct | null = sp && {
+    id: sp.id!, name: sp.name!, description: sp.description, sku: sp.sku!, price: sp.base_price!, retail: sp.suggested_retail_price, min: sp.min_order_qty!, active: sp.active!,
+    available: sp.available_quantity!, reserved: sp.reserved_quantity!, photos: pictures!.count ?? 0,
+  };
   const paths = files.data!.map((f) => f.storage_path);
   const signed = paths.length ? (await supabase.storage.from("lots").createSignedUrls(paths, 3600)).data ?? [] : [];
   const url = new Map(signed.map((s) => [s.path, s.signedUrl]));
@@ -57,6 +67,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
   const stuck: LotStatus[] = [...(missing.length && status !== "published" ? ["review", "approved"] as const : []), ...(blockers.length && status !== "reserved" ? ["published", "reserved"] as const : [])];
   const moves = movesFor(status, permissions);
   const open = !["sold", "closed"].includes(status);
+  const canSell = writes && can(session, "products.write") && (status === "approved" || status === "published") && !missing.length && !blockers.length;
   const age = stockAge(l.stock_since);
   const [insights, buyers] = await Promise.all([loadInsights(supabase, [l]), open && seesBuyers(session) ? loadBuyers(supabase) : null]);
   const insight = insights.get(id)!, nobody = new Map<string, string>();
@@ -100,6 +111,9 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
             <LotFlow id={id} title={l.title!} status={status} moves={moves} canDelete={status === "draft" && writes} stuck={stuck} />
             {writes && canEditLot(status) && !missing.length && <Link href={`/admin/lotes/${id}/editar`} className={buttonClass("outline", "sm", "mt-3")}>Editar lote</Link>}
           </Card>
+          {(canSell || product) && <StoreCard lot={{ id, title: l.title!, description: l.description, cost: l.asking_price ?? 0, min: l.min_order_qty, unit: l.unit!, quantity: l.quantity ?? 0 }} product={product}
+            photos={files.data!.flatMap((f) => (f.kind === "photo" && url.get(f.storage_path) ? [{ id: f.id, url: url.get(f.storage_path)! }] : []))}
+            facts={storeFacts(l)} live={Boolean(product?.active) && status === "published" && !blockers.length} canSell={canSell} storeOpen={store.data?.value === true} />}
           {open && <ScoreCard score={insight.score} />}
         </div>
         <div className="min-w-0 space-y-5">
@@ -142,7 +156,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
             <ol className="mt-3 space-y-4 text-sm">
               {events.data!.map((e) => (
                 <li key={e.id} className="border-l-2 border-neutral-200 pl-4">
-                  <p className="font-medium text-navy-950">{e.kind === "created" ? "Lote cadastrado" : e.kind === "edited" ? "Dados alterados" : LOT_STATUS[e.status as LotStatus].label}</p>
+                  <p className="font-medium text-navy-950">{e.kind === "created" ? "Lote cadastrado" : e.kind === "store" ? "Colocado na loja" : e.kind === "edited" ? "Dados alterados" : LOT_STATUS[e.status as LotStatus].label}</p>
                   {e.note && <p className="whitespace-pre-line break-words text-neutral-800">{e.note}</p>}
                   {e.kind === "edited" && <ul className="text-neutral-800">{describeChanges(e.changes as Record<string, [unknown, unknown]>).map((t) => <li key={t} className="break-words">{t}</li>)}</ul>}
                   <p className="text-xs text-neutral-600">{e.profiles?.full_name || String(e.profiles?.email ?? "Sistema")} · {formatDateTime(e.created_at)}</p>

@@ -10,7 +10,7 @@ import { LOT_MOVES } from "@/lib/lots";
 import { CALC_VERSION } from "@/lib/pricing/calc";
 import { cleanRaw, readCalc, runScenarios } from "@/lib/pricing/form";
 import { createClient } from "@/lib/supabase/server";
-import { lotMoveSchema, lotSchema, simulationSchema } from "@/lib/validation/lots";
+import { lotMoveSchema, lotSchema, lotStoreSchema, simulationSchema } from "@/lib/validation/lots";
 import { fieldErrors } from "@/lib/validation/schemas";
 import { MAX_FILES } from "./limits";
 
@@ -45,6 +45,20 @@ export async function moveLotAction(formData: FormData): Promise<ActionState> {
   if (error) return { error: dbErrorMessage(error) };
   refresh();
   return { ok: true, message: move?.done ?? "Situação atualizada." };
+}
+
+/** Põe o lote na loja: cria o produto na primeira vez, depois atualiza e reativa o mesmo. As fotos seguem do aparelho. */
+export async function lotToStoreAction(formData: FormData): Promise<ActionState & { product?: string }> {
+  await requireStaff("lots.write");
+  await requireStaff("products.write");
+  const parsed = lotStoreSchema.safeParse(textValues(formData));
+  if (!parsed.success) return { fields: fieldErrors(parsed.error) };
+  const { id, ...data } = parsed.data;
+  const supabase = await createClient();
+  const { data: product, error } = await supabase.rpc("lot_to_store", { p_lot: id, p_data: data });
+  if (error) return { error: dbErrorMessage(error) };
+  refresh();
+  return { ok: true, product };
 }
 
 export async function deleteLotAction(id: string): Promise<ActionState> {

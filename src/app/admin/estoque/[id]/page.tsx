@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bookmark } from "lucide-react";
-import { Badge, Card, HeroArt, RollingNumber } from "@/components/ui";
+import { Alert, Badge, Card, HeroArt, RollingNumber } from "@/components/ui";
 import { can, requireStaff } from "@/lib/auth/session";
 import { formatQty, unitLabel } from "@/lib/products";
 import { daysSince } from "@/lib/stock";
@@ -21,8 +21,8 @@ export default async function StockProductPage({ params }: { params: Promise<{ i
   const session = await requireStaff("inventory.read");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const canMove = can(session, "inventory.write");
-  const canReserve = canMove || can(session, "orders.write");
+  const writes = can(session, "inventory.write");
+  const canReserve = writes || can(session, "orders.write");
   const seesCustomers = can(session, "customers.read");
   const seesSuppliers = can(session, "suppliers.read");
   const supabase = await createClient();
@@ -40,6 +40,8 @@ export default async function StockProductPage({ params }: { params: Promise<{ i
   const s = stock.data;
   if (!s) notFound();
 
+  // Mercadoria de lote está com o fornecedor: a quantidade muda no lote.
+  const canMove = writes && !s.lot_id;
   const unit = s.unit!;
   const person = new Map(team.data!.map((p) => [p.id, p.full_name || String(p.email)]));
   const supplierName = new Map(suppliers.map((x) => [x.id, x.name]));
@@ -53,7 +55,7 @@ export default async function StockProductPage({ params }: { params: Promise<{ i
     ["No estoque", formatQty(s.stock_quantity, unit)],
     ["Reservado", formatQty(s.reserved_quantity, unit)],
     ["Custo médio", s.cost === null ? "Não informado" : formatBRL(s.cost)],
-    ["Valor deste estoque", s.stock_value === null ? "Falta o custo" : formatBRL(s.stock_value)],
+    ["Valor deste estoque", s.lot_id ? "É do fornecedor" : s.stock_value === null ? "Falta o custo" : formatBRL(s.stock_value)],
     ["Avisar quando chegar a", s.min_stock ? formatQty(s.min_stock, unit) : "Não definido"],
     ["Sem sair há", idle === null ? "Sem estoque" : idle === 0 ? "Menos de 1 dia" : `${idle} ${idle === 1 ? "dia" : "dias"}`],
   ];
@@ -79,6 +81,8 @@ export default async function StockProductPage({ params }: { params: Promise<{ i
             product={{ id, name: s.name!, unit, stock: s.stock_quantity!, available: s.available_quantity!, cost: s.cost }} />
         </div>
       </section>
+
+      {s.lot_id && <Alert tone="info" title="Vem de um lote de fornecedor">A mercadoria está com o fornecedor. A quantidade baixa sozinha quando o pedido sai e só se corrige no lote.{can(session, "lots.read") && <> <Link href={`/admin/lotes/${s.lot_id}`} className="font-medium text-accent-700 hover:underline">Abrir o lote</Link></>}</Alert>}
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">

@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const money: [string, string, string?][] = [
     ["Preço de venda", formatBRL(price), `por ${unitLabel(unit)}`],
     ...(costs ? [
-      ["Custo", p.cost === null ? "Não informado" : formatBRL(p.cost), p.cost_from_purchases ? "média das compras" : undefined],
+      ["Custo", p.cost === null ? "Não informado" : formatBRL(p.cost), p.lot_id ? "pedido pelo fornecedor" : p.cost_from_purchases ? "média das compras" : undefined],
       ["Você ganha por venda", p.cost === null ? "Informe o custo" : formatBRL(price - p.cost)],
     ] as [string, string, string?][] : []),
     ["Preço sugerido ao lojista", retail === null ? "Não informado" : formatBRL(retail), shopMargin !== null && shopMargin > 0 ? `ele ganha ${formatPercent(shopMargin)}` : undefined],
@@ -91,6 +91,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
+      {p.lot_id && <Alert tone="info" title="Vem de um lote de fornecedor">A mercadoria está com o fornecedor. Quantidade, custo e condição mudam no lote.{can(session, "lots.read") && <> <Link href={`/admin/lotes/${p.lot_id}`} className="font-medium text-accent-700 hover:underline">Abrir o lote</Link></>}</Alert>}
       {!p.active && <Alert tone="warning" title="Produto inativo">Ele não aparece na lista principal nem para os lojistas.</Alert>}
       {costs && p.margin !== null && p.margin <= 0 && <Alert tone="warning" title="Este produto não dá lucro">O preço de venda não cobre o custo. Revise um dos dois.</Alert>}
 
@@ -115,7 +116,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <Card className="p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold text-navy-950">Estoque</h2>
-              {can(session, "inventory.read") && <Link href={`/admin/estoque/${id}`} className={buttonClass("outline", "sm")}>{can(session, "inventory.write") ? "Movimentar" : "Ver estoque"}</Link>}
+              {can(session, "inventory.read") && <Link href={`/admin/estoque/${id}`} className={buttonClass("outline", "sm")}>{can(session, "inventory.write") && !p.lot_id ? "Movimentar" : "Ver estoque"}</Link>}
             </div>
             <dl className="mt-3 grid grid-cols-3 gap-4 text-sm">
               {([["Disponível", p.available_quantity], ["Reservado", p.reserved_quantity], ["Avisar em", p.min_stock]] as const).map(([label, n], i) => (
