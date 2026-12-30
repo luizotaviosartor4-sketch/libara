@@ -1894,8 +1894,9 @@ export type Database = {
           warranty: string | null
           lot_blockers: string[] | null
           lot_missing: string[] | null
+          lot_specs: Json | null
         }
-        ComputedFields: "lot_blockers" | "lot_missing"
+        ComputedFields: "lot_blockers" | "lot_missing" | "lot_specs"
         Insert: {
           asking_price?: number | null
           available_until?: string | null
@@ -3442,6 +3443,7 @@ export type Database = {
           is_featured: boolean
           launched_at: string | null
           length_cm: number | null
+          lot_id: string | null
           min_order_qty: number
           min_stock: number
           name: string
@@ -3475,6 +3477,7 @@ export type Database = {
           is_featured?: boolean
           launched_at?: string | null
           length_cm?: number | null
+          lot_id?: string | null
           min_order_qty?: number
           min_stock?: number
           name: string
@@ -3507,6 +3510,7 @@ export type Database = {
           is_featured?: boolean
           launched_at?: string | null
           length_cm?: number | null
+          lot_id?: string | null
           min_order_qty?: number
           min_stock?: number
           name?: string
@@ -3538,6 +3542,20 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "v_lots"
             referencedColumns: ["id"]
           },
         ]
@@ -5614,6 +5632,7 @@ export type Database = {
           description: string | null
           ean: string | null
           id: string
+          lot_id: string | null
           margin: number | null
           min_order_qty: number
           min_stock: number
@@ -5638,6 +5657,20 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "v_lots"
             referencedColumns: ["id"]
           },
           {
@@ -5754,6 +5787,7 @@ export type Database = {
           id: string
           idle_since: string | null
           last_out_at: string | null
+          lot_id: string | null
           min_stock: number
           name: string
           reserved_quantity: number
@@ -5771,6 +5805,20 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: true
+            referencedRelation: "v_lots"
             referencedColumns: ["id"]
           },
         ]
@@ -6229,10 +6277,21 @@ export type Database = {
         }
         Returns: string[]
       }
+      lot_on_sale: { Args: { p_lot: string }; Returns: boolean }
+      lot_specs: {
+        Args: {
+          l: Omit<
+            Database["public"]["Tables"]["lots"]["Row"],
+            Database["public"]["Tables"]["lots"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       lot_to: {
         Args: { p_id: string; p_note: string; p_to: string }
         Returns: undefined
       }
+      lot_to_store: { Args: { p_data: Json; p_lot: string }; Returns: string }
       lots_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       min_order_amount_for: { Args: { p_customer: string }; Returns: number }
       my_cart: { Args: Record<PropertyKey, never>; Returns: Json }

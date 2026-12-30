@@ -30,7 +30,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     <div className="lg:max-w-4xl space-y-6">
       <Link href={`/admin/produtos/${id}`} className="back-link">Voltar para o produto</Link>
       <PageHeader title={`Editar ${p.name}`} />
-      <ProductForm id={id} back={`/admin/produtos/${id}`} categories={categoryOptions(categories)} brands={brands} cost={!seesCost(session) ? "hidden" : p.cost_from_purchases ? "locked" : "edit"}
+      <ProductForm id={id} back={`/admin/produtos/${id}`} categories={categoryOptions(categories)} brands={brands} cost={!seesCost(session) ? "hidden" : p.cost_from_purchases || p.lot_id ? "locked" : "edit"} costHint={p.lot_id ? "É o preço pedido no lote." : undefined}
         initial={{
           name: p.name ?? "", brand: current.data?.brands?.name ?? "", sku: p.sku ?? "", category_id: p.category_id ?? "", short_description: p.short_description ?? "", description: p.description ?? "",
           cost: reais(p.cost), base_price: reais(p.base_price), suggested_retail_price: reais(p.suggested_retail_price), unit: p.unit ?? "un",

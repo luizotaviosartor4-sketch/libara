@@ -45,4 +45,13 @@ export const lotMoveSchema = z.object({
   id: z.string().uuid(), from: z.enum(keys<LotStatus>(LOT_STATUS)), to: z.enum(keys<LotStatus>(LOT_STATUS)), note: z.string().trim().max(1000, "Máximo de 1.000 letras"),
 });
 
+export const lotStoreSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().trim().min(2, "Informe o nome do produto").max(200, "Máximo de 200 caracteres"),
+  description: optionalText(4000),
+  base_price: money.refine((v) => v !== null && v > 0, "Informe o preço para o lojista"),
+  suggested_retail_price: price,
+  min_order_qty: quantity,
+});
+
 export const simulationSchema = z.object({ title: z.string().trim().min(2, "Dê um nome à simulação").max(120, "Máximo de 120 letras"), lot_id: optionalId });

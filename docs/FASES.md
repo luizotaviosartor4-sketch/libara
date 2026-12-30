@@ -184,7 +184,7 @@ Produtos. Consultas em `20270103000100_os_kpis.sql`; regras e textos em `src/lib
 - Períodos em meses inteiros, porque o gasto com captação é anotado por mês. Sem dado, o indicador mostra um traço e diz o que falta.
 - Qualificado: CNPJ com dígitos válidos, perfil de compra conhecido e valor de compra. A situação do CNPJ na Receita não é consultada.
 - Comissão e logística são percentuais únicos em Configurações → KPIs, não o custo real de cada pedido.
-- Lotes ainda não são ligados a produtos nem a pedidos: a margem por lote fica na calculadora.
+- O lote vira produto pelo cartão "Loja" (ver "Lote na loja"). Lotes vendidos por fora da loja continuam sem pedido.
 - O cadastro e a planilha de leads passaram a ter o campo CNPJ, com aviso de repetido.
 
 ## ☐ Libara Intelligence — oferta e demanda de lotes
@@ -247,3 +247,10 @@ Importação de produtos (publicada, com a migração `20270106000100_os_product
 - "Preço" sozinho não diz de quem é: a tela pergunta se é o custo da LIBARA ou o preço do lojista. Com custo, o preço sai do percentual informado.
 - A quantidade só entra no estoque se a pessoa marcar, e como contagem. Produto já cadastrado (código, código de barras ou nome) não entra de novo nem é alterado.
 - Marca no cadastro do produto (`set_product_brand`).
+
+Lote na loja (migração `20270107000100_os_lot_store.sql`):
+- Botão "Colocar na loja" em `/admin/lotes/[id]` (`lots.write` e `products.write`): `lot_to_store()` cria um produto por lote (`products.lot_id`) e, depois, atualiza e reativa o mesmo.
+- Uma quantidade só: o envio do pedido baixa no lote; a correção no lote muda o produto. Acabou, o lote vira vendido. Custo = preço pedido no lote.
+- Lote fora do ar ou com impedimento (prazo, validade) sai da vitrine e do carrinho na hora. Não se reserva nem encerra lote com pedido da loja em aberto.
+- A mercadoria está com o fornecedor: não soma no valor do estoque e não aceita entrada, saída ou contagem manual.
+- O lojista vê condição, validade, garantia, certificação e restrições (`products.specs`), nunca o fornecedor. As fotos são copiadas uma a uma, por escolha.

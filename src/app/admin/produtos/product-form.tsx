@@ -10,12 +10,14 @@ import { cn, formatBRL } from "@/lib/utils/format";
 import type { Option } from "../aquisicao/options";
 import { saveProductAction } from "./actions";
 
-export function ProductForm({ id, initial = {}, categories, brands, suppliers, cost: costMode, back }: {
+export function ProductForm({ id, initial = {}, categories, brands, suppliers, cost: costMode, costHint = "Média calculada pelas entradas de compra.", back }: {
   id?: string; initial?: Record<string, string>; categories: Option[]; brands: string[]; back: string;
   /** Ausente: a pessoa não pode escolher fornecedor (ou é edição, feita na ficha). */
   suppliers?: Option[];
   /** "hidden": sem acesso a custo. "locked": já calculado pelas compras. */
   cost: "edit" | "locked" | "hidden";
+  /** De onde vem o custo travado. */
+  costHint?: string;
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(saveProductAction, {});
   const [price, setPrice] = useState(initial.base_price ?? "");
@@ -72,7 +74,7 @@ export function ProductForm({ id, initial = {}, categories, brands, suppliers, c
           )}
           {costMode === "edit" && text("cost", "Custo (R$)", { inputMode: "decimal", placeholder: "60,00", value: cost, onChange: (e) => setCost(e.target.value) })}
           {costMode === "locked" && (
-            <Field label="Custo (R$)" htmlFor="cost-locked" hint="Média calculada pelas entradas de compra."><Input id="cost-locked" value={initial.cost} disabled /></Field>
+            <Field label="Custo (R$)" htmlFor="cost-locked" hint={costHint}><Input id="cost-locked" value={initial.cost} disabled /></Field>
           )}
           {text("base_price", "Preço de venda (R$, obrigatório)", { inputMode: "decimal", placeholder: "100,00", value: price, onChange: (e) => setPrice(e.target.value) })}
           {costMode !== "hidden" && <Margin price={parseMoney(price)} cost={parseMoney(cost)} />}
@@ -100,7 +102,7 @@ export function ProductForm({ id, initial = {}, categories, brands, suppliers, c
 }
 
 /** Conta ao vivo: quanto sobra de cada venda. */
-function Margin({ price, cost }: { price: number | null; cost: number | null }) {
+export function Margin({ price, cost }: { price: number | null; cost: number | null }) {
   const margin = grossMargin(price, cost);
   const loss = margin !== null && margin <= 0;
   return (
