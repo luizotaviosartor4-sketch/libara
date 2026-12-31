@@ -12,12 +12,13 @@ import { MAX_FILES } from "../limits";
 export type LotFile = { id: string; kind: "photo" | "document"; name: string; url: string | null };
 
 /** Fotos e comprovações do lote. Ficam em área privada: os links valem por uma hora. */
-export function LotFiles({ lotId, files, canWrite }: { lotId: string; files: LotFile[]; canWrite: boolean }) {
+export function LotFiles({ lotId, files, canWrite, own }: { lotId: string; files: LotFile[]; canWrite: boolean; /** área do fornecedor: só fotos, e remove apenas as que ele enviou */ own?: { ids: string[]; add: typeof addLotFileAction; remove: typeof removeLotFileAction; hint: string } }) {
   const photoInput = useRef<HTMLInputElement>(null), docInput = useRef<HTMLInputElement>(null);
   const [asking, setAsking] = useState("");
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, start] = useTransition();
+  const send = own?.add ?? addLotFileAction, erase = own?.remove ?? removeLotFileAction;
   const photos = files.filter((f) => f.kind === "photo"), docs = files.filter((f) => f.kind === "document");
   const say = (text: string, error = false) => setNotice({ key: Date.now(), text, error });
 
@@ -40,7 +41,7 @@ export function LotFiles({ lotId, files, canWrite }: { lotId: string; files: Lot
           if (file.size > 4_194_304) { problem = `“${file.name}” passa de 4 MB.`; continue; }
           data.set("file", file);
         }
-        const result = await addLotFileAction(data).catch((): ActionState => ({ error: "Sem conexão. Tente enviar de novo." }));
+        const result = await send(data).catch((): ActionState => ({ error: "Sem conexão. Tente enviar de novo." }));
         if (result.error) problem = result.error; else sent++;
       }
       start(() => { setBusy(""); if (problem) say(problem, true); else say(sent === 1 ? "Arquivo guardado." : `${sent} arquivos guardados.`); });
@@ -48,7 +49,7 @@ export function LotFiles({ lotId, files, canWrite }: { lotId: string; files: Lot
   }
   function remove(id: string) {
     start(async () => {
-      const result = await removeLotFileAction(id).catch((): ActionState => ({ error: "Sem conexão. Nada foi removido." }));
+      const result = await erase(id).catch((): ActionState => ({ error: "Sem conexão. Nada foi removido." }));
       start(() => { setAsking(""); say(result.error ?? result.message!, Boolean(result.error)); });
     });
   }
@@ -64,7 +65,7 @@ export function LotFiles({ lotId, files, canWrite }: { lotId: string; files: Lot
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold text-navy-950">Fotos e comprovações</h2>
+        <h2 className="font-semibold text-navy-950">{own ? "Fotos" : "Fotos e comprovações"}</h2>
         <span role="status" className="text-sm text-neutral-600">{busy}</span>
       </div>
       {canWrite && <>
@@ -77,7 +78,7 @@ export function LotFiles({ lotId, files, canWrite }: { lotId: string; files: Lot
             <li key={p.id} className="animate-pop relative aspect-square overflow-hidden rounded-xl bg-neutral-100">
               {p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir foto ${i + 1}`}><img src={p.url} alt={`Foto ${i + 1} do lote`} loading="lazy" decoding="async" className="h-full w-full object-cover" /></a>
                 : <span className="grid h-full place-items-center p-2 text-center text-xs text-neutral-600">Foto indisponível</span>}
-              {canWrite && <button type="button" disabled={pending} onClick={() => setAsking(p.id)} aria-label={`Remover foto ${i + 1}`} className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-lg bg-white/90 text-neutral-800 shadow-sm hover:bg-white"><Trash2 aria-hidden className="h-4 w-4" /></button>}
+              {canWrite && (!own || own.ids.includes(p.id)) && <button type="button" disabled={pending} onClick={() => setAsking(p.id)} aria-label={`Remover foto ${i + 1}`} className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-lg bg-white/90 text-neutral-800 shadow-sm hover:bg-white"><Trash2 aria-hidden className="h-4 w-4" /></button>}
             </li>
           ))}
         </ul>
@@ -97,11 +98,11 @@ export function LotFiles({ lotId, files, canWrite }: { lotId: string; files: Lot
           ))}
         </ul>
       )}
-      {!files.length && <p className="mt-2 text-sm text-neutral-600">{canWrite ? "Guarde fotos, nota fiscal ou relatório de estoque. Só a equipe vê." : "Nenhum arquivo guardado."}</p>}
+      {!files.length && <p className="mt-2 text-sm text-neutral-600">{own ? own.hint : canWrite ? "Guarde fotos, nota fiscal ou relatório de estoque. Só a equipe vê." : "Nenhum arquivo guardado."}</p>}
       {canWrite && (
         <div className="mt-4 flex flex-wrap gap-2">
           {photos.length < MAX_FILES.photo && <Button size="sm" variant="outline" disabled={pending} onClick={() => photoInput.current!.click()}><ImagePlus aria-hidden className="h-4 w-4" /> Adicionar fotos</Button>}
-          {docs.length < MAX_FILES.document && <Button size="sm" variant="outline" disabled={pending} onClick={() => docInput.current!.click()}><Upload aria-hidden className="h-4 w-4" /> Adicionar PDF</Button>}
+          {!own && docs.length < MAX_FILES.document && <Button size="sm" variant="outline" disabled={pending} onClick={() => docInput.current!.click()}><Upload aria-hidden className="h-4 w-4" /> Adicionar PDF</Button>}
         </div>
       )}
       <Toast notice={notice} onClose={() => setNotice(null)} />

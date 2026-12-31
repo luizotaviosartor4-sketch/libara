@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { HOME, kindOf } from "@/lib/auth/permissions";
 
 /** Áreas que exigem login. A autorização fina (perfil/permissão) é feita nos layouts e no RLS. */
-const PROTECTED_PREFIXES = ["/admin", "/conta"];
+const PROTECTED_PREFIXES = ["/admin", "/conta", "/fornecedor"];
 /** Páginas de autenticação: quem já está logado é enviado para a sua área. */
 const AUTH_PAGES = ["/entrar", "/cadastro"];
 
@@ -47,7 +48,7 @@ export async function updateSession(request: NextRequest) {
 
   if (user && AUTH_PAGES.includes(path)) {
     const target = request.nextUrl.clone();
-    target.pathname = user.app_metadata?.staff_role ? "/admin" : "/conta";
+    target.pathname = HOME[kindOf(user.app_metadata)];
     target.search = "";
     return redirectWithCookies(target, response);
   }

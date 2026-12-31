@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { HOME } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { PasswordForms } from "../password-forms";
 
@@ -12,7 +13,7 @@ export default async function ResetPasswordPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Criar nova senha</h1>
-      <PasswordForms mode="update" home={session.profile.kind === "staff" ? "/admin" : "/conta"} />
+      <PasswordForms mode="update" home={HOME[session.profile.kind]} />
     </div>
   );
 }

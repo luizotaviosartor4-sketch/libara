@@ -9,6 +9,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   if (!isSupabaseConfigured()) redirect("/configuracao-pendente");
   const session = await getSession();
   const [open, cart, answered] = await Promise.all([storeIsOpen(), isBuyer(session) ? loadCart() : null, answeredOffers(session)]);
-  const who = !session ? "visitor" : session.profile.kind === "staff" ? "staff" : "customer";
+  const who = !session ? "visitor" : session.profile.kind;
   return <StoreShell who={who} cart={{ count: cart?.items.length ?? 0, total: cart?.total ?? 0, min: cart?.min_order ?? 0 }} answered={answered} showStore={open || who === "staff"}>{children}</StoreShell>;
 }

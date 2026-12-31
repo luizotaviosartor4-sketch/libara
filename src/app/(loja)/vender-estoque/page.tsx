@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ClipboardCheck, Handshake, Search } from "lucide-react";
 import { Alert, buttonClass, Card, HeroArt } from "@/components/ui";
 import { SupplyScene } from "@/components/ui/supply-scene";
+import { getSession } from "@/lib/auth/session";
 import { captureOpen } from "@/lib/store-data";
 import { createClient } from "@/lib/supabase/server";
 import { SupplierForm } from "./form";
@@ -15,7 +17,9 @@ const STEPS = [
 ];
 
 export default async function SellStockPage() {
-  const [open, categories] = await Promise.all([captureOpen("supplier"), (await createClient()).rpc("public_categories")]);
+  const [open, categories, session] = await Promise.all([captureOpen("supplier"), (await createClient()).rpc("public_categories"), getSession()]);
+  // Quem já é fornecedor oferece pela área dele, sem repetir o cadastro.
+  if (session?.profile.kind === "supplier") redirect("/fornecedor/oferecer");
   return (
     <div className="space-y-6 lg:space-y-8">
       <section className="hero lg:!py-14">

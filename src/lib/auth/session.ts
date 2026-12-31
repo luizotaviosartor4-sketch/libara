@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { hasAny, type Permission, type StaffRole } from "./permissions";
+import { HOME, hasAny, type Permission, type StaffRole, type UserKind } from "./permissions";
+
+export type SupplierSelf = { id: string; name: string; legal_name: string; document: string | null; contact: string | null; phone: string | null; whatsapp: string | null; email: string | null; city: string | null; state: string | null };
 
 export type CustomerStatus = "pending" | "approved" | "blocked" | "rejected";
 
@@ -11,7 +13,7 @@ export type Session = {
   email: string;
   profile: {
     id: string;
-    kind: "staff" | "customer";
+    kind: UserKind;
     staff_role: StaffRole | null;
     full_name: string;
     is_active: boolean;
@@ -25,6 +27,8 @@ export type Session = {
     status_reason: string | null;
     tier: { code: string; name: string } | null;
   } | null;
+  /** Fornecedor ativo de quem entrou pela área dele. */
+  supplier: SupplierSelf | null;
 };
 
 /**
@@ -47,9 +51,14 @@ export const getSession = cache(async (): Promise<Session | null> => {
   if (!profile) redirect("/acesso-suspenso");
 
   const permissions = (profile.kind === "staff" ? granted ?? [] : []) as Permission[];
-  let customer: Session["customer"] = null;
+  let customer: Session["customer"] = null, supplier: Session["supplier"] = null;
 
-  if (profile.kind !== "staff") {
+  if (profile.kind === "supplier") {
+    const { data, error } = await supabase.rpc("my_supplier");
+    if (error) throw new Error(error.message);
+    supplier = data as unknown as SupplierSelf | null;
+  }
+  if (profile.kind === "customer") {
     const { data } = await supabase
       .from("customers")
       .select("id, legal_name, trade_name, status, status_reason, tier:customer_tiers(code, name)")
@@ -57,14 +66,14 @@ export const getSession = cache(async (): Promise<Session | null> => {
     customer = (data as unknown as Session["customer"]) ?? null;
   }
 
-  return { userId: user.sub, email: user.email ?? "", profile, permissions, customer };
+  return { userId: user.sub, email: user.email ?? "", profile, permissions, customer, supplier };
 });
 
 /** Exige funcionário ativo; opcionalmente uma permissão (ou qualquer uma de uma lista). */
 export async function requireStaff(permission?: Permission | readonly Permission[]): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/entrar?next=/admin");
-  if (session.profile.kind !== "staff") redirect("/conta");
+  if (session.profile.kind !== "staff") redirect(HOME[session.profile.kind]);
   if (!session.profile.is_active) redirect("/acesso-suspenso");
   if (!hasAny(session.permissions, permission)) redirect("/admin/sem-permissao");
   return session;
@@ -74,10 +83,19 @@ export async function requireStaff(permission?: Permission | readonly Permission
 export async function requireCustomer(opts: { approved?: boolean } = {}): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/entrar?next=/conta");
-  if (session.profile.kind === "staff") redirect("/admin");
+  if (session.profile.kind !== "customer") redirect(HOME[session.profile.kind]);
   if (!session.customer) redirect("/acesso-suspenso");
   if (opts.approved && session.customer.status !== "approved") redirect("/conta");
   return session;
+}
+
+/** Exige fornecedor com acesso ativo. */
+export async function requireSupplier(): Promise<Session & { supplier: SupplierSelf }> {
+  const session = await getSession();
+  if (!session) redirect("/entrar?next=/fornecedor");
+  if (session.profile.kind !== "supplier") redirect(HOME[session.profile.kind]);
+  if (!session.supplier) redirect("/acesso-suspenso");
+  return { ...session, supplier: session.supplier };
 }
 
 export function can(session: Session | null, permission: Permission): boolean {

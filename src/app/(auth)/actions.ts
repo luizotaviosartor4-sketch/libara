@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
-import { safeNextPath } from "@/lib/auth/permissions";
+import { HOME, kindOf, safeNextPath } from "@/lib/auth/permissions";
 import {
   fieldErrors,
   formDataToObject,
@@ -47,7 +47,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     return { error: "E-mail ou senha incorretos.", values };
   }
 
-  const isStaff = Boolean(data.user.app_metadata?.staff_role);
+  const kind = kindOf(data.user.app_metadata), isStaff = kind === "staff";
   if (isStaff) {
     const { data: profile } = await supabase.from("profiles").select("is_active").eq("id", data.user.id).single();
     if (!profile?.is_active) {
@@ -57,7 +57,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     await supabase.rpc("log_action", { p_action: "staff.login", p_entity: "profiles", p_entity_id: data.user.id });
   }
 
-  const home = isStaff ? "/admin" : (await supabase.rpc("store_is_open")).data ? "/loja" : "/conta";
+  const home = kind === "customer" && (await supabase.rpc("store_is_open")).data ? "/loja" : HOME[kind];
   redirect(safeNextPath(parsed.data.next, home));
 }
 

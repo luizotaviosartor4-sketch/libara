@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AccessCard } from "@/components/access-card";
 import { Alert, Badge, buttonClass, Card, HeroArt } from "@/components/ui";
 import { ActiveToggle } from "@/components/ui/active-toggle";
 import { can, requireStaff } from "@/lib/auth/session";
@@ -8,12 +9,14 @@ import { LOT_STATUS, lotQty, type LotStatus } from "@/lib/lots";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatDate, formatPhone } from "@/lib/utils/format";
 import { formatDocument } from "@/lib/validation/documents";
+import { whatsappUrl } from "@/lib/crm/leads";
 import { siteUrl } from "@/lib/validation/suppliers";
 import { NextContact } from "../../aquisicao/badges";
 import { Avatar, ContactShortcuts } from "../../clientes/parts";
 import { loadTasks } from "../../equipe/task-data";
 import { Tasks } from "../../equipe/tasks";
 import { setSupplierActiveAction } from "../actions";
+import { createSupplierAccessAction, removeSupplierAccessAction, resetSupplierAccessAction } from "./access-actions";
 import { Evaluations } from "./evaluations";
 import { Negotiations } from "./negotiations";
 
@@ -25,7 +28,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const writes = can(session, "suppliers.write");
   const supabase = await createClient();
-  const [supplier, negotiations, evaluations, team, { tasks }, products, lots] = await Promise.all([
+  const [supplier, negotiations, evaluations, team, { tasks }, products, lots, logins] = await Promise.all([
     supabase.from("v_suppliers").select("*").eq("id", id).maybeSingle(),
     supabase.from("supplier_negotiations").select("id, subject, status, terms, estimated_value, next_action_at, created_at, created_by").eq("supplier_id", id).order("created_at", { ascending: false }).limit(100),
     supabase.from("supplier_evaluations").select("id, quality, delivery, price, service, comment, created_at, evaluated_by").eq("supplier_id", id).order("created_at", { ascending: false }).limit(200),
@@ -33,8 +36,9 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
     loadTasks({ related: { type: "supplier", id } }),
     supabase.from("supplier_products").select("cost_price, is_preferred, products!inner(id, name, sku, active)").eq("supplier_id", id).eq("products.active", true).limit(200),
     can(session, "lots.read") ? supabase.from("lots").select("id, number, title, quantity, unit, asking_price, status").eq("supplier_id", id).order("status_at", { ascending: false }).limit(50) : null,
+    supabase.from("supplier_users").select("user_id, profiles(full_name, email)").eq("supplier_id", id).order("created_at"),
   ]);
-  const failed = [supplier, negotiations, evaluations, team, products, lots].find((r) => r?.error)?.error;
+  const failed = [supplier, negotiations, evaluations, team, products, lots, logins].find((r) => r?.error)?.error;
   if (failed) throw new Error(failed.message);
   const s = supplier.data;
   if (!s) notFound();
@@ -132,6 +136,11 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
             team={team.data!.filter((p) => p.is_active).map((p) => ({ id: p.id, name: person.get(p.id)! }))} />
         </div>
         <div className="space-y-5">
+          {writes && (
+            <AccessCard side="supplier" owner={id} open={s.active!} contact={s.contact_name ?? ""} email={String(s.email ?? "")} whatsapp={whatsappUrl(s.whatsapp ?? s.phone)}
+              actions={{ create: createSupplierAccessAction, reset: resetSupplierAccessAction, remove: removeSupplierAccessAction }}
+              people={logins.data!.map((l) => ({ id: l.user_id, name: l.profiles?.full_name ?? "", email: String(l.profiles?.email ?? "") }))} />
+          )}
           <Card className="p-5"><h2 className="font-semibold text-navy-950">Condições comerciais</h2><Facts items={conditions} /></Card>
           <Evaluations supplierId={id} name={name} score={s.score} canWrite={writes}
             items={evaluations.data!.map(({ created_at, evaluated_by, ...e }) => ({ ...e, at: created_at, who: person.get(evaluated_by ?? "") ?? "Sistema" }))} />

@@ -1,18 +1,17 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { dbErrorMessage, textValues, type ActionState } from "@/lib/actions/result";
 import { requireStaff } from "@/lib/auth/session";
+import { dropLotFile, putLotFile } from "@/lib/lot-files";
 import { LOT_MOVES } from "@/lib/lots";
 import { CALC_VERSION } from "@/lib/pricing/calc";
 import { cleanRaw, readCalc, runScenarios } from "@/lib/pricing/form";
 import { createClient } from "@/lib/supabase/server";
 import { lotMoveSchema, lotSchema, lotStoreSchema, simulationSchema } from "@/lib/validation/lots";
 import { fieldErrors } from "@/lib/validation/schemas";
-import { MAX_FILES } from "./limits";
 
 const uuid = z.string().uuid();
 const DENIED = "Lote não encontrado ou sem permissão para alterá-lo.";
@@ -73,46 +72,24 @@ export async function deleteLotAction(id: string): Promise<ActionState> {
   redirect("/admin/lotes");
 }
 
-const TYPES = { photo: { mime: "image/jpeg", max: 1_500_000, head: [0xff, 0xd8, 0xff], ext: "jpg" }, document: { mime: "application/pdf", max: 4_194_304, head: [0x25, 0x50, 0x44, 0x46], ext: "pdf" } } as const;
-
 export async function addLotFileAction(formData: FormData): Promise<ActionState> {
   await requireStaff("lots.write");
-  const lot = uuid.safeParse(formData.get("lot_id")), kind = formData.get("kind"), file = formData.get("file");
+  const lot = uuid.safeParse(formData.get("lot_id")), kind = formData.get("kind");
   if (!lot.success || (kind !== "photo" && kind !== "document")) return { error: DENIED };
-  const type = TYPES[kind];
-  if (!(file instanceof File) || !file.size || file.size > type.max) return { error: kind === "photo" ? "Não foi possível ler esta foto. Tente outra." : "O documento precisa ser um PDF de até 4 MB." };
-  // Confere o começo do arquivo: a extensão, sozinha, não prova nada.
-  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-  if (!type.head.every((b, i) => head[i] === b)) return { error: kind === "photo" ? "Não foi possível ler esta foto. Tente outra." : "Este arquivo não é um PDF." };
-
   const supabase = await createClient();
-  const { data: current, error } = await supabase.from("lots").select("id, lot_files(kind)").eq("id", lot.data).maybeSingle();
+  const { data: current, error } = await supabase.from("lots").select("id").eq("id", lot.data).maybeSingle();
   if (error) return { error: dbErrorMessage(error) };
   if (!current) return { error: DENIED };
-  if (current.lot_files.filter((f) => f.kind === kind).length >= MAX_FILES[kind]) return { error: `Cada lote aceita até ${MAX_FILES[kind]} ${kind === "photo" ? "fotos" : "documentos"}.` };
-  const path = `${lot.data}/${randomUUID()}.${type.ext}`, bucket = supabase.storage.from("lots");
-  const sent = await bucket.upload(path, file, { contentType: type.mime });
-  const name = kind === "photo" ? "Foto" : (file.name.replace(/[\p{Cc}/\\]/gu, "").trim().slice(0, 200) || "Documento.pdf");
-  const row = sent.error ? null : await supabase.from("lot_files").insert({ lot_id: lot.data, kind, name, storage_path: path });
-  if (!row || row.error) {
-    console.error("[lote]", sent.error?.message ?? row?.error?.message);
-    await bucket.remove([path]); // não deixa arquivo solto
-    return { error: "Não foi possível guardar o arquivo. Tente novamente." };
-  }
-  refresh();
-  return { ok: true };
+  const result = await putLotFile(supabase, lot.data, kind, formData.get("file"));
+  if (result.ok) refresh();
+  return result;
 }
 
 export async function removeLotFileAction(id: string): Promise<ActionState> {
   await requireStaff("lots.write");
-  if (!uuid.safeParse(id).success) return { error: DENIED };
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("lot_files").delete().eq("id", id).select("storage_path");
-  if (error) return { error: dbErrorMessage(error) };
-  if (!data.length) return { error: "Este arquivo já foi removido." };
-  await supabase.storage.from("lots").remove(data.map((f) => f.storage_path));
-  refresh();
-  return { ok: true, message: "Arquivo removido." };
+  const result = await dropLotFile(await createClient(), id);
+  if (result.ok) refresh();
+  return result;
 }
 
 export async function saveSimulationAction(title: string, lotId: string, raw: Record<string, string>): Promise<ActionState> {

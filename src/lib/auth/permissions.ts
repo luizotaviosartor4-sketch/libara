@@ -133,3 +133,10 @@ export function safeNextPath(next: string | null | undefined, fallback: string):
   if (!next || /[\u0000-\u001f\\]/.test(next) || !next.startsWith("/") || next.startsWith("//")) return fallback;
   return next;
 }
+
+export type UserKind = "staff" | "customer" | "supplier";
+/** A área de cada um: painel da equipe, conta do lojista e lotes do fornecedor. */
+export const HOME: Record<UserKind, string> = { staff: "/admin", customer: "/conta", supplier: "/fornecedor" };
+/** Tipo do login pelo app_metadata, que só a service role escreve. Serve para escolher a tela; quem libera é o banco. */
+export const kindOf = (meta: Record<string, unknown> | null | undefined): UserKind =>
+  meta?.staff_role ? "staff" : meta?.invite_supplier_id ? "supplier" : "customer";
